@@ -1,4 +1,5 @@
-﻿using System.Collections.ObjectModel;
+﻿using System.Collections;
+using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.IO;
 using System.Windows;
@@ -41,6 +42,15 @@ public partial class ModListView : UserControl
         _view = CollectionViewSource.GetDefaultView(_rows);
         _view.Filter = ModFilter;
         ModGrid.ItemsSource = _view;
+        foreach (var column in ModGrid.Columns)
+            if (column.Width.IsAbsolute) _columnWidths[column] = column.Width.Value;
+
+        // The sort is sticky, like Modpack Management's; one the box does not list falls back to Priority.
+        _sortMode = App.State.Settings.ModTabSortMode;
+        _reverseSort = App.State.Settings.ModTabSortReversed;
+        if (SortItem(_sortMode) is null) (_sortMode, _reverseSort) = (ModListSortMode.Priority, false);
+        SyncSortControls();
+        ApplySort();
 
         // The filter is in memory and cheap, so it also runs on every keystroke, not only after the
         // box's debounce.
@@ -135,7 +145,9 @@ public partial class ModListView : UserControl
         foreach (var m in mods) _rows.Add(m);
         _identifying = mods.Count > 0;
         UpdateStatusLabel();
+        UpdateSelectionBar();
         if (mods.Count == 0) return;
+        if (_sortMode == ModListSortMode.Licence) _ = ReadLicencesThenSortAsync();
 
         // Second pass: store identities (hashing + cached matching), patched into the rows in place.
         try { await App.State.ModInventory.ResolveIdentitiesAsync(pack.Id, mods, ct); }
@@ -312,6 +324,228 @@ public partial class ModListView : UserControl
         ApplyFilter();
     }
 
+    // ── sorting ───────────────────────────────────────────────────────────────
+
+    private ModListSortMode _sortMode;
+    private bool _reverseSort;
+
+    /// <summary>Set while the code moves the Sort box, so its SelectionChanged is not taken for a pick.</summary>
+    private bool _syncingSort;
+
+    /// <summary>True while the sort column shows something (see <see cref="ApplySort"/>).</summary>
+    private bool _sortValueShown;
+
+    private ComboBoxItem? SortItem(ModListSortMode mode) =>
+        SortBox.Items.OfType<ComboBoxItem>().FirstOrDefault(i => i.Tag as string == mode.ToString());
+
+    /// <summary>Points the Sort box and the direction chevron at the sort in force.</summary>
+    private void SyncSortControls()
+    {
+        _syncingSort = true;
+        try { SortBox.SelectedItem = SortItem(_sortMode); }
+        finally { _syncingSort = false; }
+        // Down = the sort's natural order, up = reversed, as in Modpack Management.
+        SortDirButton.Content = _reverseSort ? "" : "";
+    }
+
+    private void OnSortChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_syncingSort || SortBox.SelectedItem is not ComboBoxItem { Tag: string tag }
+            || !Enum.TryParse<ModListSortMode>(tag, out var mode) || mode == _sortMode) return;
+        _sortMode = mode;
+        ApplySort(save: true);
+    }
+
+    private void OnToggleSortDir(object sender, RoutedEventArgs e)
+    {
+        _reverseSort = !_reverseSort;
+        SyncSortControls();
+        ApplySort(save: true);
+    }
+
+    /// <summary>A column header picks the same sort in the box: a second click on it reverses it.</summary>
+    /// <remarks>Handled, so the grid never sorts on its own and the box stays the one sort in force.</remarks>
+    private void OnGridSorting(object sender, DataGridSortingEventArgs e)
+    {
+        e.Handled = true;
+        var mode = e.Column == VersionColumn ? ModListSortMode.Version
+                 : e.Column == SourceColumn ? ModListSortMode.Source
+                 : e.Column == UpdateColumn ? ModListSortMode.UpdateDate
+                 : ModListSortMode.Name;
+        if (mode == _sortMode) _reverseSort = !_reverseSort;
+        else (_sortMode, _reverseSort) = (mode, false);
+        SyncSortControls();
+        ApplySort(save: true);
+    }
+
+    /// <summary>
+    /// Sorts the grid by the box's choice, marks the matching column header, and shows the sort column
+    /// for the sorts no other column shows (Add date, Side, Licence).
+    /// </summary>
+    /// <remarks>Licences come out of the jars, so they are read off the UI thread first and the list
+    /// sorts again once they are in.</remarks>
+    private void ApplySort(bool save = false)
+    {
+        if (_view is ListCollectionView list) list.CustomSort = new ModTabOrder(_sortMode, _reverseSort);
+
+        foreach (var column in ModGrid.Columns) column.SortDirection = null;
+        var marked = _sortMode switch
+        {
+            ModListSortMode.Name => NameColumn,
+            ModListSortMode.Version => VersionColumn,
+            ModListSortMode.Source => SourceColumn,
+            ModListSortMode.UpdateDate => UpdateColumn,
+            _ => (DataGridColumn?)null
+        };
+        if (marked is not null)
+            marked.SortDirection = _reverseSort ? ListSortDirection.Descending : ListSortDirection.Ascending;
+
+        (string Header, string Path)? shown = _sortMode switch
+        {
+            ModListSortMode.AddDate => ("Added", nameof(PackMod.AddedDateLabel)),
+            ModListSortMode.Side => ("Side", nameof(PackMod.SideLabel)),
+            ModListSortMode.Licence => ("Licence", nameof(PackMod.LicenceLabel)),
+            _ => null
+        };
+        _sortValueShown = shown is not null;
+        if (shown is { } value)
+        {
+            SortValueColumn.Header = value.Header;
+            SortValueColumn.Binding = new Binding(value.Path);
+        }
+        ShedColumns(ModGrid.ActualWidth);
+
+        if (_sortMode == ModListSortMode.Licence && _rows.Any(m => m.LicenceIfRead is null))
+            _ = ReadLicencesThenSortAsync();
+
+        if (!save) return;
+        var s = App.State.Settings;
+        if (s.ModTabSortMode == _sortMode && s.ModTabSortReversed == _reverseSort) return;
+        s.ModTabSortMode = _sortMode;
+        s.ModTabSortReversed = _reverseSort;
+        s.Save();
+    }
+
+    private bool _readingLicences;
+
+    private async Task ReadLicencesThenSortAsync()
+    {
+        if (_readingLicences) return;
+        _readingLicences = true;
+        bool read;
+        try { read = await PackModInventory.ReadLicencesAsync(_rows.ToList()); }
+        catch (Exception ex)
+        {
+            AppLog.LogError(nameof(ModListView), ex);
+            return;
+        }
+        finally { _readingLicences = false; }
+        if (!read || _sortMode != ModListSortMode.Licence) return;
+        foreach (var m in _rows) m.Refresh();
+        _view.Refresh();
+    }
+
+    /// <summary>
+    /// The tab's order for one sort and direction. Each sort's natural direction is the one Modpack
+    /// Management uses (newest, updates and disabled mods first); ties keep the tab's old order:
+    /// priority, then content size, then name.
+    /// </summary>
+    /// <remarks>Mods whose jar names no licence stay last in both directions, as "Uncategorized"
+    /// does in the category sort.</remarks>
+    private sealed class ModTabOrder(ModListSortMode mode, bool reverse) : IComparer
+    {
+        private static readonly StringComparer Text = StringComparer.OrdinalIgnoreCase;
+
+        public int Compare(object? x, object? y)
+        {
+            if (x is not PackMod a || y is not PackMod b) return 0;
+            if (mode == ModListSortMode.Licence
+                && string.IsNullOrEmpty(a.LicenceIfRead) != string.IsNullOrEmpty(b.LicenceIfRead))
+                return string.IsNullOrEmpty(a.LicenceIfRead) ? 1 : -1;
+
+            var order = mode switch
+            {
+                ModListSortMode.Name => Text.Compare(a.DisplayName, b.DisplayName),
+                ModListSortMode.Version => a.VersionSortKey.CompareTo(b.VersionSortKey),
+                ModListSortMode.Source => Text.Compare(a.SourceLabel, b.SourceLabel),
+                ModListSortMode.AddDate => b.AddedAt.CompareTo(a.AddedAt),
+                ModListSortMode.UpdateDate => b.HasUpdate.CompareTo(a.HasUpdate),
+                ModListSortMode.Status => a.Enabled.CompareTo(b.Enabled),
+                ModListSortMode.Side => a.SideOrder.CompareTo(b.SideOrder),
+                ModListSortMode.Licence => Text.Compare(a.LicenceIfRead, b.LicenceIfRead),
+                _ => b.Priority.CompareTo(a.Priority),
+            };
+            if (order != 0) return reverse ? -order : order;
+
+            order = b.Priority.CompareTo(a.Priority);
+            if (order != 0) return order;
+            order = b.ContentSize.CompareTo(a.ContentSize);
+            return order != 0 ? order : Text.Compare(a.DisplayName, b.DisplayName);
+        }
+    }
+
+    // ── multi-select ──────────────────────────────────────────────────────────
+
+    private List<PackMod> SelectedMods() => ModGrid.SelectedItems.OfType<PackMod>().ToList();
+
+    private void OnGridSelectionChanged(object sender, SelectionChangedEventArgs e) => UpdateSelectionBar();
+
+    /// <summary>Shows the bulk bar while more than one row is selected, with Update counting the
+    /// selected mods that have one.</summary>
+    private void UpdateSelectionBar()
+    {
+        var selected = SelectedMods();
+        SelectionBar.Visibility = selected.Count > 1 ? Visibility.Visible : Visibility.Collapsed;
+        if (selected.Count < 2) return;
+
+        SelectionLabel.Text = $"{selected.Count} selected";
+        var updatable = selected.Count(m => m.HasUpdate);
+        BulkUpdateButton.Content = updatable > 0 ? $"Update ({updatable})" : "Update";
+        BulkUpdateButton.IsEnabled = updatable > 0;
+        BulkEnableButton.IsEnabled = selected.Any(m => !m.Enabled);
+        BulkDisableButton.IsEnabled = selected.Any(m => m.Enabled);
+    }
+
+    private void OnSelectAll(object sender, RoutedEventArgs e) => ModGrid.SelectAll();
+
+    private void OnClearSelection(object sender, RoutedEventArgs e) => ModGrid.UnselectAll();
+
+    private async void OnBulkEnable(object sender, RoutedEventArgs e)
+    {
+        try { await SetManyEnabledAsync(SelectedMods(), true); }
+        catch (Exception ex) { StatusLabel.Text = "Could not enable: " + ex.Message; }
+        UpdateSelectionBar();
+    }
+
+    private async void OnBulkDisable(object sender, RoutedEventArgs e)
+    {
+        try { await SetManyEnabledAsync(SelectedMods(), false); }
+        catch (Exception ex) { StatusLabel.Text = "Could not disable: " + ex.Message; }
+        UpdateSelectionBar();
+    }
+
+    private async void OnBulkUpdate(object sender, RoutedEventArgs e)
+    {
+        try { await UpdateManyAsync(SelectedMods()); }
+        catch (Exception ex) { StatusLabel.Text = "Update failed: " + ex.Message; }
+    }
+
+    private async void OnBulkDelete(object sender, RoutedEventArgs e)
+    {
+        try { await DeleteFilesAsync(SelectedMods()); }
+        catch (Exception ex) { StatusLabel.Text = "Delete failed: " + ex.Message; }
+    }
+
+    /// <summary>Every mod option, applied to the whole selection: the menu a right-click on it gives.</summary>
+    private void OnBulkOptions(object sender, RoutedEventArgs e)
+    {
+        if (_pack is null || SelectedMods() is not { Count: > 0 } selected) return;
+        var menu = ModOptionsMenu.Build(selected, BuildModOptionsContext(selected[0]));
+        menu.PlacementTarget = sender as UIElement;
+        menu.Placement = PlacementMode.Bottom;
+        menu.IsOpen = true;
+    }
+
     private void OnPreviewKeyDown(object sender, KeyEventArgs e)
     {
         if (e.Key == Key.F && (Keyboard.Modifiers & ModifierKeys.Control) != 0)
@@ -323,6 +557,23 @@ public partial class ModListView : UserControl
         else if (e.Key == Key.F5)
         {
             _ = ScanModsAsync(forceUpdateCheck: true);
+            e.Handled = true;
+        }
+        // The selection keys of Modpack Management's list. Not while typing in the filter box, where
+        // they edit the text.
+        else if (e.Key == Key.A && (Keyboard.Modifiers & ModifierKeys.Control) != 0 && !SearchBox.IsKeyboardFocusWithin)
+        {
+            ModGrid.SelectAll();
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Delete && !SearchBox.IsKeyboardFocusWithin && SelectedMods() is { Count: > 0 } selected)
+        {
+            _ = DeleteFilesAsync(selected);   // asks before it deletes anything
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Escape && !SearchBox.IsKeyboardFocusWithin && ModGrid.SelectedItems.Count > 1)
+        {
+            ModGrid.UnselectAll();
             e.Handled = true;
         }
     }
@@ -350,14 +601,41 @@ public partial class ModListView : UserControl
     // wins over the Source label and the Update button.
     private void OnGridSizeChanged(object sender, SizeChangedEventArgs e)
     {
-        if (!e.WidthChanged) return;
-        var w = e.NewSize.Width;
+        if (e.WidthChanged) ShedColumns(e.NewSize.Width);
+    }
+
+    private void ShedColumns(double w)
+    {
         SourceColumn.Visibility  = w < 520 ? Visibility.Collapsed : Visibility.Visible;
         // This column is the tab's only one-click update, and the tab often opens in a ~420 px side
         // panel, so it outlasts the version text.
         UpdateColumn.Visibility  = w < 330 ? Visibility.Collapsed : Visibility.Visible;
-        VersionColumn.Visibility = w < 360 ? Visibility.Collapsed : Visibility.Visible;
+        // The sort column outlasts the version: nothing else on the row shows what it sorts by. Below
+        // that the row tooltip still names it. The widths are what the columns need (icon 46, the name's
+        // 120, then 140 / 120 / 88 / 56), so the grid never has to scroll sideways.
+        var sortColumn = _sortValueShown && w >= 430;
+        SortValueColumn.Visibility = sortColumn ? Visibility.Visible : Visibility.Collapsed;
+        VersionColumn.Visibility = w < (sortColumn ? 570 : 450) ? Visibility.Collapsed : Visibility.Visible;
+
+        // Shrinking the grid in one step (a narrow side panel, a zoom step) squeezes the fixed columns
+        // to their minimum, and the grid does not hand the room back once a column is shed. Once the
+        // layout has settled, a squeezed column gets its own width back.
+        Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background, new Action(() =>
+        {
+            var squeezed = false;
+            foreach (var (column, width) in _columnWidths)
+            {
+                if (column.Visibility != Visibility.Visible || column.ActualWidth > column.MinWidth + 0.5) continue;
+                column.Width = new DataGridLength(width);
+                squeezed = true;
+            }
+            // The name column was squeezed before them; asking for its share again lets it fill the rest.
+            if (squeezed) NameColumn.Width = new DataGridLength(1, DataGridLengthUnitType.Star);
+        }));
     }
+
+    /// <summary>The widths the XAML gives the fixed columns, for <see cref="ShedColumns"/>.</summary>
+    private readonly Dictionary<DataGridColumn, double> _columnWidths = new();
 
     /// <summary>
     /// Refresh: re-scans the folder and asks the stores again instead of using cached version lists.
@@ -498,18 +776,17 @@ public partial class ModListView : UserControl
 
     private PackMod? SelectedMod => ModGrid.SelectedItem as PackMod;
 
+    /// <summary>A right-click on a row outside the selection selects that row alone; one inside it keeps
+    /// the selection, so the menu acts on all of it (as in Explorer).</summary>
     private void OnModGridPreviewMouseRightButtonDown(object sender, MouseButtonEventArgs e)
     {
-        if (FindAncestor<DataGridRow>(e.OriginalSource as DependencyObject) is { } row)
-        {
-            row.IsSelected = true;
+        if (FindAncestor<DataGridRow>(e.OriginalSource as DependencyObject) is { IsSelected: false } row)
             ModGrid.SelectedItem = row.Item;
-        }
     }
 
     /// <summary>
     /// Right-clicking a row opens the shared <see cref="ModOptionsMenu"/>, as in Modpack Management,
-    /// the planning board and the Categories tab.
+    /// the planning board and the Categories tab, for every selected mod.
     /// </summary>
     /// <remarks>Only a click on a row opens it, so the empty space below the last row can't act on a
     /// stale selection.</remarks>
@@ -518,7 +795,10 @@ public partial class ModListView : UserControl
         if (_pack is null) return;
         if (FindAncestor<DataGridRow>(e.OriginalSource as DependencyObject) is null) return;
         if (SelectedMod is not { } mod) return;
-        var menu = ModOptionsMenu.Build(mod, BuildModOptionsContext(mod));
+        var selected = SelectedMods();
+        var menu = selected.Count > 1
+            ? ModOptionsMenu.Build(selected, BuildModOptionsContext(mod))
+            : ModOptionsMenu.Build(mod, BuildModOptionsContext(mod));
         menu.PlacementTarget = ModGrid;
         menu.IsOpen = true;
         e.Handled = true;
@@ -564,7 +844,13 @@ public partial class ModListView : UserControl
 
     private async Task SetManyEnabledAsync(IReadOnlyList<PackMod> mods, bool enabled)
     {
-        foreach (var mod in mods.Where(m => m.Enabled != enabled)) await SetModEnabledAsync(mod, enabled);
+        var changing = mods.Where(m => m.Enabled != enabled).ToList();
+        var done = 0;
+        foreach (var mod in changing)
+            if (await SetModEnabledAsync(mod, enabled)) done++;
+        // Each mod writes its own line; a selection gets one for all of them.
+        if (changing.Count > 1 && done == changing.Count)
+            StatusLabel.Text = $"{(enabled ? "Enabled" : "Disabled")} {done} mods.";
     }
 
     /// <summary>Re-runs the update check for mods whose store or release channel just changed.</summary>

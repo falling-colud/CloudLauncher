@@ -1,0 +1,115 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="using:CloudLauncher.Views"
+             x:Class="CloudLauncher.Views.DataPacksPanel">
+    <UserControl.Resources>
+        <!-- A bare switch: no On/Off words beside it. -->
+        <x:Double x:Key="ToggleSwitchThemeMinWidth">0</x:Double>
+        <GridLength x:Key="ToggleSwitchPreContentMargin">0</GridLength>
+        <GridLength x:Key="ToggleSwitchPostContentMargin">0</GridLength>
+    </UserControl.Resources>
+    <UserControl.Styles>
+        <Style Selector="Border.dropTarget">
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+        </Style>
+        <Style Selector="ToggleSwitch:checked /template/ Border#SwitchKnobBounds">
+            <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentHoverBrush}"/>
+        </Style>
+        <Style Selector="ToggleSwitch:checked:pointerover /template/ Border#SwitchKnobBounds">
+            <Setter Property="Background" Value="{DynamicResource AccentHoverBrush}"/>
+        </Style>
+    </UserControl.Styles>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="0,0,0,18">
+            <!-- This world's own packs. -->
+            <Border x:Name="WorldCard" Classes="card" Padding="0">
+                <DockPanel>
+                    <Border DockPanel.Dock="Top" Background="{DynamicResource Surface3Brush}"
+                            BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,0,1"
+                            Padding="14,10" CornerRadius="10,10,0,0">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,10,0">
+                                <TextBlock Text="Data Packs in This World" Classes="h3"/>
+                                <TextBlock x:Name="HintText" Classes="caption" TextWrapping="Wrap" Margin="0,2,0,0"
+                                           Text="Loaded when the world opens. A change here takes effect the next time it loads."/>
+                            </StackPanel>
+                            <WrapPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Right" MaxWidth="360">
+                                <Button x:Name="BrowseButton" Click="OnBrowse" Margin="0,0,8,0" Padding="10,4"
+                                        ToolTip.Tip="Search Modrinth for data packs">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <TextBlock Classes="icon" Text="&#xE896;" FontSize="13" Foreground="{DynamicResource AccentTextBrush}"/>
+                                        <TextBlock Text="Browse" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+                                <Button x:Name="AddButton" Content="Add From File..." Click="OnAdd" Margin="0,0,8,0" Padding="10,4"
+                                        ToolTip.Tip="Copy a data pack (.zip) into this world. You can also drop a zip or a pack folder on this box."/>
+                                <Button Classes="icon" Content="&#xE8DA;" Click="OnOpenFolder" Margin="0,0,2,0"
+                                        ToolTip.Tip="Open this world's datapacks folder"/>
+                                <Button Classes="icon" Content="&#xE72C;" Click="OnRefresh" ToolTip.Tip="Read the list again"/>
+                            </WrapPanel>
+                        </Grid>
+                    </Border>
+
+                    <TextBlock x:Name="StatusText" DockPanel.Dock="Bottom" Classes="caption" Margin="14,6,14,8"
+                               TextWrapping="Wrap" IsVisible="False"/>
+                    <TextBlock x:Name="EmptyText" DockPanel.Dock="Top" Classes="muted" Margin="14" TextWrapping="Wrap"
+                               IsVisible="False"
+                               Text="No data packs in this world. Browse the stores, add a .zip from a file, or drop one here."/>
+
+                    <ItemsControl x:Name="PackList">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="views:DataPackRow">
+                                <Border Padding="12,8" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,0,1"
+                                        ToolTip.Tip="{Binding Tooltip}">
+                                    <DockPanel>
+                                        <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding IsOn, Mode=OneWay}"
+                                                      IsEnabled="{Binding CanToggle}" OnContent="" OffContent=""
+                                                      IsCheckedChanged="OnToggle" VerticalAlignment="Center"
+                                                      Margin="8,0,0,0" ToolTip.Tip="{Binding ToggleTip}"/>
+                                        <Button DockPanel.Dock="Right" Classes="icon" Content="&#xE712;" VerticalAlignment="Center"
+                                                Click="OnRowMenu" ToolTip.Tip="More"/>
+                                        <Border DockPanel.Dock="Left" Width="28" Height="28" Margin="0,0,10,0" CornerRadius="6"
+                                                Background="{DynamicResource Surface3Brush}"
+                                                BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
+                                                ClipToBounds="True" VerticalAlignment="Center">
+                                            <Panel>
+                                                <TextBlock Text="{Binding Initial}" FontWeight="SemiBold" FontSize="12"
+                                                           Foreground="{DynamicResource TextSecondaryBrush}"
+                                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                <Image Source="{Binding Icon}" Stretch="UniformToFill"/>
+                                            </Panel>
+                                        </Border>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                                <Border Classes="pill"><TextBlock Text="{Binding StateLabel}"/></Border>
+                                                <Border Classes="pill warning" IsVisible="{Binding HasWarning}"
+                                                        ToolTip.Tip="{Binding WarningTip}">
+                                                    <TextBlock Text="No pack.mcmeta"/>
+                                                </Border>
+                                            </StackPanel>
+                                            <TextBlock Classes="caption" Text="{Binding Meta}" Margin="0,2,0,0"
+                                                       TextTrimming="CharacterEllipsis"/>
+                                        </StackPanel>
+                                    </DockPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </DockPanel>
+            </Border>
+
+            <!-- Every world, through a mod like Paxi; or why there is no such thing here. -->
+            <views:AlwaysOnPacksPanel x:Name="GlobalPanel" Margin="0,14,0,0" IsVisible="False"/>
+            <Border x:Name="NoGlobalCard" Classes="card" Margin="0,14,0,0" Padding="14,12" IsVisible="False">
+                <StackPanel>
+                    <TextBlock Text="Every World" Classes="h3"/>
+                    <TextBlock Classes="caption" TextWrapping="Wrap" Margin="0,4,0,0"
+                               Text="Data packs are per world: a pack added here is only in this world, and worlds you make later start without it. To load a pack in every world, new ones too, add a mod such as Paxi, Global Packs or Open Loader to this instance. Then its folder shows up here."/>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

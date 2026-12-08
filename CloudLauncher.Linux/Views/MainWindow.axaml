@@ -9,26 +9,30 @@
             <Border Grid.Column="0" Background="{DynamicResource Surface1Brush}"
                     BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,1,0">
                 <DockPanel>
-                    <StackPanel DockPanel.Dock="Top" Margin="0,14,0,10">
-                        <StackPanel Orientation="Horizontal" Margin="18,0,0,16" Spacing="8">
-                            <Border Width="10" Height="10" Background="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
-                            <TextBlock Classes="brand" Text="CloudLauncher" VerticalAlignment="Center"/>
-                        </StackPanel>
-                        <Button x:Name="NavInstances" Classes="nav" Click="OnNavInstances">
-                            <StackPanel Orientation="Horizontal" Spacing="12">
-                                <TextBlock Classes="icon" Text="&#xE7C3;"/>
-                                <TextBlock Text="Instances" VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </Button>
-                        <Button x:Name="NavModpacks" Classes="nav" Click="OnNavModpacks">
-                            <StackPanel Orientation="Horizontal" Spacing="12">
-                                <TextBlock Classes="icon" Text="&#xE896;"/>
-                                <TextBlock Text="Browse Modpacks" VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </Button>
+                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="18,14,0,16" Spacing="8">
+                        <Border Width="10" Height="10" Background="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
+                        <TextBlock Classes="brand" Text="CloudLauncher" VerticalAlignment="Center"/>
                     </StackPanel>
                     <StackPanel DockPanel.Dock="Bottom" Margin="0,0,0,12">
                         <Rectangle Classes="divider" Margin="12,0,12,8"/>
+                        <Button x:Name="NavStorage" Classes="nav" Click="OnNavStorage">
+                            <StackPanel Orientation="Horizontal" Spacing="12">
+                                <TextBlock Classes="icon" Text="&#xEDA2;"/>
+                                <TextBlock Text="Storage" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="NavSharing" Classes="nav" Click="OnNavSharing">
+                            <StackPanel Orientation="Horizontal" Spacing="12">
+                                <TextBlock Classes="icon" Text="&#xE72D;"/>
+                                <TextBlock Text="Sharing" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="NavDiscord" Classes="nav" Click="OnNavDiscord">
+                            <StackPanel Orientation="Horizontal" Spacing="12">
+                                <TextBlock Classes="icon" Text="&#xE8A7;"/>
+                                <TextBlock Text="Discord" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
                         <Button x:Name="NavAccount" Classes="nav" Click="OnNavAccount">
                             <StackPanel Orientation="Horizontal" Spacing="12">
                                 <TextBlock Classes="icon" Text="&#xE77B;"/>
@@ -46,7 +50,60 @@
                             </StackPanel>
                         </Button>
                     </StackPanel>
-                    <Panel/>
+                    <!-- The library items scroll when the window is too short for the whole rail. -->
+                    <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto"
+                                  Margin="0,0,0,10">
+                        <StackPanel>
+                            <Button x:Name="NavInstances" Classes="nav" Click="OnNavInstances">
+                                <StackPanel Orientation="Horizontal" Spacing="12">
+                                    <TextBlock Classes="icon" Text="&#xE7C3;"/>
+                                    <TextBlock Text="Instances" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+                            <Button x:Name="NavModpacks" Classes="nav" Click="OnNavModpacks">
+                                <StackPanel Orientation="Horizontal" Spacing="12">
+                                    <TextBlock Classes="icon" Text="&#xE896;"/>
+                                    <TextBlock Text="Browse Modpacks" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+                            <Button x:Name="NavMods" Classes="nav" Click="OnNavMods">
+                                <StackPanel Orientation="Horizontal" Spacing="12">
+                                    <TextBlock Classes="icon" Text="&#xEC4A;"/>
+                                    <TextBlock Text="Mods" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+                            <Button x:Name="NavWorlds" Classes="nav" Click="OnNavWorlds">
+                                <StackPanel Orientation="Horizontal" Spacing="12">
+                                    <TextBlock Classes="icon" Text="&#xE909;"/>
+                                    <TextBlock Text="Worlds" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+                            <Button x:Name="NavResourcePacks" Classes="nav" Click="OnNavResourcePacks">
+                                <StackPanel Orientation="Horizontal" Spacing="12">
+                                    <TextBlock Classes="icon" Text="&#xE7C9;"/>
+                                    <TextBlock Text="Resource packs" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+                            <Button x:Name="NavShaders" Classes="nav" Click="OnNavShaders">
+                                <StackPanel Orientation="Horizontal" Spacing="12">
+                                    <TextBlock Classes="icon" Text="&#xE706;"/>
+                                    <TextBlock Text="Shader packs" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+                            <Button x:Name="NavServers" Classes="nav" Click="OnNavServers">
+                                <StackPanel Orientation="Horizontal" Spacing="12">
+                                    <TextBlock Classes="icon" Text="&#xE968;"/>
+                                    <TextBlock Text="Servers" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+                            <Button x:Name="NavConfigs" Classes="nav" Click="OnNavConfigs">
+                                <StackPanel Orientation="Horizontal" Spacing="12">
+                                    <TextBlock Classes="icon" Text="&#xE943;"/>
+                                    <TextBlock Text="Config &amp; scripts" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </ScrollViewer>
                 </DockPanel>
             </Border>
 

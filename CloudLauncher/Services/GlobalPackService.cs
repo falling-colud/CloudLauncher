@@ -174,15 +174,40 @@ public sealed class GlobalPackService(
     private static string Collapse(string s) =>
         new(s.Where(char.IsLetterOrDigit).Select(char.ToLowerInvariant).ToArray());
 
-    private sealed record JarInfo(long Length, long Ticks, HashSet<string> ModIds, string? Version);
+    private sealed record JarInfo(long Length, long Ticks, HashSet<string> ModIds, string? Version, string? Licence);
 
-    /// <summary>Mod ids and version per jar, keyed by path and stamped by size and write time.</summary>
+    /// <summary>Mod ids, version and licence per jar, keyed by path and stamped by size and write time.</summary>
     private static readonly ConcurrentDictionary<string, JarInfo> JarCache = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>The mod ids a jar declares in its own metadata, through the same cache. Empty when the
     /// jar can't be read. Used for everything a pack keeps by mod id: the early-access marks
     /// (<see cref="PackModMetadata.EarlyAccess"/>) and tags.</summary>
     public static IReadOnlySet<string> JarModIds(string jar) => JarMeta(jar).ModIds;
+
+    /// <summary>The licence a jar's own metadata names ("MIT", "All rights reserved"), through the same
+    /// cache. Null when it names none or can't be read.</summary>
+    /// <remarks>Forge and NeoForge require the field, Fabric and Quilt mostly have it. Several licences
+    /// come back joined with " / ".</remarks>
+    public static string? JarLicence(string jar) => JarMeta(jar).Licence;
+
+    /// <summary>Fabric's <c>license</c> and Quilt's <c>metadata.license</c>: a string, an SPDX object
+    /// (<c>{"id": "MIT"}</c>, Quilt) or an array of either.</summary>
+    private static string? JsonLicence(JsonElement value)
+    {
+        static string? One(JsonElement e) => e.ValueKind switch
+        {
+            JsonValueKind.String => e.GetString(),
+            JsonValueKind.Object when e.TryGetProperty("name", out var n) && n.ValueKind == JsonValueKind.String => n.GetString(),
+            JsonValueKind.Object when e.TryGetProperty("id", out var i) && i.ValueKind == JsonValueKind.String => i.GetString(),
+            _ => null
+        };
+
+        var names = value.ValueKind == JsonValueKind.Array
+            ? value.EnumerateArray().Select(One)
+            : new[] { One(value) };
+        var joined = string.Join(" / ", names.Select(n => n?.Trim()).Where(n => !string.IsNullOrEmpty(n)));
+        return joined.Length > 0 ? joined : null;
+    }
 
     /// <summary>The <c>modId</c> of every <c>[[mods]]</c> block of a mods.toml: one jar can declare
     /// several mods. A <c>modId</c> under <c>[[dependencies.*]]</c> is what the jar needs, not what it is.</summary>
@@ -217,6 +242,7 @@ public sealed class GlobalPackService(
 
             var ids = new HashSet<string>(StringComparer.Ordinal);
             string? version = null;
+            string? licence = null;
             using var zip = ZipFile.OpenRead(jar);
             foreach (var name in new[] { "fabric.mod.json", "quilt.mod.json" })
             {
@@ -227,6 +253,9 @@ public sealed class GlobalPackService(
                 if (root.TryGetProperty("quilt_loader", out var quilt)) root = quilt;
                 if (root.TryGetProperty("id", out var id) && id.ValueKind == JsonValueKind.String) ids.Add(id.GetString()!);
                 if (root.TryGetProperty("version", out var v) && v.ValueKind == JsonValueKind.String) version ??= v.GetString();
+                // Fabric keeps it at the top, Quilt under metadata.
+                var meta = root.TryGetProperty("metadata", out var m) && m.ValueKind == JsonValueKind.Object ? m : root;
+                if (meta.TryGetProperty("license", out var l)) licence ??= JsonLicence(l);
             }
             foreach (var name in new[] { "META-INF/neoforge.mods.toml", "META-INF/mods.toml" })
             {
@@ -241,18 +270,24 @@ public sealed class GlobalPackService(
                 if (version is null
                     && Regex.Match(text, @"^\s*version\s*=\s*""([^""$]+)""", RegexOptions.Multiline) is { Success: true } vm)
                     version = vm.Groups[1].Value;
+                // A top-level key, so only the part before the first [[ block counts.
+                var top = Regex.Split(text, @"^\s*\[", RegexOptions.Multiline)[0];
+                if (licence is null
+                    && Regex.Match(top, @"^\s*license\s*=\s*(?:""([^""]*)""|'([^']*)')", RegexOptions.Multiline) is { Success: true } lm
+                    && (lm.Groups[1].Success ? lm.Groups[1].Value : lm.Groups[2].Value).Trim() is { Length: > 0 } named)
+                    licence = named;
             }
             if (version is null && zip.GetEntry("META-INF/MANIFEST.MF") is { } manifest
                 && Regex.Match(ReadText(manifest), @"Implementation-Version:\s*(\S+)") is { Success: true } mv)
                 version = mv.Groups[1].Value;
 
-            var result = new JarInfo(length, ticks, ids, version);
+            var result = new JarInfo(length, ticks, ids, version, licence);
             JarCache[jar] = result;
             return result;
         }
         catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException or JsonException)
         {
-            var empty = new JarInfo(length, ticks, [], null);
+            var empty = new JarInfo(length, ticks, [], null, null);
             JarCache[jar] = empty;
             return empty;
         }

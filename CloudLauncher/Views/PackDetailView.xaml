@@ -444,6 +444,11 @@
                 <local:ResourcePackListView x:Name="ResourcePackListCtrl"/>
             </TabItem>
 
+            <!-- SHADERS -->
+            <TabItem Header="Shaders">
+                <local:ShaderPackListView x:Name="ShaderPackListCtrl"/>
+            </TabItem>
+
             <!-- SCREENSHOTS -->
             <TabItem Header="Screenshots">
                 <Grid Margin="0,0,0,0">

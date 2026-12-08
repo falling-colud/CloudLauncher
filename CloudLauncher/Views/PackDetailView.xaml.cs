@@ -68,7 +68,7 @@ public partial class PackDetailView : Page
     private string _currentDescriptionHtml = "";
     private string _lastSavedDescriptionHtml = "";
 
-    private enum DetailTabKind { Overview, Mods, ResourcePacks, Files, Screenshots, Worlds, Options, Logs }
+    private enum DetailTabKind { Overview, Mods, ResourcePacks, Shaders, Files, Screenshots, Worlds, Options, Logs }
     private DetailTabKind _currentTab = DetailTabKind.Overview;
     private readonly HashSet<DetailTabKind> _tabsLoaded = new();
 
@@ -721,6 +721,7 @@ public partial class PackDetailView : Page
     {
         "Mods" => DetailTabKind.Mods,
         "Resources" => DetailTabKind.ResourcePacks,
+        "Shaders" => DetailTabKind.Shaders,
         "Files" => DetailTabKind.Files,
         "Screenshots" => DetailTabKind.Screenshots,
         "Worlds" => DetailTabKind.Worlds,
@@ -757,6 +758,9 @@ public partial class PackDetailView : Page
                 break;
             case DetailTabKind.ResourcePacks:
                 ResourcePackListCtrl.Load(pack, ListOwnerWindow);
+                break;
+            case DetailTabKind.Shaders:
+                ShaderPackListCtrl.Load(pack, ListOwnerWindow);
                 break;
             case DetailTabKind.Screenshots:
                 RefreshPackScreenshots();

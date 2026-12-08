@@ -130,10 +130,12 @@
                                 <ComboBoxItem Content="Priority" IsSelected="True"/>
                                 <ComboBoxItem Content="Name"/>
                                 <ComboBoxItem Content="Add date"/>
-                                <ComboBoxItem Content="Update date"/>
+                                <ComboBoxItem Content="Updates"/>
                                 <ComboBoxItem Content="Status"/>
                                 <ComboBoxItem Content="Content size"/>
                                 <ComboBoxItem Content="Category" ToolTip="Group the list by category, with a heading for each"/>
+                                <ComboBoxItem Content="Side"/>
+                                <ComboBoxItem Content="Licence"/>
                             </ComboBox>
                             <Button x:Name="SortDirButton" Style="{StaticResource IconButton}" Content="&#xE70D;"
                                     FontFamily="{DynamicResource IconFont}" FontSize="12" Margin="6,0,0,0"

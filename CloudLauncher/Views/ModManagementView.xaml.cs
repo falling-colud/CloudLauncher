@@ -463,6 +463,28 @@ public partial class ModManagementView : Page, ISidePanelBackHandler
         finally { _rebuildingFilters = wasRebuilding; }
     }
 
+    private bool _readingLicences;
+
+    /// <summary>Reads the licence of every mod not read yet, then sorts again and redraws the rows,
+    /// whose meta line shows the licence from then on.</summary>
+    private async Task ReadLicencesThenSortAsync()
+    {
+        if (_readingLicences) return;
+        _readingLicences = true;
+        bool read;
+        try { read = await PackModInventory.ReadLicencesAsync(_all.ToList()); }
+        catch (Exception ex)
+        {
+            AppLog.LogError(nameof(ModManagementView), ex);
+            return;
+        }
+        // Cleared before the re-sort, so mods a reload brought in meanwhile get their own read.
+        finally { _readingLicences = false; }
+        if (!read) return;
+        foreach (var m in _all) m.Refresh();
+        ApplyFilterSort();
+    }
+
     private void ApplyFilterSort()
     {
         SyncTagFilter();
@@ -521,18 +543,29 @@ public partial class ModManagementView : Page, ISidePanelBackHandler
             return;
         }
 
+        // The licences come out of the jars, so they are read off the UI thread and the list sorts again
+        // once they are in. Until then every mod counts as naming none.
+        if (SortBox.SelectedIndex == (int)ModListSortMode.Licence && _all.Any(m => m.LicenceIfRead is null))
+            _ = ReadLicencesThenSortAsync();
+
         IOrderedEnumerable<PackMod> ordered = SortBox.SelectedIndex switch
         {
             // Name: A-Z by default
             1 => rev ? q.OrderByDescending(m => m.DisplayName, cmp) : q.OrderBy(m => m.DisplayName, cmp),
             // Add date: newest first by default
             2 => rev ? q.OrderBy(m => m.AddedAt) : q.OrderByDescending(m => m.AddedAt),
-            // Update date: mods with an available update first by default
+            // Updates: mods with an available update first by default
             3 => rev ? q.OrderBy(m => m.HasUpdate) : q.OrderByDescending(m => m.HasUpdate),
             // Status: disabled first by default (Enabled ascending)
             4 => rev ? q.OrderByDescending(m => m.Enabled) : q.OrderBy(m => m.Enabled),
             // Content size: biggest first by default
             5 => rev ? q.OrderBy(m => m.ContentSize) : q.OrderByDescending(m => m.ContentSize),
+            // Side: client-only, then server-only, then both by default
+            7 => rev ? q.OrderByDescending(m => m.SideOrder) : q.OrderBy(m => m.SideOrder),
+            // Licence: A-Z by default, mods whose jar names none last either way
+            8 => rev
+                ? q.OrderBy(m => string.IsNullOrEmpty(m.LicenceIfRead) ? 1 : 0).ThenByDescending(m => m.LicenceIfRead, cmp)
+                : q.OrderBy(m => string.IsNullOrEmpty(m.LicenceIfRead) ? 1 : 0).ThenBy(m => m.LicenceIfRead, cmp),
             // Priority: highest first by default
             _ => rev ? q.OrderBy(m => m.Priority) : q.OrderByDescending(m => m.Priority),
         };
@@ -1631,12 +1664,23 @@ public partial class ModManagementView : Page, ISidePanelBackHandler
     private static PackMod? ModOf(object sender) => (sender as FrameworkElement)?.DataContext as PackMod;
 
     /// <summary>
-    /// Double-clicking a card opens the mod's page; a single click only ticks the checkbox.
+    /// Double-clicking a card opens the mod's page. Ctrl-click puts the mod in the selection or takes it
+    /// out, and Shift-click selects every row from the last one picked, as in Explorer.
     /// </summary>
-    /// <remarks>The row's own buttons handle their clicks before this sees them.</remarks>
+    /// <remarks>The row's own buttons and checkbox handle their clicks before this sees them.</remarks>
     private void OnCardLeftClick(object sender, MouseButtonEventArgs e)
     {
-        if (e.ClickCount < 2 || ModOf(sender) is not { } mod) return;
+        if (ModOf(sender) is not { } mod) return;
+        var modifiers = Keyboard.Modifiers & (ModifierKeys.Control | ModifierKeys.Shift);
+        if (e.ClickCount == 1 && modifiers != ModifierKeys.None)
+        {
+            var extend = modifiers.HasFlag(ModifierKeys.Shift);
+            mod.IsSelected = extend || !mod.IsSelected;
+            ApplySelectionClick(mod, extend);
+            e.Handled = true;
+            return;
+        }
+        if (e.ClickCount < 2) return;
         OpenModPage(mod);
         e.Handled = true;
     }
@@ -1657,6 +1701,8 @@ public partial class ModManagementView : Page, ISidePanelBackHandler
     /// </remarks>
     private void OnModNameClick(object sender, MouseButtonEventArgs e)
     {
+        // Ctrl- and Shift-clicks select, wherever on the row they land.
+        if ((Keyboard.Modifiers & (ModifierKeys.Control | ModifierKeys.Shift)) != 0) return;
         if (e.ClickCount != 1 || ModOf(sender) is not { PageUrl: { } url }) return;
         ModOptionsMenu.OpenUrl(url);
         e.Handled = true;

@@ -1,0 +1,40 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="using:CloudLauncher.Views"
+             x:Class="CloudLauncher.Views.InstanceWorldsView">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel>
+            <TextBlock Classes="muted" TextWrapping="Wrap" MaxWidth="640" HorizontalAlignment="Left" Margin="0,0,0,12"
+                       Text="Saves inside this instance's game/saves folder."/>
+            <ItemsControl x:Name="WorldsList">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="views:InstanceWorldRow">
+                        <Border Classes="card" Padding="16,12" Margin="0,0,0,8">
+                            <DockPanel>
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Spacing="8">
+                                    <Button Classes="icon" Content="&#xE8A7;" Click="OnWorldOpenFolder"
+                                            ToolTip.Tip="Open save folder"/>
+                                    <Button Content="Data Packs..." Padding="14,6" Click="OnWorldDataPacks"
+                                            ToolTip.Tip="The data packs in this world and the always-on ones"/>
+                                </StackPanel>
+                                <StackPanel ToolTip.Tip="{Binding ToolTipText}" ToolTip.ShowDelay="700">
+                                    <DockPanel>
+                                        <Border DockPanel.Dock="Right" Classes="pill" Margin="10,0,0,0">
+                                            <TextBlock Text="{Binding CompatibilityLabel}"/>
+                                        </Border>
+                                        <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold"
+                                                   TextTrimming="CharacterEllipsis"/>
+                                    </DockPanel>
+                                    <TextBlock Classes="caption" Text="{Binding MetaLabel}" Margin="0,4,0,0"/>
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock x:Name="WorldsEmptyLabel" Classes="caption" Text="No saves yet. Launch the instance and create a world."
+                       HorizontalAlignment="Center" Margin="0,24,0,12" IsVisible="False"/>
+            <TextBlock x:Name="WorldCountLabel" Classes="caption" HorizontalAlignment="Right" Margin="0,4,0,0"/>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

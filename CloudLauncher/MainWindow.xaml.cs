@@ -1,6 +1,7 @@
 ﻿using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media.Animation;
 using System.Windows.Shell;
@@ -68,8 +69,13 @@ public partial class MainWindow : Window, IDialogHost
     public MainWindow()
     {
         InitializeComponent();
+        // Opens where it was last time, maximized if it was (see WindowPlacementStore).
+        WindowPlacementStore.PrepareRestore(this, App.State.Settings);
         Loaded    += OnLoaded;
         SourceInitialized += OnSourceInitialized;
+        Closing += (_, _) => WindowPlacementStore.Save(this, App.State.Settings);
+        // Signing out or shutting Windows down closes no window, so the placement is kept here too.
+        if (Application.Current is { } app) app.SessionEnding += OnSessionEnding;
         Closed += OnClosed;
         SizeChanged   += (_, _) => LayoutSidePanel();
         StateChanged  += (_, _) => UpdateMaximizeIcon();
@@ -82,6 +88,53 @@ public partial class MainWindow : Window, IDialogHost
         // and RemoveBackEntry throws on a frame without its own journal.
         MainFrame.Navigated += (_, _) => DrainFrameJournal(MainFrame);
         SideFrame.Navigated += (_, _) => DrainFrameJournal(SideFrame);
+        PreviewKeyDown += (_, e) => e.Handled |= ZoomShortcut(e.Key, Keyboard.Modifiers);
+        PreviewMouseWheel += (_, e) => e.Handled |= ZoomWheel(e.Delta, Keyboard.Modifiers, e.OriginalSource as DependencyObject);
+    }
+
+    // ── zoom ─────────────────────────────────────────────────────────────────
+
+    /// <summary>Ctrl + and Ctrl - zoom the whole launcher a step (main keyboard or keypad), Ctrl 0
+    /// goes back to 100%. The scale is the Launcher one in Settings > Display scale.</summary>
+    /// <remarks>Alt must be up: AltGr is Ctrl+Alt, and AltGr+0 types a brace on many layouts.</remarks>
+    private static bool ZoomShortcut(Key key, ModifierKeys modifiers)
+    {
+        if ((modifiers & ModifierKeys.Control) == 0 || (modifiers & ModifierKeys.Alt) != 0) return false;
+        switch (key)
+        {
+            case Key.OemPlus or Key.Add: UiScale.ZoomBy(1); return true;
+            case Key.OemMinus or Key.Subtract: UiScale.ZoomBy(-1); return true;
+            case Key.D0 or Key.NumPad0: UiScale.ResetZoom(); return true;
+            default: return false;
+        }
+    }
+
+    /// <summary>Wheel travel with Ctrl held, kept until it makes a whole notch: a precision touchpad's
+    /// pinch arrives as Ctrl and many small deltas.</summary>
+    private int _zoomWheel;
+
+    /// <summary>Ctrl + mouse wheel zooms the launcher like Ctrl + and Ctrl -, one step per notch.</summary>
+    /// <remarks>Not over a planning board or the dependency graph: their wheel (and a pinch) zooms the
+    /// board itself.</remarks>
+    private bool ZoomWheel(int delta, ModifierKeys modifiers, DependencyObject? source)
+    {
+        if ((modifiers & ModifierKeys.Control) == 0 || (modifiers & ModifierKeys.Alt) != 0)
+        {
+            _zoomWheel = 0;
+            return false;
+        }
+        for (var d = source; d is not null; d = (d is System.Windows.Media.Visual or System.Windows.Media.Media3D.Visual3D
+                 ? System.Windows.Media.VisualTreeHelper.GetParent(d) : null) ?? LogicalTreeHelper.GetParent(d))
+            if (d is ModPlanView or ModGraphView) return false;
+
+        _zoomWheel += delta;
+        var notches = _zoomWheel / Mouse.MouseWheelDeltaForOneLine;
+        if (notches != 0)
+        {
+            _zoomWheel -= notches * Mouse.MouseWheelDeltaForOneLine;
+            UiScale.ZoomBy(notches);
+        }
+        return true;
     }
 
     /// <summary>Empties <paramref name="f"/>'s back-stack so discarded pages aren't rooted by it.</summary>
@@ -182,10 +235,16 @@ public partial class MainWindow : Window, IDialogHost
     {
         _source = HwndSource.FromHwnd(new WindowInteropHelper(this).Handle);
         _source?.AddHook(WndProc);
+        // Still hidden here: the window is shown afterwards, already at its remembered place.
+        WindowPlacementStore.Restore(this, App.State.Settings);
     }
+
+    private void OnSessionEnding(object? sender, SessionEndingCancelEventArgs e) =>
+        WindowPlacementStore.Save(this, App.State.Settings);
 
     private void OnClosed(object? sender, EventArgs e)
     {
+        if (Application.Current is { } app) app.SessionEnding -= OnSessionEnding;
         UiScale.Changed -= ApplyUiScale;
         App.State.ConnectivityChanged -= OnConnectivityChanged;
         App.State.ManualDownloads.Needed -= OnManualDownloadsNeeded;
@@ -537,6 +596,15 @@ public partial class MainWindow : Window, IDialogHost
     {
         var page = new ShaderBrowserView(this, packs, preferredTarget);
         OpenSidePanelFresh(SidePanelKind.ShaderBrowser, "Download shader packs", page);
+        return page;
+    }
+
+    /// <summary>The shader store for one instance, from its Shaders tab. Pushed over the instance's page,
+    /// as its resource pack browser is, so Back returns to it.</summary>
+    public ShaderBrowserView OpenShaderBrowserForPack(CloudLauncher.Shared.PackSummary pack)
+    {
+        var page = new ShaderBrowserView(this, new[] { pack }, pack.Id);
+        OpenSidePanelPushed(SidePanelKind.ShaderBrowser, $"Download shader packs · {pack.Name}", page);
         return page;
     }
 

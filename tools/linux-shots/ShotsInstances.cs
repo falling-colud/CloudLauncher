@@ -127,16 +127,16 @@ public static class ShotsInstances
         Narrow(() => Shoot("instance-narrow"));
 
         var tabs = page.FindControl<TabControl>("Tabs")!;
-        tabs.SelectedIndex = 1;
+        tabs.SelectedIndex = 7;   // Options
         Pump(900);
         Shoot("instance-options");
 
-        tabs.SelectedIndex = 2;
+        tabs.SelectedIndex = 8;   // Logs
         Pump(900);
         Shoot("instance-log");
 
-        var logs = page.FindControl<ListBox>("LogList")!;
-        if (logs.Items.OfType<InstanceLogSource>().FirstOrDefault(r => r.Name == "latest.log") is { } latest)
+        var logs = Find<ListBox>(page).First(l => l.Name == "LogList");
+        if (logs.Items.OfType<InstanceLogRow>().FirstOrDefault(r => r.Name == "latest.log") is { } latest)
         {
             logs.SelectedItem = latest;
             Pump(1200);
@@ -163,7 +163,7 @@ public static class ShotsInstances
         Shoot("instance-log-game");
 
         // A transfer running for it: the header's bar, Pause and Stop in Play's place.
-        tabs.SelectedIndex = 0;
+        tabs.SelectedIndex = 1;   // Mods
         var job = PackJobs.Start(Hearthstone, PackJobKind.Sync, "Hearthstone Valley");
         ProgressHub.Report(Hearthstone, 0.63, "Downloading 214/340", 0.4, "sodium-neoforge-0.6.5.jar");
         FlushProgress();
@@ -233,7 +233,7 @@ public static class ShotsInstances
         Shoot("instance-signed-out");
 
         // Its Options: no sharing here, and the step that brings it (sign in).
-        page.FindControl<TabControl>("Tabs")!.SelectedIndex = 1;
+        page.FindControl<TabControl>("Tabs")!.SelectedIndex = 7;   // Options
         Pump(900);
         page.FindControl<ScrollViewer>("OptionsScroll")?.ScrollToEnd();
         Pump(400);

@@ -32,6 +32,25 @@
                                             SearchToolTip="Filter by name, version, source, category or folder"/>
                 </StackPanel>
                 <WrapPanel Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Top">
+                    <!-- The same sorts and words as Modpack Management's List view, plus the grid's own
+                    columns. A column header picks its entry here too. -->
+                    <StackPanel Orientation="Horizontal" Margin="0,0,10,6" VerticalAlignment="Top">
+                        <TextBlock Text="Sort" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                        <ComboBox x:Name="SortBox" Width="112" SelectionChanged="OnSortChanged">
+                            <ComboBoxItem Content="Priority" Tag="Priority"/>
+                            <ComboBoxItem Content="Name" Tag="Name"/>
+                            <ComboBoxItem Content="Version" Tag="Version"/>
+                            <ComboBoxItem Content="Source" Tag="Source"/>
+                            <ComboBoxItem Content="Add date" Tag="AddDate"/>
+                            <ComboBoxItem Content="Updates" Tag="UpdateDate"/>
+                            <ComboBoxItem Content="Status" Tag="Status"/>
+                            <ComboBoxItem Content="Side" Tag="Side"/>
+                            <ComboBoxItem Content="Licence" Tag="Licence"/>
+                        </ComboBox>
+                        <Button x:Name="SortDirButton" Style="{StaticResource IconButton}" Content="&#xE70D;"
+                                FontFamily="{DynamicResource IconFont}" FontSize="12" Margin="4,0,0,0"
+                                ToolTip="Reverse sort direction" Click="OnToggleSortDir"/>
+                    </StackPanel>
                     <!-- Only shown for the one pack the profile was tuned for; see LowModeService.AppliesTo. -->
                     <StackPanel x:Name="LowModePanel" Orientation="Horizontal" Margin="0,0,10,6"
                                 VerticalAlignment="Center" Visibility="Collapsed">
@@ -71,6 +90,37 @@
                        TextTrimming="CharacterEllipsis"/>
         </StackPanel>
 
+        <!-- Bulk actions, shown when more than one row is selected (Ctrl-click, Shift-click, Ctrl+A), as
+        on the Resources tab. They make the same calls as the right-click menu. -->
+        <slate:SlateBorder x:Name="SelectionBar" DockPanel.Dock="Top" Visibility="Collapsed"
+                Margin="0,0,0,10" Padding="12,8" CornerRadius="6"
+                Background="{DynamicResource AccentSoftBrush}"
+                BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1">
+            <WrapPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,2,12,2">
+                    <TextBlock x:Name="SelectionLabel" VerticalAlignment="Center" FontWeight="SemiBold"
+                               Foreground="{DynamicResource TextPrimaryBrush}"/>
+                    <Button Content="Select all" Click="OnSelectAll" Style="{StaticResource LinkButton}"
+                            Margin="12,0,0,0" VerticalAlignment="Center"/>
+                    <Button Content="Clear" Click="OnClearSelection" Style="{StaticResource LinkButton}"
+                            Margin="10,0,0,0" VerticalAlignment="Center"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,2,0,2">
+                    <Button x:Name="BulkEnableButton" Content="Enable" Click="OnBulkEnable"
+                            Padding="10,3" MinHeight="0" MinWidth="0" Margin="0,0,6,0"/>
+                    <Button x:Name="BulkDisableButton" Content="Disable" Click="OnBulkDisable"
+                            Padding="10,3" MinHeight="0" MinWidth="0" Margin="0,0,6,0"/>
+                    <Button x:Name="BulkUpdateButton" Content="Update" Click="OnBulkUpdate"
+                            Padding="10,3" MinHeight="0" MinWidth="0" Margin="0,0,6,0"/>
+                    <Button x:Name="BulkOptionsButton" Content="Options ▾" Click="OnBulkOptions"
+                            Padding="10,3" MinHeight="0" MinWidth="0" Margin="0,0,6,0"/>
+                    <Button Content="Delete" Click="OnBulkDelete"
+                            Padding="10,3" MinHeight="0" MinWidth="0"
+                            Foreground="{DynamicResource DangerBrush}"/>
+                </StackPanel>
+            </WrapPanel>
+        </slate:SlateBorder>
+
         <slate:SlateBorder Background="{DynamicResource Surface1Brush}"
                 BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
                 CornerRadius="6">
@@ -79,9 +129,11 @@
                       AutoGenerateColumns="False" CanUserAddRows="False"
                       CanUserSortColumns="True"
                       HeadersVisibility="Column" RowHeaderWidth="0"
-                      SelectionMode="Single" IsReadOnly="True"
+                      SelectionMode="Extended" SelectionUnit="FullRow" IsReadOnly="True"
                       Background="Transparent" BorderThickness="0"
                       SizeChanged="OnGridSizeChanged"
+                      Sorting="OnGridSorting"
+                      SelectionChanged="OnGridSelectionChanged"
                       PreviewMouseRightButtonDown="OnModGridPreviewMouseRightButtonDown"
                       MouseRightButtonUp="OnModGridRightClick"
                       MouseDoubleClick="OnModDoubleClick">
@@ -109,7 +161,7 @@
                     <!--  A template column so the name can use the link style; SortMemberPath keeps sorting
                     by name. No Foreground here: the cell template already passes the cell's Foreground
                     down, and a local value would override the hover trigger below.  -->
-                    <DataGridTemplateColumn Header="Name" SortMemberPath="DisplayName" Width="*" MinWidth="120">
+                    <DataGridTemplateColumn x:Name="NameColumn" Header="Name" SortMemberPath="DisplayName" Width="*" MinWidth="120">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
                                 <TextBlock Text="{Binding DisplayName}" VerticalAlignment="Center"
@@ -142,7 +194,16 @@
                     <DataGridTextColumn x:Name="VersionColumn" Header="Version" Binding="{Binding VersionLabel}"
                                         SortMemberPath="VersionSortKey" Width="140"/>
                     <DataGridTextColumn x:Name="SourceColumn" Header="Source" Binding="{Binding SourceLabel}" Width="96"/>
-                    <DataGridTemplateColumn x:Name="UpdateColumn" Header="Update" Width="88" CanUserSort="False">
+                    <!-- What the list is sorted by, for the sorts no other column shows (Add date, Side,
+                    Licence). Header and binding are set by ApplySort. -->
+                    <DataGridTextColumn x:Name="SortValueColumn" Width="120" CanUserSort="False" Visibility="Collapsed">
+                        <DataGridTextColumn.ElementStyle>
+                            <Style TargetType="TextBlock" BasedOn="{x:Static DataGridTextColumn.DefaultElementStyle}">
+                                <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                            </Style>
+                        </DataGridTextColumn.ElementStyle>
+                    </DataGridTextColumn>
+                    <DataGridTemplateColumn x:Name="UpdateColumn" Header="Update" Width="88" SortMemberPath="HasUpdate">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
                                 <Button Content="{DynamicResource ModUpdateButtonLabel}" Click="OnModAction"

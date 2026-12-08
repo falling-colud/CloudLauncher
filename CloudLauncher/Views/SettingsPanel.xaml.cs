@@ -28,14 +28,32 @@ public partial class SettingsPanel : Page
             Window.GetWindow(this)!.PreviewKeyDown += OnShellKeyDown;
             ThemeService.BackdropChanged -= OnBackdropChanged;
             ThemeService.BackdropChanged += OnBackdropChanged;
+            UiScale.Changed -= OnUiScaleChanged;
+            UiScale.Changed += OnUiScaleChanged;
         };
         Unloaded += (_, _) =>
         {
             // Events raised while the page is torn down are not user changes.
             _suppress = true;
             ThemeService.BackdropChanged -= OnBackdropChanged;
+            UiScale.Changed -= OnUiScaleChanged;
             if (Window.GetWindow(this) is { } w) w.PreviewKeyDown -= OnShellKeyDown;
         };
+    }
+
+    /// <summary>Keeps the Launcher slider on the scale when Ctrl + / Ctrl - or the wheel change it with
+    /// this page open.</summary>
+    private void OnUiScaleChanged()
+    {
+        if (Math.Abs(LauncherScaleSlider.Value - UiScale.Launcher) < 0.001) return;
+        var was = _suppress;
+        _suppress = true;
+        try
+        {
+            LauncherScaleSlider.Value = UiScale.Launcher;
+            LauncherScaleLabel.Text = $"{UiScale.Launcher * 100:0}%";
+        }
+        finally { _suppress = was; }
     }
 
     // ── searching the page ───────────────────────────────────────────────────

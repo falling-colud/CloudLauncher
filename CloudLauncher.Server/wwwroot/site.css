@@ -365,6 +365,10 @@ kbd {
 .dl-meta > span { position: relative; }
 .dl-meta > span::before { content: "\B7"; position: absolute; left: -16px; color: var(--text-4); }
 .dl-meta b { color: var(--text-2); font-weight: 600; }
+/* A download link for one system (data-for): site.js marks a visitor on desktop Linux on the root
+   (data-os). Everyone else, including a page without scripts, gets Windows first and Linux as a link. */
+:root[data-os="linux"] [data-for="windows"],
+:root:not([data-os="linux"]) [data-for="linux"] { display: none !important; }
 .win.hero-shot { margin-top: 56px; }
 
 /* The GitHub link: plain pixel text with a 16 px pixel cat drawn for this page (symbol #gh-cat). */

@@ -174,6 +174,21 @@ public sealed class PackMod : INotifyPropertyChanged
     /// can't be read.</summary>
     public IReadOnlySet<string> JarModIds => _jarModIds ??= GlobalPackService.JarModIds(FilePath);
 
+    private string? _licence;
+
+    /// <summary>The licence the jar's own metadata names, read on first use (see
+    /// <see cref="GlobalPackService.JarLicence"/>). Empty when it names none. Drives the "Licence" sort.</summary>
+    /// <remarks>The first read opens the jar, so a list reads every mod's off the UI thread first
+    /// (<see cref="PackModInventory.ReadLicencesAsync"/>) and binds and sorts on <see cref="LicenceIfRead"/>.</remarks>
+    public string Licence => _licence ??= GlobalPackService.JarLicence(FilePath) ?? "";
+
+    /// <summary><see cref="Licence"/> once it has been read, else null. Never opens the jar.</summary>
+    public string? LicenceIfRead => _licence;
+
+    /// <summary>The licence for a list column: the name, or "-" when the jar names none or it is not
+    /// read yet.</summary>
+    public string LicenceLabel => _licence is { Length: > 0 } licence ? licence : "-";
+
     private bool _earlyAccess;
 
     /// <summary>Marked early access in this pack (<see cref="PackModMetadata.EarlyAccess"/>). Stamped on
@@ -214,6 +229,16 @@ public sealed class PackMod : INotifyPropertyChanged
 
     public ModSide Side => Meta.Side;
     public bool IsSideRestricted => Meta.Side != ModSide.Both;
+
+    /// <summary>"Client", "Server" or "Both", as the side pills and the options menu word it.</summary>
+    public string SideLabel => Side switch { ModSide.Client => "Client", ModSide.Server => "Server", _ => "Both" };
+
+    /// <summary>The Side sort's order: client-only, then server-only, then mods for both sides.</summary>
+    public int SideOrder => Side switch { ModSide.Client => 0, ModSide.Server => 1, _ => 2 };
+
+    /// <summary>The day this mod was added, for a list column; empty when it is not known.</summary>
+    public string AddedDateLabel =>
+        AddedAt <= DateTime.MinValue ? "" : TimeFormat.Date(TimeFormat.FromUtc(AddedAt));
     public bool IsLocal => string.Equals(Folder, "local", StringComparison.OrdinalIgnoreCase);
 
     // ── where this copy lives ───────────────────────────────────────
@@ -347,6 +372,8 @@ public sealed class PackMod : INotifyPropertyChanged
         {
             var parts = new List<string> { VersionLabel, SourceLabel };
             if (IsLocal) parts.Add("local");
+            // Only once a list has read it (the Licence sort): the row never opens a jar to draw.
+            if (_licence is { Length: > 0 } licence) parts.Add(licence);
             return string.Join("   ·   ", parts);
         }
     }
@@ -387,6 +414,7 @@ public sealed class PackMod : INotifyPropertyChanged
         sb.AppendLine($"Version: {VersionLabel}    Source: {SourceLabel}    Folder: {Folder}");
         if (AddedLabel.Length > 0) sb.AppendLine(AddedLabel);
         if (PrimaryMod?.Author is { Length: > 0 } author) sb.AppendLine($"Author: {author}");
+        if (Licence is { Length: > 0 } licence) sb.AppendLine($"Licence: {licence}");
 
         var flags = new List<string>();
         if (!Enabled) flags.Add("disabled");
@@ -711,6 +739,17 @@ public sealed class PackModInventory
             mod.IsLibraryCopy = same;
             mod.ShadowsLibrary = !same;
         }
+    }
+
+    /// <summary>Reads every mod's licence from its jar off the UI thread, for the Licence sort. Mods
+    /// already read are skipped, so a second call costs nothing.</summary>
+    /// <returns>True when anything new was read, so the caller redraws its rows.</returns>
+    public static async Task<bool> ReadLicencesAsync(IReadOnlyList<PackMod> mods)
+    {
+        var unread = mods.Where(m => m.LicenceIfRead is null).ToList();
+        if (unread.Count == 0) return false;
+        await Task.Run(() => { foreach (var m in unread) _ = m.Licence; });
+        return true;
     }
 
     // Priority first, then content size (bigger mods float up within a band), then name.

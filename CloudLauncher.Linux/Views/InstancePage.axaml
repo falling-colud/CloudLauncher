@@ -26,9 +26,6 @@
             <Setter Property="CornerRadius" Value="4"/>
             <Setter Property="Padding" Value="20,16"/>
         </Style>
-        <Style Selector="ListBox.logs ListBoxItem">
-            <Setter Property="Padding" Value="10,7"/>
-        </Style>
         <Style Selector="TabControl#Tabs">
             <Setter Property="Padding" Value="0,12,0,0"/>
         </Style>
@@ -141,6 +138,20 @@
                                     <TextBlock x:Name="ManualText" Text="Manual Downloads" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </Button>
+                            <Button x:Name="ManagementButton" Classes="action" Click="OnModManagement"
+                                    ToolTip.Tip="Sort, filter, group and set up this instance's mods">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <TextBlock Classes="icon" Text="&#xEC4A;" FontSize="13"/>
+                                    <TextBlock Text="Modpack Management" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+                            <Button x:Name="ExportButton" Classes="action" Click="OnExportPack"
+                                    ToolTip.Tip="Save this instance as a CurseForge or Modrinth modpack">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <TextBlock Classes="icon" Text="&#xE898;" FontSize="13"/>
+                                    <TextBlock Text="Export" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
                         </WrapPanel>
                     </DockPanel>
                     <TextBlock x:Name="StatusText" Classes="caption" TextWrapping="Wrap" Margin="0,12,0,0" IsVisible="False"/>
@@ -150,8 +161,34 @@
 
         <!-- ── tabs ── -->
         <TabControl Grid.Row="2" x:Name="Tabs" Margin="22,10,22,0">
+            <!-- The Windows launcher's tabs, in its order. Each one past Mods is its own view
+                 (Instance*View), made when its tab is first shown. -->
+            <TabItem Header="Overview">
+                <ContentControl x:Name="OverviewHost" Margin="6,0,6,16"/>
+            </TabItem>
+
             <TabItem Header="Mods">
                 <ContentControl x:Name="ModsHost" Margin="6,0,6,16"/>
+            </TabItem>
+
+            <TabItem Header="Resources">
+                <ContentControl x:Name="ResourcesHost" Margin="6,0,6,16"/>
+            </TabItem>
+
+            <TabItem Header="Shaders">
+                <ContentControl x:Name="ShadersHost" Margin="6,0,6,16"/>
+            </TabItem>
+
+            <TabItem Header="Screenshots">
+                <ContentControl x:Name="ScreenshotsHost" Margin="6,0,6,16"/>
+            </TabItem>
+
+            <TabItem Header="Worlds">
+                <ContentControl x:Name="WorldsHost" Margin="6,0,6,16"/>
+            </TabItem>
+
+            <TabItem Header="Files">
+                <ContentControl x:Name="FilesHost" Margin="6,0,6,16"/>
             </TabItem>
 
             <TabItem Header="Options">
@@ -214,67 +251,8 @@
                 </ScrollViewer>
             </TabItem>
 
-            <TabItem Header="Log">
-                <Grid ColumnDefinitions="250,14,*" Margin="6,0,6,16">
-                    <Border Classes="well" Padding="4">
-                        <ListBox x:Name="LogList" Classes="logs">
-                            <ListBox.ItemTemplate>
-                                <DataTemplate x:DataType="views:InstanceLogSource">
-                                    <DockPanel>
-                                        <TextBlock DockPanel.Dock="Left" Classes="icon" Text="{Binding Glyph}"
-                                                   FontSize="12" Margin="0,1,10,0" VerticalAlignment="Top"
-                                                   Foreground="{DynamicResource TextTertiaryBrush}"/>
-                                        <StackPanel>
-                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="12"
-                                                       TextTrimming="CharacterEllipsis"/>
-                                            <TextBlock Text="{Binding Meta}" Classes="caption" FontSize="11"
-                                                       TextTrimming="CharacterEllipsis"/>
-                                        </StackPanel>
-                                    </DockPanel>
-                                </DataTemplate>
-                            </ListBox.ItemTemplate>
-                        </ListBox>
-                    </Border>
-
-                    <Grid Grid.Column="2" RowDefinitions="Auto,*">
-                        <DockPanel Margin="0,0,0,10">
-                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                                <Button Click="OnCopyLog" ToolTip.Tip="Copy what is shown">
-                                    <StackPanel Orientation="Horizontal" Spacing="8">
-                                        <TextBlock Classes="icon" Text="&#xE8C8;" FontSize="12"/>
-                                        <TextBlock Text="Copy" VerticalAlignment="Center"/>
-                                    </StackPanel>
-                                </Button>
-                                <Button Click="OnOpenLogsFolder" ToolTip.Tip="Open the folder the game writes its logs to">
-                                    <StackPanel Orientation="Horizontal" Spacing="8">
-                                        <TextBlock Classes="icon" Text="&#xE838;" FontSize="12"/>
-                                        <TextBlock Text="Open Folder" VerticalAlignment="Center"/>
-                                    </StackPanel>
-                                </Button>
-                                <Button Classes="icon" Content="&#xE72C;" Click="OnRefreshLogs" ToolTip.Tip="Refresh"/>
-                            </StackPanel>
-                            <StackPanel VerticalAlignment="Center">
-                                <TextBlock x:Name="LogTitle" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
-                                <TextBlock x:Name="LogMeta" Classes="caption" TextTrimming="CharacterEllipsis"/>
-                            </StackPanel>
-                        </DockPanel>
-                        <Border Grid.Row="1" Background="{DynamicResource Surface0Brush}"
-                                BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="4">
-                            <Panel>
-                                <ScrollViewer x:Name="LogScroll" HorizontalScrollBarVisibility="Auto"
-                                              VerticalScrollBarVisibility="Auto">
-                                    <SelectableTextBlock x:Name="LogText" Margin="12,10" FontSize="12"
-                                                         FontFamily="{x:Static views:InstancePage.MonoFont}"
-                                                         Foreground="{DynamicResource TextSecondaryBrush}"
-                                                         TextWrapping="NoWrap"/>
-                                </ScrollViewer>
-                                <TextBlock x:Name="LogEmpty" Classes="caption" HorizontalAlignment="Center"
-                                           VerticalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"
-                                           MaxWidth="320" IsVisible="False"/>
-                            </Panel>
-                        </Border>
-                    </Grid>
-                </Grid>
+            <TabItem Header="Logs">
+                <ContentControl x:Name="LogsHost" Margin="6,0,6,16"/>
             </TabItem>
         </TabControl>
     </Grid>

@@ -1,0 +1,50 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="using:CloudLauncher.Views"
+             x:Class="CloudLauncher.Views.InstanceOverviewView">
+    <Grid Margin="2,0" RowDefinitions="Auto,Auto,Auto,*,Auto">
+        <!-- the summary: the one line (or few) the instance card and the page's head show -->
+        <DockPanel Grid.Row="0" Margin="0,0,0,8">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock x:Name="SaveStatusLabel" Classes="caption" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                <TextBlock x:Name="SummaryCountLabel" Classes="caption" VerticalAlignment="Center"/>
+            </StackPanel>
+            <TextBlock Text="Summary" Classes="h3" FontSize="16" FontWeight="SemiBold"
+                       Foreground="{DynamicResource TextSecondaryBrush}"/>
+        </DockPanel>
+        <TextBox x:Name="SummaryBox" Grid.Row="1" MaxLength="2048" MaxHeight="96" AcceptsReturn="True"
+                 TextWrapping="Wrap" Background="Transparent" BorderThickness="0" Padding="0" FontSize="16"
+                 FontWeight="SemiBold" Margin="0,0,0,12" Watermark="Say what this instance is about"/>
+
+        <Rectangle Grid.Row="2" Classes="divider" Height="1"/>
+
+        <Grid Grid.Row="3" Margin="0,12,0,0" RowDefinitions="Auto,*">
+            <DockPanel Grid.Row="0" Margin="0,0,0,12">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                    <Button x:Name="ImportButton" Classes="icon" Content="&#xE896;" Click="OnImportDescription"
+                            ToolTip.Tip="Import description from a file (Markdown or HTML, including commands)"/>
+                    <Button x:Name="ExportButton" Classes="icon" Content="&#xE74E;" Click="OnExportDescription"
+                            ToolTip.Tip="Export description to a file (Markdown, including commands)"/>
+                </StackPanel>
+                <TextBlock Text="Description" Classes="h3" FontSize="16" FontWeight="SemiBold"
+                           VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}"/>
+            </DockPanel>
+            <Border Grid.Row="1" Background="{DynamicResource Surface0Brush}" BorderBrush="{DynamicResource BorderBrush}"
+                    BorderThickness="1" CornerRadius="4" ClipToBounds="True">
+                <Panel>
+                    <TextBox x:Name="DescriptionBox" AcceptsReturn="True" TextWrapping="Wrap" Background="Transparent"
+                             BorderThickness="0" Padding="14,12" VerticalContentAlignment="Top"
+                             ScrollViewer.VerticalScrollBarVisibility="Auto"
+                             Watermark="Describe it. Markdown works: **bold**, lists, links, and a line starting with / becomes a command."/>
+                    <TextBlock x:Name="EmptyLabel" Classes="caption" Text="No description." IsVisible="False"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                </Panel>
+            </Border>
+        </Grid>
+
+        <DockPanel Grid.Row="4" Margin="0,12,0,8">
+            <TextBlock x:Name="CharCountLabel" DockPanel.Dock="Right" Classes="caption" HorizontalAlignment="Right"/>
+            <TextBlock x:Name="NoteLabel" Classes="caption" TextTrimming="CharacterEllipsis"/>
+        </DockPanel>
+    </Grid>
+</UserControl>

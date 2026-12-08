@@ -1,0 +1,338 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="using:CloudLauncher.Views"
+             x:Class="CloudLauncher.Views.ConfigsPage">
+    <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,*,Auto">
+
+        <!-- Row 0: title and subtitle; the actions live in the bar below. -->
+        <StackPanel Grid.Row="0" Margin="28,22,28,14">
+            <TextBlock Classes="h1" Text="Config &amp; scripts"/>
+            <TextBlock Classes="muted" Margin="0,4,0,0" TextWrapping="Wrap"
+                       Text="Every instance's config, KubeJS scripts and default configs, side by side."/>
+        </StackPanel>
+
+        <!-- Row 1: actions left, search and the icon-only utilities right. -->
+        <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="28,0,28,12">
+            <WrapPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button x:Name="SearchInFilesButton" Classes="primary" Click="OnToggleContentSearch" Margin="0,3,8,3"
+                        ToolTip.Tip="Search inside every config and script across all instances at once">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBlock Classes="icon" Text="&#xE721;" FontSize="13" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="SearchInFilesLabel" Text="Search in files" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+                <Button Click="OnNewFile" Margin="0,3,8,3"
+                        ToolTip.Tip="Create an empty config file or script in the selected instance">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBlock Classes="icon" Text="&#xE710;" FontSize="13" VerticalAlignment="Center"/>
+                        <TextBlock Text="New file..." VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+                <Button x:Name="DefaultsButton" Click="OnDefaultsMenu" Margin="0,3,8,3"
+                        ToolTip.Tip="Put configs into defaultconfigs/, where FML fills in a missing config from">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBlock Classes="icon" Text="&#xE74E;" FontSize="13" VerticalAlignment="Center"/>
+                        <TextBlock Text="To defaultconfigs" VerticalAlignment="Center"/>
+                        <TextBlock Classes="icon" Text="&#xE70D;" FontSize="9" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+            </WrapPanel>
+
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                <TextBox x:Name="SearchBox" Width="220" Watermark="Filter by name or folder"
+                         ToolTip.Tip="Filter by file name or folder (Ctrl+F)">
+                    <TextBox.InnerLeftContent>
+                        <TextBlock Classes="icon" Text="&#xE721;" FontSize="13" Margin="10,0,2,0"/>
+                    </TextBox.InnerLeftContent>
+                </TextBox>
+                <Button Classes="icon ghost" Content="&#xE8DA;" Click="OnOpenFolder"
+                        ToolTip.Tip="Open this instance's config folder"/>
+                <Button x:Name="RefreshButton" Classes="icon ghost" Content="&#xE72C;" Click="OnRefresh"
+                        ToolTip.Tip="Re-read every file in every instance (F5). A remembered list can miss an edit that did not change a file's size."/>
+            </StackPanel>
+        </Grid>
+
+        <Rectangle Grid.Row="2" Classes="divider"/>
+
+        <!-- Row 3: sort, the differences filter, which instance, then the kind chips. -->
+        <Grid Grid.Row="3" ColumnDefinitions="Auto,*" Margin="28,12,28,14">
+            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                <Button x:Name="SortButton" Classes="icon ghost" Content="&#xE8CB;" Click="OnSortClick"
+                        ToolTip.Tip="Sort the file list"/>
+                <Button x:Name="DiffersToggle" Classes="icon" Content="&#xE71C;" Click="OnDiffersOnlyClick"
+                        ToolTip.Tip="Show only files that differ between instances"/>
+                <ComboBox x:Name="PackFilterBox" Width="240" VerticalAlignment="Center"
+                          SelectionChanged="OnPackFilterChanged"
+                          ToolTip.Tip="Which instance's files to list. With 'All instances' every file is listed once, with a badge saying how many instances have it."/>
+            </StackPanel>
+            <WrapPanel x:Name="ChipStrip" Grid.Column="1" Orientation="Horizontal" Margin="12,0,0,0"
+                       VerticalAlignment="Center"/>
+        </Grid>
+
+        <!-- Row 4: the content search bar, only while grepping file contents. -->
+        <Border x:Name="ContentSearchBar" Grid.Row="4" Classes="card" IsVisible="False" Padding="12,8"
+                Margin="28,0,28,12" BorderBrush="{DynamicResource AccentBrush}">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Left" Classes="icon" Text="&#xE721;" FontSize="13"
+                           VerticalAlignment="Center" Margin="2,0,10,0"
+                           Foreground="{DynamicResource AccentTextBrush}"/>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center"
+                            Margin="8,0,0,0">
+                    <Button x:Name="ContentSearchGoButton" Content="Search" Classes="primary" Click="OnRunContentSearch"/>
+                    <Button x:Name="ContentSearchCancelButton" Content="Stop" IsVisible="False"
+                            Click="OnCancelContentSearch"/>
+                    <Button Classes="icon ghost" Content="&#xE711;" Click="OnToggleContentSearch"
+                            ToolTip.Tip="Close the content search"/>
+                </StackPanel>
+                <TextBox x:Name="ContentQueryBox" VerticalAlignment="Center" Watermark="Text to look for"
+                         ToolTip.Tip="Text to look for inside every config and script. Case-insensitive."/>
+            </DockPanel>
+        </Border>
+
+        <!-- Row 5: the file list on the left, the selected file on the right. -->
+        <Grid x:Name="ListArea" Grid.Row="5" ColumnDefinitions="1.05*,14,1.35*" Margin="28,0,28,16">
+            <Border Grid.Column="0" Classes="card" Padding="0" ClipToBounds="True" MinWidth="380">
+                <Grid>
+                    <ListBox x:Name="FileList" Background="Transparent" BorderThickness="0" SelectionMode="Multiple"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                             SelectionChanged="OnFileSelected" DoubleTapped="OnFileDoubleTapped"
+                             ContextRequested="OnFileContextRequested">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="views:ConfigFileRow">
+                                <Border Padding="12,8" Margin="2,2" CornerRadius="4"
+                                        Background="{DynamicResource Surface2Brush}"
+                                        BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1"
+                                        Opacity="{Binding MissingOpacity}">
+                                    <DockPanel>
+                                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="2"
+                                                    VerticalAlignment="Center" Margin="8,0,0,0">
+                                            <Button Classes="icon ghost" Content="&#xE70F;" FontSize="12"
+                                                    Click="OnRowEdit" ToolTip.Tip="Open in the editor"
+                                                    IsEnabled="{Binding !Missing}"/>
+                                            <Button Classes="icon ghost" Content="&#xE8EC;" FontSize="12"
+                                                    Click="OnRowCompare" IsVisible="{Binding CanCompare}"
+                                                    ToolTip.Tip="{Binding CompareHint}"/>
+                                            <Button Classes="icon ghost" Content="&#xE8C8;" FontSize="12"
+                                                    Click="OnRowCopyTo" IsEnabled="{Binding !Missing}"
+                                                    ToolTip.Tip="Copy this file into other instances"/>
+                                            <Button Classes="icon ghost" Content="{Binding PinGlyph}" FontSize="12"
+                                                    Opacity="{Binding PinOpacity}" Click="OnRowPin"
+                                                    ToolTip.Tip="{Binding PinHint}"/>
+                                        </StackPanel>
+
+                                        <Border DockPanel.Dock="Left" Width="30" Height="30" CornerRadius="4"
+                                                Background="{DynamicResource AccentSoftBrush}" Margin="0,0,10,0"
+                                                VerticalAlignment="Center">
+                                            <TextBlock Classes="icon" Text="{Binding Glyph}" FontSize="13"
+                                                       Foreground="{DynamicResource AccentTextBrush}"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+
+                                        <StackPanel VerticalAlignment="Center">
+                                            <WrapPanel Orientation="Horizontal">
+                                                <TextBlock Text="{Binding FileName}" FontWeight="SemiBold"
+                                                           TextTrimming="CharacterEllipsis" MaxWidth="240"
+                                                           VerticalAlignment="Center"/>
+                                                <Border Classes="pill" Margin="8,0,0,0" IsVisible="{Binding HasState}"
+                                                        Classes.warning="{Binding IsDiffers}"
+                                                        Classes.success="{Binding IsIdentical}"
+                                                        ToolTip.Tip="{Binding StateHint}">
+                                                    <TextBlock Text="{Binding StateLabel}"/>
+                                                </Border>
+                                                <Border Classes="pill accent" Margin="8,0,0,0" IsVisible="{Binding IsEdited}"
+                                                        ToolTip.Tip="{Binding EditedHint}">
+                                                    <TextBlock Text="EDITED"/>
+                                                </Border>
+                                                <Border Classes="pill" Margin="8,0,0,0" IsVisible="{Binding HasDefaults}"
+                                                        Classes.warning="{Binding DefaultsDiffer}"
+                                                        Classes.success="{Binding DefaultsSame}"
+                                                        ToolTip.Tip="{Binding DefaultsHint}">
+                                                    <TextBlock Text="{Binding DefaultsLabel}"/>
+                                                </Border>
+                                                <TextBlock Classes="icon" Text="&#xE7BA;" FontSize="11" Margin="8,0,0,0"
+                                                           VerticalAlignment="Center"
+                                                           Foreground="{DynamicResource WarningBrush}"
+                                                           IsVisible="{Binding HasError}"
+                                                           ToolTip.Tip="{Binding ErrorHint}"/>
+                                            </WrapPanel>
+                                            <TextBlock Classes="caption" Text="{Binding MetaLabel}" Margin="0,2,0,0"
+                                                       TextTrimming="CharacterEllipsis"
+                                                       ToolTip.Tip="{Binding FullPathHint}"/>
+                                        </StackPanel>
+                                    </DockPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                    <views:ModStatePanel x:Name="StatePanel"/>
+                </Grid>
+            </Border>
+
+            <!-- Right: the selected file -->
+            <Border Grid.Column="2" Classes="card" Padding="0" ClipToBounds="True" MinWidth="340">
+                <Grid>
+                    <DockPanel x:Name="DetailPanel" Margin="16,14,16,14" IsVisible="False">
+                        <DockPanel DockPanel.Dock="Top">
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="2"
+                                        VerticalAlignment="Top" Margin="10,0,0,0">
+                                <Button Content="Edit" Classes="primary" Click="OnDetailEdit" Margin="0,0,6,0"
+                                        ToolTip.Tip="Open this file in the launcher's text editor"/>
+                                <Button x:Name="DetailCompareButton" Classes="icon ghost" Content="&#xE8EC;"
+                                        FontSize="12" Click="OnDetailCompare"
+                                        ToolTip.Tip="Compare this file across instances"/>
+                                <Button Classes="icon ghost" Content="&#xE8C8;" FontSize="12" Click="OnDetailCopyTo"
+                                        ToolTip.Tip="Copy into other instances"/>
+                                <Button Classes="icon ghost" Content="&#xE8DA;" FontSize="12" Click="OnDetailReveal"
+                                        ToolTip.Tip="Show in Folder"/>
+                                <Button Classes="icon ghost" Content="&#xE712;" FontSize="12" Click="OnDetailMore"
+                                        ToolTip.Tip="More actions"/>
+                            </StackPanel>
+                            <StackPanel>
+                                <TextBlock x:Name="DetailName" Classes="h3" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock x:Name="DetailPath" Classes="caption" Margin="0,2,0,0" TextWrapping="Wrap"
+                                           Foreground="{DynamicResource TextTertiaryBrush}"/>
+                                <TextBlock x:Name="DetailMeta" Classes="caption" Margin="0,4,0,0" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </DockPanel>
+
+                        <!-- A KubeJS error that names this script. -->
+                        <Border x:Name="ErrorPanel" DockPanel.Dock="Top" IsVisible="False" Margin="0,12,0,0"
+                                Background="{DynamicResource Surface3Brush}"
+                                BorderBrush="{DynamicResource WarningBrush}" BorderThickness="1"
+                                CornerRadius="4" Padding="12,9">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <TextBlock Classes="icon" Text="&#xE7BA;" FontSize="12"
+                                               Foreground="{DynamicResource WarningBrush}" VerticalAlignment="Center"/>
+                                    <TextBlock Text="KubeJS logged an error for this script" FontWeight="SemiBold"
+                                               FontSize="12" VerticalAlignment="Center"/>
+                                </StackPanel>
+                                <TextBlock x:Name="ErrorText" Classes="caption" Margin="0,6,0,0" TextWrapping="Wrap"
+                                           FontFamily="{x:Static views:InstancePage.MonoFont}"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Whether this file has been edited, and how it stands against defaultconfigs. -->
+                        <Border x:Name="EditPanel" DockPanel.Dock="Top" IsVisible="False" Margin="0,12,0,0"
+                                Background="{DynamicResource Surface2Brush}"
+                                BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1"
+                                CornerRadius="4" Padding="12,9">
+                            <StackPanel>
+                                <TextBlock x:Name="EditHeader" FontWeight="SemiBold" FontSize="12" TextWrapping="Wrap"/>
+                                <TextBlock x:Name="EditText" Classes="caption" Margin="0,4,0,0" TextWrapping="Wrap"/>
+                                <TextBlock x:Name="DefaultsText" Classes="caption" Margin="0,4,0,0" TextWrapping="Wrap"/>
+                                <WrapPanel Margin="0,4,0,0">
+                                    <Button x:Name="EditCompareDefaultsButton" Content="Compare with defaultconfigs"
+                                            Margin="0,4,6,0" Padding="10,4" Click="OnDetailCompareDefaults"/>
+                                    <Button x:Name="EditToDefaultsButton" Content="Copy to defaultconfigs"
+                                            Margin="0,4,6,0" Padding="10,4" Click="OnDetailCopyToDefaults"/>
+                                    <Button x:Name="EditResetButton" Content="Mark as not edited"
+                                            Margin="0,4,6,0" Padding="10,4" Click="OnDetailMarkNotEdited"
+                                            ToolTip.Tip="Take the file as it is now as its original, so it no longer shows as edited"/>
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Where else this file exists. -->
+                        <StackPanel DockPanel.Dock="Top" Margin="0,14,0,0">
+                            <TextBlock x:Name="CopiesHeader" Classes="caption" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextSecondaryBrush}" Text="ACROSS INSTANCES"/>
+                            <ScrollViewer MaxHeight="180" Margin="0,6,0,0" VerticalScrollBarVisibility="Auto">
+                                <ItemsControl x:Name="CopiesList">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="views:ConfigCopyRow">
+                                            <Border Padding="10,6" Margin="0,0,0,4" CornerRadius="4"
+                                                    Background="{DynamicResource Surface2Brush}">
+                                                <DockPanel>
+                                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal"
+                                                                Spacing="4" VerticalAlignment="Center">
+                                                        <Border Classes="pill" Classes.warning="{Binding IsDifferent}"
+                                                                Classes.success="{Binding IsSame}"
+                                                                ToolTip.Tip="{Binding StateHint}">
+                                                            <TextBlock Text="{Binding StateLabel}"/>
+                                                        </Border>
+                                                        <Button Classes="icon ghost" Content="&#xE8EC;" FontSize="11"
+                                                                Click="OnCopyCompare" IsVisible="{Binding CanCompare}"
+                                                                ToolTip.Tip="Compare with the selected instance's copy"/>
+                                                        <Button Classes="icon ghost" Content="&#xE70F;" FontSize="11"
+                                                                Click="OnCopyEdit"
+                                                                ToolTip.Tip="Open this instance's copy in the editor"/>
+                                                    </StackPanel>
+                                                    <StackPanel VerticalAlignment="Center">
+                                                        <TextBlock Text="{Binding PackName}" FontSize="12"
+                                                                   FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                                        <TextBlock Classes="caption" Text="{Binding MetaLabel}"/>
+                                                    </StackPanel>
+                                                </DockPanel>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                        </StackPanel>
+
+                        <!-- Content search hits inside this file. -->
+                        <StackPanel x:Name="HitsPanel" DockPanel.Dock="Top" Margin="0,14,0,0" IsVisible="False">
+                            <TextBlock x:Name="HitsHeader" Classes="caption" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextSecondaryBrush}"/>
+                            <ScrollViewer MaxHeight="140" Margin="0,6,0,0" VerticalScrollBarVisibility="Auto">
+                                <ItemsControl x:Name="HitsList">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="views:ConfigHitRow">
+                                            <DockPanel Margin="0,0,0,3">
+                                                <TextBlock DockPanel.Dock="Left" Text="{Binding LineLabel}"
+                                                           Classes="caption" Width="46"
+                                                           Foreground="{DynamicResource TextTertiaryBrush}"/>
+                                                <TextBlock Text="{Binding Line}" FontSize="11"
+                                                           FontFamily="{x:Static views:InstancePage.MonoFont}"
+                                                           TextTrimming="CharacterEllipsis"/>
+                                            </DockPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                        </StackPanel>
+
+                        <!-- Preview -->
+                        <Border Margin="0,14,0,0" CornerRadius="4" Padding="0" ClipToBounds="True"
+                                Background="{DynamicResource Surface1Brush}"
+                                BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1">
+                            <Grid>
+                                <TextBox x:Name="PreviewBox" IsReadOnly="True" AcceptsReturn="True"
+                                         Background="Transparent" BorderThickness="0"
+                                         FontFamily="{x:Static views:InstancePage.MonoFont}" FontSize="12"
+                                         Padding="12,10" TextWrapping="NoWrap"
+                                         ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                                         ScrollViewer.VerticalScrollBarVisibility="Auto"/>
+                                <TextBlock x:Name="PreviewNote" Classes="caption" HorizontalAlignment="Center"
+                                           VerticalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center"
+                                           MaxWidth="300" IsVisible="False"/>
+                            </Grid>
+                        </Border>
+                    </DockPanel>
+
+                    <StackPanel x:Name="DetailPlaceholder" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                MaxWidth="360" Spacing="8">
+                        <TextBlock Classes="icon" Text="&#xE8A5;" FontSize="26" HorizontalAlignment="Center"
+                                   Foreground="{DynamicResource TextTertiaryBrush}"/>
+                        <TextBlock Classes="h3" Text="Pick a file" HorizontalAlignment="Center"/>
+                        <TextBlock Classes="muted" TextWrapping="Wrap" TextAlignment="Center"
+                                   Text="Select a config or script to preview it, see which other instances have it, and copy it across."/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- Row 6: the status line, then the count and the progress. -->
+        <DockPanel Grid.Row="6" Margin="28,8,28,10">
+            <TextBlock x:Name="CountLabel" DockPanel.Dock="Right" Classes="caption" VerticalAlignment="Center"
+                       Margin="12,0,0,0"/>
+            <Button x:Name="BusyCancelButton" DockPanel.Dock="Right" Content="Cancel" IsVisible="False"
+                    Padding="10,2" MinHeight="0" Margin="12,0,0,0" VerticalAlignment="Center"
+                    Click="OnBusyCancel"/>
+            <ProgressBar x:Name="BusyBar" DockPanel.Dock="Right" IsIndeterminate="True" Width="140" Height="4"
+                         IsVisible="False" Margin="12,0,0,0" VerticalAlignment="Center"/>
+            <TextBlock x:Name="StatusLabel" Classes="caption" TextWrapping="Wrap" VerticalAlignment="Center"/>
+        </DockPanel>
+    </Grid>
+</UserControl>

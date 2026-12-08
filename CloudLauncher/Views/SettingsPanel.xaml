@@ -139,7 +139,7 @@
                                Text="Zoom the whole launcher, and separately make mod entries in the list and browse views larger or smaller."
                                TextWrapping="Wrap" Margin="0,0,0,16"/>
 
-                    <DockPanel Margin="0,0,0,4">
+                    <DockPanel Margin="0,0,0,4" ToolTip="Ctrl + / Ctrl - or Ctrl + mouse wheel, Ctrl 0 for 100%">
                         <TextBlock DockPanel.Dock="Left" Text="Launcher" Width="150"
                                    Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
                         <TextBlock x:Name="LauncherScaleLabel" DockPanel.Dock="Right" MinWidth="56" TextAlignment="Right"

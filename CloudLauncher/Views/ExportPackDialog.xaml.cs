@@ -191,6 +191,10 @@ public partial class ExportPackDialog : UserControl
     /// (<see cref="ExportTreeRow.Refresh"/>).</summary>
     private readonly ExportSelection _selection = new();
 
+    /// <summary>The ticks are still the ones the card opened with from the last export
+    /// (<see cref="ExportChoices"/>), which the line under the tree says.</summary>
+    private bool _ticksFromLastExport;
+
     /// <summary>One read per top-level folder, shared by the background pass and by opening it
     /// early.</summary>
     private readonly Dictionary<ExportTreeNode, Task> _walks = new();
@@ -331,10 +335,11 @@ public partial class ExportPackDialog : UserControl
         _privatePatterns = _exporter.PrivatePatterns();
         try
         {
-            // Disk only, and quick: the top of the folder and the jar counts the two options are labelled
-            // with. The folders themselves are read after, one at a time (WalkAllAsync).
+            // Disk only, and quick: the top of the folder, the jar counts the two options are labelled
+            // with, and the last export's ticks. The folders themselves are read after, one at a time
+            // (WalkAllAsync).
             var patterns = _privatePatterns;
-            var (top, mods) = await Task.Run(() =>
+            var (top, mods, remembered) = await Task.Run(() =>
             {
                 var nodes = new List<(ExportTreeNode Node, ExportCandidate Candidate)>();
                 foreach (var c in _exporter.ListCandidates(_pack.Id))
@@ -345,15 +350,18 @@ public partial class ExportPackDialog : UserControl
                         : ExportTreeNode.ForFile(c.Name, c.Name, c.FullPath, SizeOf(c.FullPath),
                                                  ExportTree.IsPrivate(c.Name, patterns)), c));
                 }
-                return (nodes, _exporter.ScanMods(_pack.Id));
+                return (nodes, _exporter.ScanMods(_pack.Id), _exporter.LoadChoices(_pack.Id));
             }, ct);
 
             foreach (var (node, candidate) in top)
             {
                 _roots.Add(node);
-                if (candidate.Recommended) _selection.Set(node.RelativePath, true);
                 _tree.Add(new ExportTreeRow(node, 0, candidate));
             }
+            // Ticked as the last export was, anything new as recommended; only the recommended folders
+            // when the instance has never been exported.
+            (remembered ?? new ExportChoices()).ApplyTo(_selection, top.Select(t => t.Candidate).ToList());
+            _ticksFromLastExport = remembered is not null;
             RefreshRows();
             ApplyJarCounts(mods.Count(m => !m.Enabled), mods.Count(m => m.IsLocal), mods.Count(m => m.IsEarlyAccess));
         }
@@ -529,6 +537,7 @@ public partial class ExportPackDialog : UserControl
         if (_stage != Stage.Options) return;
         _selection.Set(row.Node.RelativePath, include);
         Consolidate(row.Node.RelativePath);
+        _ticksFromLastExport = false;
         RefreshRows();
         UpdateEntryNote();
     }
@@ -633,6 +642,7 @@ public partial class ExportPackDialog : UserControl
         _selection.Clear();
         foreach (var row in _tree.Where(r => r.Depth == 0 && r.Candidate is { Recommended: true }))
             _selection.Set(row.Node.RelativePath, true);
+        _ticksFromLastExport = false;
         RefreshRows();
         UpdateEntryNote();
     }
@@ -640,6 +650,7 @@ public partial class ExportPackDialog : UserControl
     private void OnNoEntries(object sender, RoutedEventArgs e)
     {
         _selection.Clear();
+        _ticksFromLastExport = false;
         RefreshRows();
         UpdateEntryNote();
     }
@@ -736,10 +747,11 @@ public partial class ExportPackDialog : UserControl
         if (partly > 0) what += partly == 1 ? " (one of them in part)" : $" ({partly} of them in part)";
 
         var (totalFiles, totalBytes, complete) = ExportTree.Included(_roots, _selection);
+        var lead = _ticksFromLastExport ? "Ticked as in the last export" : "Ticked";
         EntryNote.Text = complete
-            ? $"Ticked: {what} · {totalFiles:N0} {(totalFiles == 1 ? "file" : "files")} in all · "
+            ? $"{lead}: {what} · {totalFiles:N0} {(totalFiles == 1 ? "file" : "files")} in all · "
               + ContentBundleService.FormatSize(totalBytes) + "."
-            : $"Ticked: {what}.";
+            : $"{lead}: {what}.";
 
         // The ticked resource and shader packs the store has travel as downloads, like mods do.
         if (_plan?.CountPacks(Format, _selection) is { Listed: > 0 } packs)
@@ -912,6 +924,8 @@ public partial class ExportPackDialog : UserControl
             LocalBox.IsChecked == true,
             path,
             EarlyAccessBox.IsChecked == true);
+        // The card opens with these ticks the next time this instance is exported.
+        _exporter.SaveChoices(_pack.Id, ExportChoices.Of(_selection, _roots.Select(r => r.RelativePath)));
 
         _acknowledgedGap = _warnedGap;
         var cts = new CancellationTokenSource();

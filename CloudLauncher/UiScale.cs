@@ -20,6 +20,29 @@ public static class UiScale
     public static event Action? Changed;
     public static void NotifyChanged() => Changed?.Invoke();
 
+    /// <summary>One press of Ctrl + or Ctrl -, or one wheel notch with Ctrl held: 10%, the step browsers
+    /// use. A multiple of the settings slider's 5% ticks, so the slider lands on one.</summary>
+    public const double Step = 0.1;
+
+    /// <summary>Zooms the launcher <paramref name="steps"/> steps in (positive) or out, within
+    /// <see cref="Min"/>..<see cref="Max"/>, and saves it as the Launcher scale in Settings.</summary>
+    /// <returns>False when it was already at the limit, so nothing changed.</returns>
+    public static bool ZoomBy(int steps) => SetLauncher(Launcher + steps * Step);
+
+    /// <summary>Back to 100% (Ctrl 0).</summary>
+    public static bool ResetZoom() => SetLauncher(1.0);
+
+    private static bool SetLauncher(double scale)
+    {
+        // Rounded to the slider's 5% grid, so repeated steps never drift off it.
+        var v = Clamp(Math.Round(scale * 20) / 20);
+        if (Math.Abs(v - Launcher) < 0.001) return false;
+        App.State.Settings.LauncherScale = v;
+        App.State.Settings.Save();
+        NotifyChanged();
+        return true;
+    }
+
     /// <summary>Applies (or clears, at 100%) the mod-list scale as a uniform LayoutTransform.</summary>
     public static void ApplyModListScale(FrameworkElement? container)
     {

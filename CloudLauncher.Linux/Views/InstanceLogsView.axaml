@@ -1,0 +1,79 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="CloudLauncher.Views.InstanceLogsView">
+    <Grid RowDefinitions="Auto,*">
+        <!-- Title, find and level, actions: one row when wide enough, two when not (OnSizeChanged moves the
+             find row between the two places). -->
+        <Border Grid.Row="0" Classes="card" Padding="14,10" Margin="0,0,0,12">
+            <Grid x:Name="HeaderGrid" ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto">
+                <StackPanel x:Name="TitleBlock" Grid.Column="0" VerticalAlignment="Center" Margin="0,0,14,0">
+                    <TextBlock Text="Logs" FontWeight="SemiBold"/>
+                    <TextBlock x:Name="CountLabel" Classes="caption"/>
+                </StackPanel>
+
+                <Grid x:Name="FilterRow" Grid.Column="1" ColumnDefinitions="*,Auto,Auto" VerticalAlignment="Center"
+                      Margin="0,0,12,0">
+                    <Grid MinWidth="140" MaxWidth="340" HorizontalAlignment="Stretch">
+                        <TextBox x:Name="FilterBox" Padding="26,3,7,3" VerticalContentAlignment="Center"
+                                 Watermark="Find in this log..."
+                                 ToolTip.Tip="Show only lines containing this text. Esc clears it."/>
+                        <TextBlock Classes="icon" Text="&#xE721;" FontSize="11" Margin="9,0,0,0"
+                                   Foreground="{DynamicResource TextTertiaryBrush}"
+                                   VerticalAlignment="Center" HorizontalAlignment="Left" IsHitTestVisible="False"/>
+                    </Grid>
+                    <TextBlock x:Name="LinesLabel" Grid.Column="1" Classes="caption" VerticalAlignment="Center"
+                               Margin="8,0,0,0" MaxWidth="200" TextTrimming="CharacterEllipsis"/>
+                    <ComboBox x:Name="LevelBox" Grid.Column="2" Width="170" Margin="10,0,0,0" SelectedIndex="0"
+                              ToolTip.Tip="Narrow the log to the lines that report a problem">
+                        <ComboBoxItem Content="All Lines"/>
+                        <ComboBoxItem Content="Warnings + Errors"/>
+                        <ComboBoxItem Content="Errors Only"/>
+                    </ComboBox>
+                </Grid>
+
+                <StackPanel x:Name="Actions" Grid.Column="2" Orientation="Horizontal" Spacing="8"
+                            VerticalAlignment="Center">
+                    <Button x:Name="CopyButton" Click="OnCopyLog"
+                            ToolTip.Tip="Copy what is shown. With a filter on, that is the filtered lines only">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Classes="icon" Text="&#xE8C8;" FontSize="12"/>
+                            <TextBlock x:Name="CopyLabel" Text="Copy" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="SaveButton" Click="OnSaveLogAs" ToolTip.Tip="Save this log to a file you can attach to a bug report">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Classes="icon" Text="&#xE74E;" FontSize="12"/>
+                            <TextBlock x:Name="SaveLabel" Text="Save As..." VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="FolderButton" Click="OnOpenLogsFolder" ToolTip.Tip="Open the folder the game writes its logs to">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Classes="icon" Text="&#xE838;" FontSize="12"/>
+                            <TextBlock x:Name="FolderLabel" Text="Open Folder" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Classes="icon" Content="&#xE72C;" Click="OnRefresh" ToolTip.Tip="Refresh logs (F5)"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="1" ColumnDefinitions="260,*">
+            <Border Grid.Column="0" Classes="card" Padding="0" Margin="0,0,12,0" ClipToBounds="True">
+                <ListBox x:Name="LogList" Background="Transparent" BorderThickness="0"/>
+            </Border>
+
+            <Border Grid.Column="1" Background="{DynamicResource Surface0Brush}"
+                    BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="4" Padding="4"
+                    ClipToBounds="True">
+                <Panel>
+                    <ListBox x:Name="LineList" Background="Transparent" BorderThickness="0" SelectionMode="Multiple"
+                             FontSize="11" ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                             ScrollViewer.VerticalScrollBarVisibility="Auto"/>
+                    <TextBlock x:Name="EmptyLabel" Classes="caption" HorizontalAlignment="Center"
+                               VerticalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"
+                               MaxWidth="340" IsVisible="False" IsHitTestVisible="False"/>
+                </Panel>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

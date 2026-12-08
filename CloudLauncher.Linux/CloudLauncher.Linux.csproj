@@ -16,7 +16,7 @@
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
     <!-- The Linux launcher's own version; it follows the Windows launcher's release numbers. -->
-    <Version>0.9.19</Version>
+    <Version>0.9.20</Version>
     <DefineConstants>$(DefineConstants);CL_LINUX</DefineConstants>
     <ApplicationIcon>..\CloudLauncher\Assets\appicon.ico</ApplicationIcon>
     <!-- Code shared with the Windows launcher carries its own analysers' expectations. -->

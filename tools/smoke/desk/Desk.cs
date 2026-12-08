@@ -16,21 +16,27 @@ namespace Desk;
 ///
 /// "observe" presses nothing: it waits, dumps every window the launcher has open (an update prompt,
 /// a message box), then ends the launcher. Use it for a window that must not be answered.
+///
+/// "place1", "place2", "place3" check that the window opens the way it closed (three runs in a row,
+/// on one profile): place1 gives it a known size, maximizes it and closes it; place2 expects it to
+/// open maximized over that size, gives it another one, not maximized, and closes it; place3 expects
+/// that one. Each prints PASS or FAIL lines into probe.txt (see tools/smoke/placement.ps1).
 /// </summary>
 public static class Program
 {
     [STAThread]
     public static int Main(string[] args) => args[0] switch
     {
-        "run" => Run(args[1], args[2], observe: args.Length > 3 && args[3] == "observe"),
-        "probe" => Probe(int.Parse(args[1]), args[2], observe: args.Length > 3 && args[3] == "observe"),
+        "run" => Run(args[1], args[2], args.Length > 3 ? args[3] : ""),
+        "probe" => Probe(int.Parse(args[1]), args[2], args.Length > 3 ? args[3] : ""),
         _ => 2
     };
 
     // ── run ──────────────────────────────────────────────────────────────────
 
-    private static int Run(string exe, string outDir, bool observe)
+    private static int Run(string exe, string outDir, string mode)
     {
+        var observe = mode == "observe";
         Directory.CreateDirectory(outDir);
         using var log = new StreamWriter(Path.Combine(outDir, "run.txt")) { AutoFlush = true };
         var name = "clsmoke-" + Environment.ProcessId;
@@ -50,7 +56,7 @@ public static class Program
         log.WriteLine($"launcher pid {launcher.dwProcessId}");
 
         var self = Environment.ProcessPath!;
-        var probe = Start(self, $"\"{self}\" probe {launcher.dwProcessId} \"{outDir}\"{(observe ? " observe" : "")}",
+        var probe = Start(self, $"\"{self}\" probe {launcher.dwProcessId} \"{outDir}\"{(mode.Length > 0 ? " " + mode : "")}",
             name, Path.GetDirectoryName(self)!, belowNormal: false);
         if (probe.hProcess == IntPtr.Zero) { log.WriteLine("probe start failed " + Marshal.GetLastWin32Error()); }
         else
@@ -94,8 +100,9 @@ public static class Program
     private static readonly Stopwatch Clock = Stopwatch.StartNew();
     private static void Log(string s) => _log.WriteLine($"{Clock.Elapsed.TotalSeconds,7:0.0}s {s}");
 
-    private static int Probe(int pid, string outDir, bool observe)
+    private static int Probe(int pid, string outDir, string mode)
     {
+        var observe = mode == "observe";
         SetProcessDpiAwarenessContext(new IntPtr(-4));
         _log = new StreamWriter(Path.Combine(outDir, "probe.txt")) { AutoFlush = true };
         try
@@ -104,6 +111,8 @@ public static class Program
             if (win is null) { Log("NO MAIN WINDOW within 90 s"); Snapshot(pid, outDir, "00-nowindow"); return 5; }
             var hwnd = new IntPtr(win.Current.NativeWindowHandle);
             Log($"main window '{win.Current.Name}' hwnd=0x{hwnd:X} rect={win.Current.BoundingRectangle}");
+
+            if (mode.StartsWith("place", StringComparison.Ordinal)) return Placement(hwnd, mode);
 
             if (observe)
             {
@@ -144,6 +153,78 @@ public static class Program
             Log("PROBE FAILED " + ex);
             return 7;
         }
+    }
+
+    // ── placement ────────────────────────────────────────────────────────────
+
+    // Two known normal sizes, well above the window's minimum at any scale and inside a 1920x1080 screen.
+    private static readonly RECT PlaceA = new() { Left = 137, Top = 91, Right = 1340, Bottom = 902 };
+    private static readonly RECT PlaceB = new() { Left = 211, Top = 123, Right = 1311, Bottom = 903 };
+    private const int SwShowNormal = 1, SwShowMaximized = 3, SwMaximize = 3, SwRestore = 9;
+
+    private static int Placement(IntPtr hwnd, string step)
+    {
+        Thread.Sleep(5000);   // the first page and the update check settle
+        var failed = false;
+        void Check(bool ok, string what) { Log((ok ? "PASS " : "FAIL ") + what); failed |= !ok; }
+        static bool Near(RECT a, RECT b) =>
+            Math.Abs(a.Left - b.Left) <= 2 && Math.Abs(a.Top - b.Top) <= 2
+            && Math.Abs(a.Right - b.Right) <= 2 && Math.Abs(a.Bottom - b.Bottom) <= 2;
+        static string Show(RECT r) => $"({r.Left},{r.Top})-({r.Right},{r.Bottom}) {r.Right - r.Left}x{r.Bottom - r.Top}";
+
+        var wp = ReadPlacement(hwnd);
+        Log($"opened: showCmd={wp.ShowCmd} normal={Show(wp.NormalPosition)}");
+
+        switch (step)
+        {
+            case "place1":
+                SetNormal(hwnd, PlaceA);
+                ShowWindow(hwnd, SwMaximize);
+                Thread.Sleep(1500);
+                wp = ReadPlacement(hwnd);
+                Log($"before close: showCmd={wp.ShowCmd} normal={Show(wp.NormalPosition)}");
+                Check(wp.ShowCmd == SwShowMaximized && Near(wp.NormalPosition, PlaceA), "set up: maximized over size A");
+                break;
+
+            case "place2":
+                Check(wp.ShowCmd == SwShowMaximized, "opens maximized");
+                Check(Near(wp.NormalPosition, PlaceA), "keeps size A to restore to: " + Show(wp.NormalPosition));
+                ShowWindow(hwnd, SwRestore);
+                Thread.Sleep(1500);
+                GetWindowRect(hwnd, out var restored);
+                Check(Near(restored, PlaceA), "restores to size A: " + Show(restored));
+                SetNormal(hwnd, PlaceB);
+                wp = ReadPlacement(hwnd);
+                Log($"before close: showCmd={wp.ShowCmd} normal={Show(wp.NormalPosition)}");
+                break;
+
+            case "place3":
+                Check(wp.ShowCmd == SwShowNormal, "opens not maximized");
+                GetWindowRect(hwnd, out var shown);
+                Check(Near(shown, PlaceB), "opens at size B: " + Show(shown));
+                break;
+        }
+
+        Log("asking the launcher to close");
+        PostMessage(hwnd, 0x0010 /* WM_CLOSE */, IntPtr.Zero, IntPtr.Zero);
+        return failed ? 8 : 0;
+    }
+
+    private static WINDOWPLACEMENT ReadPlacement(IntPtr hwnd)
+    {
+        var wp = new WINDOWPLACEMENT { Length = Marshal.SizeOf<WINDOWPLACEMENT>() };
+        GetWindowPlacement(hwnd, ref wp);
+        return wp;
+    }
+
+    private static void SetNormal(IntPtr hwnd, RECT rect)
+    {
+        var wp = ReadPlacement(hwnd);
+        wp.NormalPosition = rect;
+        wp.ShowCmd = SwShowNormal;
+        wp.Flags = 0;
+        SetWindowPlacement(hwnd, ref wp);
+        Thread.Sleep(1000);
     }
 
     private static bool Alive(int pid)
@@ -355,4 +436,10 @@ public static class Program
     [DllImport("user32.dll")] private static extern bool GetWindowRect(IntPtr hwnd, out RECT r);
     [DllImport("user32.dll")] private static extern bool PrintWindow(IntPtr hwnd, IntPtr hdc, uint flags);
     [DllImport("user32.dll")] private static extern bool SetProcessDpiAwarenessContext(IntPtr ctx);
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct WINDOWPLACEMENT { public int Length, Flags, ShowCmd; public POINT MinPosition, MaxPosition; public RECT NormalPosition; }
+    [DllImport("user32.dll")] private static extern bool GetWindowPlacement(IntPtr hwnd, ref WINDOWPLACEMENT wp);
+    [DllImport("user32.dll")] private static extern bool SetWindowPlacement(IntPtr hwnd, ref WINDOWPLACEMENT wp);
+    [DllImport("user32.dll")] private static extern bool ShowWindow(IntPtr hwnd, int cmd);
 }

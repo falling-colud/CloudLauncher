@@ -199,6 +199,13 @@ public sealed partial class AppSettings
     /// <summary>True when the List view sort runs against its natural direction.</summary>
     public bool ModListSortReversed { get; set; }
 
+    /// <summary>What the instance page's Mods tab sorts by. Sticky across sessions; Priority is the order
+    /// the tab always had.</summary>
+    public ModListSortMode ModTabSortMode { get; set; } = ModListSortMode.Priority;
+
+    /// <summary>True when the Mods tab sort runs against its natural direction.</summary>
+    public bool ModTabSortReversed { get; set; }
+
     /// <summary>List view "Hide disabled" filter. Sticky across sessions.</summary>
     public bool ModListHideDisabled { get; set; }
 
@@ -582,6 +589,13 @@ public sealed partial class AppSettings
     /// <remarks>Not validated here: the window can be a different size next launch, so the restore path
     /// clamps against the live window.</remarks>
     public Dictionary<string, DialogSizeEntry> DialogSizes { get; set; } = new();
+
+    /// <summary>Where the launcher window was and whether it was maximized when it last closed, so it
+    /// opens the same way next time. Null until the window has closed once.</summary>
+    /// <remarks>The bounds are the window's normal (not maximized) ones. Windows keeps them in screen
+    /// pixels as GetWindowPlacement gives them; Linux keeps Avalonia's pixel position and the size in its
+    /// own units. The restore path checks them against the screens there are now.</remarks>
+    public WindowPlacementEntry? MainWindowPlacement { get; set; }
 
     /// <summary>Reads a remembered dialog size, or the supplied default when there is none.</summary>
     public (double Width, double Height) GetDialogSize(string key, double defaultWidth, double defaultHeight) =>
@@ -1210,7 +1224,12 @@ public enum ModListSortMode
     UpdateDate = 3,
     Status = 4,
     ContentSize = 5,
-    Category = 6
+    Category = 6,
+    Side = 7,
+    Licence = 8,
+    // The Mods tab's own, for its Version and Source columns. Modpack Management's box stops at Licence.
+    Version = 9,
+    Source = 10
 }
 
 /// <summary>List view store filter, in the order the filter box lists them.</summary>
@@ -1291,6 +1310,23 @@ public sealed class DialogSizeEntry
 {
     public double Width { get; set; }
     public double Height { get; set; }
+}
+
+/// <summary>The launcher window's normal bounds and whether it was maximized (see
+/// <see cref="AppSettings.MainWindowPlacement"/>).</summary>
+public sealed class WindowPlacementEntry
+{
+    public double Left { get; set; }
+    public double Top { get; set; }
+    public double Width { get; set; }
+    public double Height { get; set; }
+    public bool Maximized { get; set; }
+
+    /// <summary>False for a size no window could have had (a hand-edited or damaged file).</summary>
+    /// <remarks>A method, not a property, so it is not written into settings.json.</remarks>
+    public bool IsUsable() =>
+        double.IsFinite(Left) && double.IsFinite(Top) && double.IsFinite(Width) && double.IsFinite(Height)
+        && Width >= 200 && Height >= 150 && Width <= 100_000 && Height <= 100_000;
 }
 
 /// <summary>The user's colours. A null field means "derive it", so an accent and a surface are

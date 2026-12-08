@@ -1428,11 +1428,14 @@ public partial class PackListView : Page, IReusablePage, IRefreshablePage
         {
             hasAny = true;
             var isIn = App.State.Settings.PackFolders[folder].Contains(row.Source.Id);
+            // The menu template draws no check box, so the tick is the gesture text, as in the other
+            // pages' folder menus (ContentMenu.Toggle).
             var item = new MenuItem
             {
                 Header = folder,
                 IsCheckable = true,
-                IsChecked = isIn
+                IsChecked = isIn,
+                InputGestureText = isIn ? "✓" : ""
             };
             var packId = row.Source.Id;
             var fname = folder;
@@ -1458,7 +1461,8 @@ public partial class PackListView : Page, IReusablePage, IRefreshablePage
                 {
                     Header = team.Name + " (team)",
                     IsCheckable = true,
-                    IsChecked = inIt
+                    IsChecked = inIt,
+                    InputGestureText = inIt ? "✓" : ""
                 };
                 var packId = row.Source.Id;
                 var key = teamKey;

@@ -1,0 +1,70 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="using:CloudLauncher.Views"
+             x:Class="CloudLauncher.Views.AlwaysOnPacksPanel"
+             DragDrop.AllowDrop="True">
+    <UserControl.Styles>
+        <Style Selector="Border.dropTarget">
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+        </Style>
+    </UserControl.Styles>
+    <Border x:Name="Box" Classes="card" Padding="0">
+        <DockPanel>
+            <Border DockPanel.Dock="Top" Background="{DynamicResource Surface3Brush}"
+                    BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,0,1"
+                    Padding="14,10" CornerRadius="10,10,0,0">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Classes="icon" Content="&#xE8DA;" Click="OnOpenFolder"
+                            VerticalAlignment="Center" ToolTip.Tip="Open the always-on folder"/>
+                    <Button x:Name="AddButton" DockPanel.Dock="Right" Content="Add..." Click="OnAdd" Margin="0,0,8,0"
+                            Padding="10,4" VerticalAlignment="Center"
+                            ToolTip.Tip="Copy a pack (.zip) into the always-on folder. You can also drop a zip or a pack folder here."/>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock x:Name="TitleText" Classes="h3" Text="Always On"/>
+                        <TextBlock x:Name="HintText" Classes="caption" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <TextBlock x:Name="StatusText" DockPanel.Dock="Bottom" Classes="caption" Margin="14,6,14,8"
+                       TextWrapping="Wrap" IsVisible="False"/>
+            <TextBlock x:Name="EmptyText" DockPanel.Dock="Top" Classes="muted" Margin="14" TextWrapping="Wrap"
+                       IsVisible="False"/>
+
+            <ItemsControl x:Name="EntryList">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="views:AlwaysOnPackRow">
+                        <Border Padding="12,8" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,0,1"
+                                ToolTip.Tip="{Binding Tooltip}">
+                            <DockPanel>
+                                <Button DockPanel.Dock="Right" Classes="icon" Content="&#xE712;" VerticalAlignment="Center"
+                                        Click="OnRowMenu" ToolTip.Tip="More"/>
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center"
+                                            IsVisible="{Binding HasOrder}" Margin="0,0,6,0" Spacing="2">
+                                    <TextBlock Classes="caption" Text="{Binding OrderLabel}" VerticalAlignment="Center"
+                                               Margin="0,0,6,0" MinWidth="18" TextAlignment="Right"/>
+                                    <Button Classes="icon" Content="&#xE70E;" Width="22" Height="22" Padding="5,2" FontSize="11"
+                                            Click="OnMoveUp" ToolTip.Tip="Move up, winning over the packs below it"/>
+                                    <Button Classes="icon" Content="&#xE70D;" Width="22" Height="22" Padding="5,2" FontSize="11"
+                                            Click="OnMoveDown" ToolTip.Tip="Move down"/>
+                                </StackPanel>
+                                <Border DockPanel.Dock="Left" Width="28" Height="28" Margin="0,0,10,0" CornerRadius="6"
+                                        Background="{DynamicResource Surface3Brush}" BorderBrush="{DynamicResource BorderBrush}"
+                                        BorderThickness="1" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Initial}" FontWeight="SemiBold" FontSize="12"
+                                               Foreground="{DynamicResource TextSecondaryBrush}"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock Classes="caption" Text="{Binding Meta}" Margin="0,2,0,0"
+                                               TextTrimming="CharacterEllipsis"/>
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </DockPanel>
+    </Border>
+</UserControl>

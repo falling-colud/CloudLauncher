@@ -376,6 +376,17 @@ public sealed class ModpackExportService(
     /// checks them again itself, file by file, whatever the card shows.</summary>
     public IReadOnlyList<string> PrivatePatterns() => PrivateAssetPolicy.Patterns(settings);
 
+    /// <summary>What this instance's last export took from its folder (<see cref="ExportChoices"/>), or
+    /// null when it has none. Reads the disk.</summary>
+    public ExportChoices? LoadChoices(Guid packId) =>
+        TryGameDir(packId) is { } gameDir ? ExportChoices.Load(packs.PackRoot(packId), gameDir) : null;
+
+    /// <summary>Keeps <paramref name="choices"/> for this instance's next export.</summary>
+    public void SaveChoices(Guid packId, ExportChoices choices)
+    {
+        if (TryGameDir(packId) is not null) choices.Save(packs.PackRoot(packId));
+    }
+
     /// <summary>Every jar the export would consider, before any store is asked. Cheap: one folder listing
     /// each for <c>game/mods</c> and <c>local/mods</c>.</summary>
     public IReadOnlyList<ExportModEntry> ScanMods(Guid packId)

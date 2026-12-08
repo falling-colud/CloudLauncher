@@ -22,6 +22,8 @@ public static class Scenarios
             case "planning-ink-perf": InkPerfScenario.Run(); break;
             case "background": BackgroundScenario.Run(); break;
             case "tags": TagsScenario.Run(); break;
+            case "lists": ListsScenario.Run(); break;
+            case "export": ExportScenario.Run(); break;
             case "files":
             {
                 // The instance page's Files tab (Hearthstone has logs and a crash report on disk).

@@ -486,25 +486,30 @@ public partial class InstanceModsView : UserControl
         if ((sender as Control)?.DataContext is PackMod mod) _ = DeleteAsync(mod);
     }
 
+    /// <summary>The same options menu as Modpack Management (and the Windows list's right-click menu),
+    /// with this tab's own update, delete and switch actions behind it.</summary>
     private void OnModMenu(object? sender, RoutedEventArgs e)
     {
         if (sender is not Control { DataContext: PackMod mod } anchor) return;
-        var menu = new MenuFlyout();
-        if (mod.PageUrl is { } url)
-            menu.Items.Add(Item("Open Page", () =>
-            {
-                if (!SafeLaunch.OpenUrl(url)) Say("Your browser could not be opened.", danger: true);
-            }));
-        if (mod.HasUpdate && mod.LatestVersion is { } latest)
-            menu.Items.Add(Item($"Update to {latest.VersionNumber}", () => _ = UpdateModAsync(mod)));
-        menu.Items.Add(Item(mod.Enabled ? "Turn Off" : "Turn On", () => SetModEnabled(mod, !mod.Enabled)));
-        menu.Items.Add(Item("Show in Folder", () =>
+        var ctx = new ModOptionsContext
         {
-            if (!SafeLaunch.RevealFile(mod.FilePath)) Say("The folder could not be opened.", danger: true);
-        }));
-        menu.Items.Add(new Separator());
-        menu.Items.Add(Item("Delete", () => _ = DeleteAsync(mod)));
-        menu.ShowAt(anchor);
+            PackId = _pack.Id,
+            Inventory = App.State.ModInventory,
+            AllMods = _rows,
+            OnChanged = () => { foreach (var row in _rows) row.Refresh(); },
+            OnOpenPage = m =>
+            {
+                if (m.PageUrl is { } url && !SafeLaunch.OpenUrl(url)) Say("Your browser could not be opened.", danger: true);
+            },
+            OnUpdate = list => { foreach (var m in list) _ = UpdateModAsync(m); },
+            OnDelete = list => { foreach (var m in list) _ = DeleteAsync(m); },
+            OnReveal = m =>
+            {
+                if (!SafeLaunch.RevealFile(m.FilePath)) Say("The folder could not be opened.", danger: true);
+            },
+            OnSetEnabled = (list, enabled) => { foreach (var m in list) SetModEnabled(m, enabled); }
+        };
+        ModOptionsMenu.Build(new[] { mod }, ctx).ShowAt(anchor);
     }
 
     private static MenuItem Item(string header, Action action)

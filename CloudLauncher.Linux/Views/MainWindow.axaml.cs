@@ -18,7 +18,11 @@ public interface IShellPage
     void OnShown() { }
 }
 
-public enum ShellNav { None, Instances, Modpacks, Account, Settings }
+public enum ShellNav
+{
+    None, Instances, Modpacks, Mods, Worlds, ResourcePacks, Shaders, Servers, Configs, Storage, Sharing,
+    Account, Settings
+}
 
 /// <summary>
 /// The launcher window: the side rail, the page on show (with a back stack), a layer for popups over
@@ -48,14 +52,141 @@ public partial class MainWindow : Window
         App.State.ManualDownloads.Needed += OnManualDownloadsNeeded;
         DeviceCodeSignIn.CodeReady = ShowDeviceCodeAsync;
 
+        // Opens where it was last time, maximized if it was.
+        RestorePlacement();
+        PositionChanged += (_, _) => NoteBoundsSoon();
+        Closing += (_, _) => SavePlacement();
+
         Opened += (_, _) =>
         {
+            NoteBoundsSoon();
             UpdateChrome();
             // Like the Windows launcher: Instances first, signed in or not (signed out it lists this
             // PC's own instances and offers to sign in).
             NavigateToInstances();
         };
         KeyDown += OnWindowKeyDown;
+    }
+
+    // ── placement ─────────────────────────────────────────────────────────────
+
+    /// <summary>The window's last normal bounds (the position in pixels, the size in Avalonia's units).
+    /// They are what a maximized window goes back to, and Avalonia only reports the maximized ones
+    /// while it is maximized, so they are noted whenever the window has settled in its normal state.</summary>
+    private PixelPoint _normalPosition;
+    private Size _normalSize;
+    private bool _haveNormalBounds;
+    private WindowState _stateBeforeMinimize = WindowState.Normal;
+    private DispatcherTimer? _boundsTimer;
+
+    private void RestorePlacement()
+    {
+        try
+        {
+            if (App.State.Settings.MainWindowPlacement is not { } saved || !saved.IsUsable()) return;
+            var position = new PixelPoint((int)Math.Round(saved.Left), (int)Math.Round(saved.Top));
+            var size = new Size(Math.Max(saved.Width, MinWidth), Math.Max(saved.Height, MinHeight));
+
+            // Only onto a screen that is there now: an unplugged monitor or a lower resolution would
+            // otherwise open the window out of reach. The size is kept when it fits.
+            var screen = Screens?.ScreenFromPoint(position)
+                         ?? Screens?.ScreenFromPoint(new PixelPoint(position.X + 40, position.Y + 20));
+            if (screen is not null)
+            {
+                var work = screen.WorkingArea;
+                var scale = screen.Scaling > 0 ? screen.Scaling : 1;
+                size = new Size(Math.Min(size.Width, work.Width / scale), Math.Min(size.Height, work.Height / scale));
+                var pxWidth = (int)Math.Ceiling(size.Width * scale);
+                var pxHeight = (int)Math.Ceiling(size.Height * scale);
+                position = new PixelPoint(
+                    Math.Clamp(position.X, work.X, Math.Max(work.X, work.Right - pxWidth)),
+                    Math.Clamp(position.Y, work.Y, Math.Max(work.Y, work.Bottom - pxHeight)));
+                WindowStartupLocation = WindowStartupLocation.Manual;
+                Position = position;
+            }
+            Width = size.Width;
+            Height = size.Height;
+
+            _normalPosition = position;
+            _normalSize = size;
+            _haveNormalBounds = screen is not null;
+            if (saved.Maximized) WindowState = WindowState.Maximized;
+        }
+        catch (Exception ex)
+        {
+            AppLog.LogError("window", ex);
+        }
+    }
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == WindowStateProperty)
+        {
+            if (change.GetNewValue<WindowState>() == WindowState.Minimized)
+                _stateBeforeMinimize = change.GetOldValue<WindowState>();
+            NoteBoundsSoon();
+        }
+        else if (change.Property == ClientSizeProperty)
+        {
+            NoteBoundsSoon();
+        }
+    }
+
+    /// <summary>Notes the normal bounds a moment after the last move, resize or state change, so the
+    /// in-between sizes of a maximize (which arrive in no fixed order) are never taken for them.</summary>
+    private void NoteBoundsSoon()
+    {
+        if (_boundsTimer is null)
+        {
+            _boundsTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(400) };
+            _boundsTimer.Tick += (_, _) =>
+            {
+                _boundsTimer.Stop();
+                NoteNormalBounds();
+            };
+        }
+        _boundsTimer.Stop();
+        _boundsTimer.Start();
+    }
+
+    private void NoteNormalBounds()
+    {
+        if (WindowState != WindowState.Normal || !IsVisible) return;
+        _normalPosition = Position;
+        _normalSize = ClientSize;
+        _haveNormalBounds = true;
+    }
+
+    private void SavePlacement()
+    {
+        try
+        {
+            _boundsTimer?.Stop();
+            NoteNormalBounds();
+            if (!_haveNormalBounds) return;
+            var state = WindowState == WindowState.Minimized ? _stateBeforeMinimize : WindowState;
+            var entry = new WindowPlacementEntry
+            {
+                Left = _normalPosition.X,
+                Top = _normalPosition.Y,
+                Width = Math.Round(_normalSize.Width),
+                Height = Math.Round(_normalSize.Height),
+                Maximized = state is WindowState.Maximized or WindowState.FullScreen,
+            };
+            if (!entry.IsUsable()) return;
+            var settings = App.State.Settings;
+            if (settings.MainWindowPlacement is { } old
+                && old.Left == entry.Left && old.Top == entry.Top && old.Width == entry.Width
+                && old.Height == entry.Height && old.Maximized == entry.Maximized)
+                return;
+            settings.MainWindowPlacement = entry;
+            settings.Save();
+        }
+        catch (Exception ex)
+        {
+            AppLog.LogError("window", ex);
+        }
     }
 
     // ── pages ─────────────────────────────────────────────────────────────────
@@ -86,6 +217,14 @@ public partial class MainWindow : Window
         var nav = (page as IShellPage)?.Nav ?? ShellNav.None;
         SetActive(NavInstances, nav == ShellNav.Instances);
         SetActive(NavModpacks, nav == ShellNav.Modpacks);
+        SetActive(NavMods, nav == ShellNav.Mods);
+        SetActive(NavWorlds, nav == ShellNav.Worlds);
+        SetActive(NavResourcePacks, nav == ShellNav.ResourcePacks);
+        SetActive(NavShaders, nav == ShellNav.Shaders);
+        SetActive(NavServers, nav == ShellNav.Servers);
+        SetActive(NavConfigs, nav == ShellNav.Configs);
+        SetActive(NavStorage, nav == ShellNav.Storage);
+        SetActive(NavSharing, nav == ShellNav.Sharing);
         SetActive(NavAccount, nav == ShellNav.Account);
         SetActive(NavSettings, nav == ShellNav.Settings);
         (page as IShellPage)?.OnShown();
@@ -101,6 +240,18 @@ public partial class MainWindow : Window
 
     private void OnNavInstances(object? sender, RoutedEventArgs e) => NavigateToInstances();
     private void OnNavModpacks(object? sender, RoutedEventArgs e) => Navigate(new ModpackBrowserPage(), clearHistory: true);
+    private void OnNavMods(object? sender, RoutedEventArgs e) => Navigate(new ModsPage(), clearHistory: true);
+    private void OnNavWorlds(object? sender, RoutedEventArgs e) => Navigate(new WorldsPage(), clearHistory: true);
+    private void OnNavResourcePacks(object? sender, RoutedEventArgs e) => Navigate(new ResourcePacksPage(), clearHistory: true);
+    private void OnNavShaders(object? sender, RoutedEventArgs e) => Navigate(new ShaderPacksPage(), clearHistory: true);
+    private void OnNavServers(object? sender, RoutedEventArgs e) => Navigate(new ServersPage(), clearHistory: true);
+    private void OnNavConfigs(object? sender, RoutedEventArgs e) => Navigate(new ConfigsPage(), clearHistory: true);
+    private void OnNavStorage(object? sender, RoutedEventArgs e) => Navigate(new StoragePage(), clearHistory: true);
+    private void OnNavSharing(object? sender, RoutedEventArgs e) => Navigate(new SharingPage(), clearHistory: true);
+
+    /// <summary>A link rather than a page, as in the Windows launcher.</summary>
+    private void OnNavDiscord(object? sender, RoutedEventArgs e) => SafeLaunch.OpenUrl(CloudLauncher.Shared.Legal.DiscordUrl);
+
     private void OnNavAccount(object? sender, RoutedEventArgs e) => Navigate(new AccountPage(), clearHistory: true);
     private void OnNavSettings(object? sender, RoutedEventArgs e) => Navigate(new SettingsPage(), clearHistory: true);
 

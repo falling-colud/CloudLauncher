@@ -3,6 +3,55 @@
 Version numbers went from 1.8.3 back to 0.8.4. Launchers on 1.x are offered the 0.x releases
 as 1.x so they keep updating; after 0.x the next major version is 2.0.
 
+## Unreleased
+
+- The launcher opens the way it was closed: maximized if it was maximized, otherwise at the same
+  size and place. Un-maximizing it then gives back the size it had before. If that place is no
+  longer on a screen (a monitor was unplugged), the window moves onto the nearest one.
+- Add to folder on an instance's right-click menu works again: it opens the list of folders, and
+  picking one files the instance there (picking it again takes it out). Folders the instance is
+  already in carry a tick. Before, the menu item did nothing.
+- The instance page has a Shaders tab next to Resources: the instance's shader packs, with a
+  switch on the one Iris, Oculus or OptiFine loads. An instance uses one at a time, so switching a
+  pack on switches the last one off, and switching it off turns shaders off. Browse shader packs,
+  Import... (or drop zips on the list) and the folder button are at the top; right-click a pack to
+  show it in its folder or delete it. An instance without a shader loader says so above the list.
+- The instance page's Mods tab can be sorted: Sort above the list offers Priority (the order it
+  always had), Name, Version, Source, Add date, Updates, Status (disabled first), Side (client-only,
+  then server-only, then both) and Licence, and the arrow beside it reverses the order. Clicking a
+  column header picks the same sort, and the choice is remembered. Sorting by Add date, Side or
+  Licence adds a column that shows it.
+- The licence is the one the mod's own jar names: Forge and NeoForge mods always name one, and
+  most Fabric and Quilt mods do. Mods that name none sort last. It also shows in each mod's
+  tooltip.
+- In a narrow side panel, or zoomed in, the Mods tab no longer squeezes its icon, Update and switch
+  columns to slivers with an empty strip beside them: the version column gives way first.
+- Several mods can be selected on the Mods tab with Ctrl-click, Shift-click or Ctrl+A. A bar above
+  the list then offers Enable, Disable, Update, Delete (which asks first) and Options, every mod
+  option for the whole selection, as right-clicking the selection does. Esc clears the selection
+  and Delete deletes it.
+- Modpack Management's List view sorts by Side and Licence too, and its Update date sort is now
+  called Updates, which is what it sorts by. Ctrl-click and Shift-click on a row select there as
+  well, not only on its checkbox.
+- Ctrl + and Ctrl - zoom the whole launcher a step, Ctrl 0 goes back to 100%, and Ctrl + mouse
+  wheel zooms too, a touchpad pinch included. It is the Launcher scale in Settings > Display
+  scale, which follows along, from 70% to 160%. Over a planning board or the dependency graph the
+  wheel still zooms the board.
+- Export as a modpack remembers what each instance's last export took from its folder: the next
+  export opens with the same files ticked, and the line under the list says so. A file that is new
+  since follows its folder, a new folder starts the way it always did, and files that are gone are
+  forgotten. Recommended puts the usual folders back.
+- The website offers the Linux download first to visitors on Linux, with the Windows one still a
+  click away. Everyone else sees the page as before.
+- CloudLauncher for Linux has nearly all of the Windows launcher now. An instance's page has every
+  tab (Overview, Mods, Resources, Shaders, Screenshots, Worlds, Files, Options and Logs) and
+  Modpack Management with export as a modpack. The Mods, Worlds, Resource packs, Shader packs,
+  Servers, Config & scripts, Storage and Sharing pages are there too, with teams, sharing an
+  instance and hosting a server.
+- Still Windows only: planning boards, File Management, and the in-launcher browsers for resource
+  packs, shader packs, worlds and data packs. On Linux their Browse buttons open the store's
+  website.
+
 ## 0.9.19 - 2026-11-25
 
 - Mods whose authors only allow CurseForge's own website and app to download them can be added from

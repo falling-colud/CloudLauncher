@@ -48,6 +48,35 @@
     $$(sel).forEach(function (el) { el.hidden = false; });
   }
 
+  // ------------------------------------------------ the visitor's system
+
+  // The page leads with the download for the visitor's own system, going by what the browser says about
+  // itself (nothing is sent anywhere): its platform hint where it gives one, else its platform and user
+  // agent strings. Only desktop Linux changes the page. Windows, a Mac, a phone, a Chromebook, an ARM
+  // board and anything unclear get it as written: Windows first, Linux as a link.
+  function onDesktopLinux() {
+    var hints = navigator.userAgentData;
+    var agent = navigator.userAgent || "";
+    var said = hints && hints.platform ? hints.platform : (navigator.platform || "") + " " + agent;
+    if (hints && hints.mobile) return false;
+    // Android and ChromeOS are Linux underneath, and the Linux build is for x86-64 desktops.
+    if (/android|cros|chrome os|\barm|aarch64/i.test(said + " " + agent)) return false;
+    return /linux/i.test(said);
+  }
+
+  function leadWithOwnSystem() {
+    if (!onDesktopLinux()) return;
+    document.documentElement.setAttribute("data-os", "linux");
+    // The download band keeps both buttons: Linux moves first and takes the accent.
+    $$("[data-dl='linux']").forEach(function (linux) {
+      var windows = $("[data-dl='windows']", linux.parentNode);
+      if (!windows) return;
+      linux.parentNode.insertBefore(linux, windows);
+      linux.classList.add("btn-accent");
+      windows.classList.remove("btn-accent");
+    });
+  }
+
   // ------------------------------------------------ version, size, date
 
   function loadLatest() {
@@ -515,6 +544,7 @@
   }
 
   ready(function () {
+    leadWithOwnSystem();
     loadLatest();
     loadReleases();
     setupShots();

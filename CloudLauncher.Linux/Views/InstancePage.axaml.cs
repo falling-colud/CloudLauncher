@@ -15,10 +15,6 @@ using CloudLauncher.Shared;
 
 namespace CloudLauncher.Views;
 
-/// <summary>A row of the instance page's Log tab: this session's output, the launcher's log, or a log
-/// file of the game's.</summary>
-public sealed record InstanceLogSource(string Key, string Name, string Meta, string Glyph, string? Path, bool IsCrash);
-
 /// <summary>
 /// One instance: its header with Play (Stop while the game runs), the sync actions of a shared
 /// instance, and the Mods, Options and Log tabs. The Windows launcher's PackDetailView, with its calls,
@@ -36,7 +32,13 @@ public partial class InstancePage : UserControl, IShellPage, IRefreshable
     public static Func<Task<IReadOnlyList<LaunchService.JavaInstall>>> JavaInstallsSource { get; set; } =
         () => LaunchService.DetectJavaInstallsAsync();
 
-    private const int TabMods = 0, TabOptions = 1, TabLog = 2;
+    // The Windows launcher's tabs, in its order (InstancePage.axaml).
+    private const int TabOverview = 0, TabMods = 1, TabResources = 2, TabShaders = 3, TabScreenshots = 4,
+        TabWorlds = 5, TabFiles = 6, TabOptions = 7, TabLog = 8;
+
+    /// <summary>Which record each tab view was made for, so a tab is rebuilt only when the record changes
+    /// (or on F5).</summary>
+    private readonly Dictionary<int, PackDetail> _tabMadeFor = new();
 
     private readonly Guid _packId;
     private readonly string _name;
@@ -63,12 +65,7 @@ public partial class InstancePage : UserControl, IShellPage, IRefreshable
     private bool _reloading;
     private bool _suppress;
     private bool _javaLoading;
-    private bool _logsListed;
     private DispatcherTimer? _ramSave;
-    private readonly DispatcherTimer _logFlush = new() { Interval = TimeSpan.FromMilliseconds(250) };
-    private bool _logDirty;
-    private InstanceLogSource? _logShown;
-    private int _logRead;
 
     /// <summary>For the XAML previewer; the launcher always opens a page on an instance.</summary>
     public InstancePage() : this(Guid.Empty, "Instance") { }
@@ -83,9 +80,9 @@ public partial class InstancePage : UserControl, IShellPage, IRefreshable
         IconBox.Child = _heroCover;
         NameText.Text = name;
         ModsHost.Content = Placeholder("Loading this instance...");
+        OverviewHost.Content = Placeholder("Loading this instance...");
 
         Tabs.SelectionChanged += OnTabChanged;
-        LogList.SelectionChanged += OnLogSelected;
         RamSlider.PropertyChanged += OnRamSliderChanged;
         JvmArgsBox.LostFocus += (_, _) => SaveJvmArgs();
         JvmArgsBox.KeyDown += (_, e) =>
@@ -94,7 +91,6 @@ public partial class InstancePage : UserControl, IShellPage, IRefreshable
         };
         JavaBox.SelectionChanged += OnJavaChanged;
         AutoUpdateBox.IsCheckedChanged += OnAutoUpdateToggled;
-        _logFlush.Tick += (_, _) => FlushLog();
         AttachedToVisualTree += (_, _) => Attach();
         DetachedFromVisualTree += (_, _) => Detach();
 
@@ -121,7 +117,7 @@ public partial class InstancePage : UserControl, IShellPage, IRefreshable
         switch (SelectedTab)
         {
             case TabMods: LoadModsTab(force: true); break;
-            case TabLog: RefreshLogList(); break;
+            default: LoadViewTab(SelectedTab, force: true); break;
         }
     }
 
@@ -139,14 +135,7 @@ public partial class InstancePage : UserControl, IShellPage, IRefreshable
         App.State.Instances.StateChanged += OnInstanceStateChanged;
         App.State.ModpackDownload.PackAdded += OnPackUpdated;
         App.State.ManualDownloads.Changed += OnManualDownloadsChanged;
-        InstanceLog.Appended += OnInstanceLogAppended;
-        InstanceLog.Cleared += OnInstanceLogCleared;
-        if (_logShown?.Key == "launcher") AppLog.MessageAppended += OnLauncherLogLine;
-        _logFlush.Start();
-        // Progress heard before the page went away may have ended unheard; one still running reports
-        // again within moments. The live log may have grown meanwhile.
         OnProgressCleared(_packId);
-        _logDirty = _logShown is not null && _logShown.Key is "game" or "launcher";
     }
 
     private void Detach()
@@ -160,10 +149,6 @@ public partial class InstancePage : UserControl, IShellPage, IRefreshable
         App.State.Instances.StateChanged -= OnInstanceStateChanged;
         App.State.ModpackDownload.PackAdded -= OnPackUpdated;
         App.State.ManualDownloads.Changed -= OnManualDownloadsChanged;
-        InstanceLog.Appended -= OnInstanceLogAppended;
-        InstanceLog.Cleared -= OnInstanceLogCleared;
-        AppLog.MessageAppended -= OnLauncherLogLine;
-        _logFlush.Stop();
         // What was typed or dragged still counts.
         if (_ramSave?.IsEnabled == true) SaveRam();
         SaveJvmArgs();
@@ -349,7 +334,7 @@ public partial class InstancePage : UserControl, IShellPage, IRefreshable
         finally { _suppress = false; }
 
         // The Mods tab follows the record: now if it is on show, else when it is next opened.
-        if (SelectedTab == TabMods) LoadModsTab(force: true);
+        ReloadShownTab();
     }
 
     private void RefreshHeroIcon(string name)
@@ -458,6 +443,16 @@ public partial class InstancePage : UserControl, IShellPage, IRefreshable
             : "Upload the files this instance shares to CloudLauncher");
     }
 
+    private void OnModManagement(object? sender, RoutedEventArgs e)
+    {
+        if (_pack is { } pack) MainWindow.Current.Navigate(new ModManagementPage(pack));
+    }
+
+    private void OnExportPack(object? sender, RoutedEventArgs e)
+    {
+        if (_pack is { } pack) _ = ExportPackCard.ShowAsync(pack);
+    }
+
     private async void OnPlay(object? sender, RoutedEventArgs e)
     {
         if (_pack is not { } pack || _launching) return;
@@ -539,7 +534,7 @@ public partial class InstancePage : UserControl, IShellPage, IRefreshable
             RefreshHeroIcon(pack.Name);
             UpdateStats();
             Say("Up to date.", error: false);
-            if (SelectedTab == TabMods) LoadModsTab(force: true);
+            ReloadShownTab();
         }
         catch (OperationCanceledException)
         {
@@ -558,6 +553,30 @@ public partial class InstancePage : UserControl, IShellPage, IRefreshable
             PackJobs.Finish(job);
             UpdateLaunchState();
         }
+    }
+
+    // ── what the Overview, Screenshots and Files tabs ask of the page ─────────
+
+    /// <summary>An upload is running (the Files tab shows its button as Cancel).</summary>
+    public bool IsUploading => _uploadCts is not null;
+
+    /// <summary>The header's Upload button, for the Files tab's: starts an upload, or stops a running one.</summary>
+    public void ToggleUpload() => OnUpload(this, new RoutedEventArgs());
+
+    /// <summary>The cover changed on disk (a screenshot became the instance image): draws it again.</summary>
+    public void RefreshCover() => RefreshHeroIcon(_pack?.Name ?? _name);
+
+    /// <summary>The Overview tab saved the summary and description: this is the record now, so the head shows
+    /// them and a reload that answers the same draws nothing. <paramref name="madeBy"/> keeps its tab.</summary>
+    public void ApplySavedOverview(PackDetail saved, Control madeBy)
+    {
+        _pack = saved;
+        _appliedSnapshot = Snapshot(saved);
+        _tabMadeFor[TabOverview] = saved;
+        SummaryText.Text = saved.Summary ?? "";
+        SummaryText.IsVisible = !string.IsNullOrWhiteSpace(saved.Summary);
+        var isLocal = App.State.Api.IsLocalPack(saved.Id);
+        MetaText.Text = $"{(isLocal ? "On this computer" : "by " + saved.OwnerUsername)} · updated {TimeFormat.DateTime(saved.UpdatedAt)}";
     }
 
     /// <summary>
@@ -717,7 +736,7 @@ public partial class InstancePage : UserControl, IShellPage, IRefreshable
             finally { PackJobs.Finish(job); }
             RefreshHeroIcon(pack.Name);
             UpdateStats();
-            if (SelectedTab == TabMods) LoadModsTab(force: true);
+            ReloadShownTab();
             Say("Synced from the server.", error: false);
         }
         catch (Exception ex)
@@ -787,9 +806,56 @@ public partial class InstancePage : UserControl, IShellPage, IRefreshable
         switch (SelectedTab)
         {
             case TabMods: LoadModsTab(); break;
-            case TabLog:
-                if (!_logsListed) RefreshLogList();
-                break;
+            case TabOptions: break;
+            default: LoadViewTab(SelectedTab); break;
+        }
+    }
+
+    /// <summary>The tab on show follows the record and what a download or upload changed on disk: it is
+    /// made again now, and the other tabs when they are next opened.</summary>
+    private void ReloadShownTab()
+    {
+        _modsFor = null;
+        _tabMadeFor.Clear();
+        switch (SelectedTab)
+        {
+            case TabMods: LoadModsTab(force: true); break;
+            case TabOptions: case TabLog: break;
+            default: LoadViewTab(SelectedTab, force: true); break;
+        }
+    }
+
+    /// <summary>The host and the view of each tab past Mods, made for the record on screen.</summary>
+    private (ContentControl Host, Func<PackDetail, Control> Make, string What)? ViewTab(int tab) => tab switch
+    {
+        TabOverview => (OverviewHost, p => new InstanceOverviewView(p), "overview"),
+        TabResources => (ResourcesHost, p => new InstanceResourcesView(p), "resource packs"),
+        TabShaders => (ShadersHost, p => new InstanceShadersView(p), "shader packs"),
+        TabScreenshots => (ScreenshotsHost, p => new InstanceScreenshotsView(p), "screenshots"),
+        TabWorlds => (WorldsHost, p => new InstanceWorldsView(p), "worlds"),
+        TabFiles => (FilesHost, p => new InstanceFilesView(p), "files"),
+        TabLog => (LogsHost, p => new InstanceLogsView(p), "logs"),
+        _ => null,
+    };
+
+    private void LoadViewTab(int tab, bool force = false)
+    {
+        if (ViewTab(tab) is not { } view) return;
+        if (_pack is not { } pack)
+        {
+            view.Host.Content ??= Placeholder("Loading this instance...");
+            return;
+        }
+        if (!force && _tabMadeFor.TryGetValue(tab, out var madeFor) && ReferenceEquals(madeFor, pack)) return;
+        try
+        {
+            view.Host.Content = view.Make(pack);
+            _tabMadeFor[tab] = pack;
+        }
+        catch (Exception ex)
+        {
+            AppLog.LogError("instance." + view.What.Replace(' ', '-'), ex);
+            view.Host.Content = Placeholder($"The {view.What} could not be shown: " + Plain(ex));
         }
     }
 
@@ -1035,195 +1101,5 @@ public partial class InstancePage : UserControl, IShellPage, IRefreshable
         JavaHint.Text = path is null
             ? "Launches with the Java this Minecraft release needs, downloaded when it is missing. From the next launch."
             : $"Launches with {path}. From the next launch.";
-    }
-
-    // ── Log ──────────────────────────────────────────────────────────────────
-
-    /// <summary>This session's output and the launcher's log first, then the game's crash reports and
-    /// logs, newest first (the Windows Logs tab's list).</summary>
-    private void RefreshLogList()
-    {
-        _logsListed = true;
-        var previous = (LogList.SelectedItem as InstanceLogSource)?.Key;
-        var rows = new List<InstanceLogSource>
-        {
-            new("game", "Game Output", "This session: launch, game, transfers", "\uE756", null, false),
-            new("launcher", "Launcher Log", "What the launcher is doing", "\uE8A5", null, false)
-        };
-        var files = new List<(InstanceLogSource Row, DateTime At)>();
-        try
-        {
-            var gameDir = GameDir();
-            Collect(Path.Combine(gameDir, "logs"), "*.log*", crash: false);
-            Collect(Path.Combine(gameDir, "crash-reports"), "crash-*.txt", crash: true);
-        }
-        catch (Exception ex)
-        {
-            AppLog.LogError("instance.logs", ex);
-            Say("The game's logs could not be listed: " + Plain(ex), error: true);
-        }
-        rows.AddRange(files.OrderByDescending(f => f.Row.IsCrash).ThenByDescending(f => f.At).Select(f => f.Row));
-
-        LogList.ItemsSource = rows;
-        LogList.SelectedItem = rows.FirstOrDefault(r => r.Key == previous) ?? rows[0];
-
-        void Collect(string dir, string pattern, bool crash)
-        {
-            if (!Directory.Exists(dir)) return;
-            foreach (var f in new DirectoryInfo(dir).GetFiles(pattern))
-            {
-                var meta = (crash ? "Crash report · " : "") + $"{TimeFormat.DateTime(f.LastWriteTime)} · {FormatSize(f.Length)}";
-                files.Add((new InstanceLogSource("file:" + f.FullName, f.Name, meta, crash ? "\uE7BA" : "\uE8A5", f.FullName, crash),
-                    f.LastWriteTime));
-            }
-        }
-    }
-
-    private void OnRefreshLogs(object? sender, RoutedEventArgs e) => RefreshLogList();
-
-    private async void OnLogSelected(object? sender, SelectionChangedEventArgs e)
-    {
-        AppLog.MessageAppended -= OnLauncherLogLine;
-        var row = LogList.SelectedItem as InstanceLogSource;
-        _logShown = row;
-        _logDirty = false;
-        var read = ++_logRead;
-        if (row is null)
-        {
-            ShowLog("", "", "", null);
-            return;
-        }
-
-        switch (row.Key)
-        {
-            case "game":
-                ShowLog(row.Name, row.Meta, InstanceLog.Text(_packId),
-                    "Nothing yet. The launch, the game's own output and file transfers show here while they run.");
-                break;
-            case "launcher":
-                ShowLog(row.Name, row.Meta, AppLog.Buffer, "The launcher has logged nothing yet.");
-                if (_attached) AppLog.MessageAppended += OnLauncherLogLine;
-                break;
-            default:
-                ShowLog(row.Name, row.Meta, "", "Reading...");
-                string text;
-                try
-                {
-                    // A modded latest.log can be tens of megabytes: read off the UI thread.
-                    var path = row.Path!;
-                    text = await Task.Run(() => ReadLogText(path));
-                }
-                catch (Exception ex)
-                {
-                    text = "";
-                    if (read == _logRead) ShowLog(row.Name, row.Meta, "", "This log could not be read: " + Plain(ex));
-                    return;
-                }
-                if (read != _logRead) return;   // another row was picked meanwhile
-                ShowLog(row.Name, row.Meta, text, "This log is empty.");
-                break;
-        }
-    }
-
-    private void ShowLog(string title, string meta, string text, string? whenEmpty)
-    {
-        LogTitle.Text = title;
-        LogMeta.Text = meta;
-        LogText.Text = text;
-        LogEmpty.Text = whenEmpty ?? "";
-        LogEmpty.IsVisible = text.Length == 0 && !string.IsNullOrEmpty(whenEmpty);
-        // The end is where the failure is.
-        Dispatcher.UIThread.Post(() => LogScroll.ScrollToEnd(), DispatcherPriority.Background);
-    }
-
-    private void OnInstanceLogAppended(Guid packId, string text)
-    {
-        if (packId == _packId && _logShown?.Key == "game") _logDirty = true;
-    }
-
-    private void OnInstanceLogCleared(Guid packId)
-    {
-        if (packId == _packId && _logShown?.Key == "game") _logDirty = true;
-    }
-
-    /// <summary>Launcher log lines arrive from any thread.</summary>
-    private void OnLauncherLogLine(string line) =>
-        Dispatcher.UIThread.Post(() =>
-        {
-            if (_logShown?.Key == "launcher") _logDirty = true;
-        });
-
-    /// <summary>Redraws a live log at most four times a second; a modded game prints hundreds of lines
-    /// a second while it starts.</summary>
-    private void FlushLog()
-    {
-        if (!_logDirty || _logShown is null) return;
-        _logDirty = false;
-        var atEnd = LogScroll.Offset.Y >= LogScroll.Extent.Height - LogScroll.Viewport.Height - 24;
-        var text = _logShown.Key == "game" ? InstanceLog.Text(_packId) : AppLog.Buffer;
-        LogText.Text = text;
-        LogEmpty.IsVisible = text.Length == 0;
-        if (atEnd) Dispatcher.UIThread.Post(() => LogScroll.ScrollToEnd(), DispatcherPriority.Background);
-    }
-
-    /// <summary>A log file as text: un-gzipped when rolled, and only its last 200,000 characters when
-    /// long, since the end is where the failure is.</summary>
-    private static string ReadLogText(string path)
-    {
-        string text;
-        if (path.EndsWith(".gz", StringComparison.OrdinalIgnoreCase))
-        {
-            using var fs = File.OpenRead(path);
-            using var gz = new GZipStream(fs, CompressionMode.Decompress);
-            using var reader = new StreamReader(gz);
-            text = reader.ReadToEnd();
-        }
-        else
-        {
-            using var fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
-            using var reader = new StreamReader(fs);
-            text = reader.ReadToEnd();
-        }
-        const int maxChars = 200_000;
-        if (text.Length > maxChars) text = "[...older lines trimmed...]\n" + text[^maxChars..];
-        return text.Replace("\r\n", "\n");
-    }
-
-    private async void OnCopyLog(object? sender, RoutedEventArgs e)
-    {
-        var text = LogText.Text ?? "";
-        if (text.Length == 0)
-        {
-            Say("There is nothing to copy.", error: false);
-            return;
-        }
-        try
-        {
-            if (TopLevel.GetTopLevel(this)?.Clipboard is { } clipboard)
-            {
-                await clipboard.SetTextAsync(text);
-                MainWindow.Current.Toast("Copied the log.");
-            }
-        }
-        catch (Exception ex)
-        {
-            AppLog.LogError("instance.logs", ex);
-            Say("The log could not be copied: " + Plain(ex), error: true);
-        }
-    }
-
-    private void OnOpenLogsFolder(object? sender, RoutedEventArgs e)
-    {
-        try
-        {
-            var dir = Path.Combine(GameDir(), "logs");
-            Directory.CreateDirectory(dir);
-            if (!SafeLaunch.OpenFolder(dir)) Say("The folder could not be opened.", error: true);
-        }
-        catch (Exception ex)
-        {
-            AppLog.LogError("instance.logs", ex);
-            Say("The folder could not be opened: " + Plain(ex), error: true);
-        }
     }
 }

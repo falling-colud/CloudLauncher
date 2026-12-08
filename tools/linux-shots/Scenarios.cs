@@ -35,7 +35,9 @@ public static class Scenarios
                 break;
             default:
                 // Each area of the launcher keeps its own scenarios in its own file.
-                if (!ShotsInstances.TryRun(name) && !ShotsMods.TryRun(name) && !ShotsAccount.TryRun(name))
+                if (!ShotsInstances.TryRun(name) && !ShotsMods.TryRun(name) && !ShotsAccount.TryRun(name)
+                    && !ShotsInstanceTabsA.TryRun(name) && !ShotsInstanceTabsB.TryRun(name) && !ShotsLibrary.TryRun(name)
+                    && !ShotsWorlds.TryRun(name) && !ShotsSharing.TryRun(name) && !ShotsModManagement.TryRun(name) && !ShotsModsHub.TryRun(name) && !ShotsConfigs.TryRun(name) && !ShotsServers.TryRun(name))
                     Log("unknown scenario " + name);
                 break;
         }

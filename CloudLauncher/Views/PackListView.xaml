@@ -30,8 +30,12 @@
             <MenuItem Header="Export..." Click="OnCtxExport"
                       ToolTip="Save this instance as a CurseForge .zip or Modrinth .mrpack"/>
             <Separator/>
+            <!-- The placeholder makes this a submenu: an item with no children is a plain command, which
+            never opens and never raises SubmenuOpened, so the folders were never listed. -->
             <MenuItem Header="Add to folder"
-                      SubmenuOpened="OnCtxAddToFolderOpened"/>
+                      SubmenuOpened="OnCtxAddToFolderOpened">
+                <MenuItem Header="(reading...)" IsEnabled="False"/>
+            </MenuItem>
             <Separator/>
             <MenuItem Header="Add to my account..." Click="OnCtxAddToAccount"
                       ToolTip="Keep this instance on your CloudLauncher account, so it can be shared and synced"

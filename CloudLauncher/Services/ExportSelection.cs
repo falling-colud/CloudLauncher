@@ -99,4 +99,7 @@ public sealed class ExportSelection
 
     /// <summary>How many decisions are stored, for tests and the log.</summary>
     public int DecisionCount => _decisions.Count;
+
+    /// <summary>The stored decisions, for remembering a selection (<see cref="ExportChoices"/>).</summary>
+    public IEnumerable<KeyValuePair<string, bool>> Decisions => _decisions;
 }

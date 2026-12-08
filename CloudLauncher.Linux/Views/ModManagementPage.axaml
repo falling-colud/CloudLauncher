@@ -1,0 +1,397 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="using:CloudLauncher.Views"
+             xmlns:svc="using:CloudLauncher.Services"
+             x:Class="CloudLauncher.Views.ModManagementPage">
+    <UserControl.Resources>
+        <!-- A bare switch: no On/Off words beside it. -->
+        <x:Double x:Key="ToggleSwitchThemeMinWidth">0</x:Double>
+        <GridLength x:Key="ToggleSwitchPreContentMargin">0</GridLength>
+        <GridLength x:Key="ToggleSwitchPostContentMargin">0</GridLength>
+    </UserControl.Resources>
+    <UserControl.Styles>
+        <Style Selector="TabControl#Tabs">
+            <Setter Property="Padding" Value="0,12,0,0"/>
+        </Style>
+        <Style Selector="Border.modRow">
+            <Setter Property="Background" Value="{DynamicResource Surface2Brush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+        </Style>
+        <Style Selector="Border.modRow:pointerover">
+            <Setter Property="Background" Value="{DynamicResource Surface3Brush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+        </Style>
+        <Style Selector="Border.modRow.picked">
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+        </Style>
+        <Style Selector="Border.tile">
+            <Setter Property="Width" Value="36"/>
+            <Setter Property="Height" Value="36"/>
+            <Setter Property="CornerRadius" Value="3"/>
+            <Setter Property="ClipToBounds" Value="True"/>
+            <Setter Property="Background" Value="{DynamicResource Surface3Brush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+        </Style>
+        <Style Selector="TextBlock.initial">
+            <Setter Property="FontFamily" Value="{DynamicResource PixelFont}"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style Selector="Panel.modOff :is(Control).dims">
+            <Setter Property="Opacity" Value="0.5"/>
+        </Style>
+        <Style Selector="TextBlock.modName">
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontSize" Value="14"/>
+        </Style>
+        <Style Selector="TextBlock.modName.link:pointerover">
+            <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}"/>
+            <Setter Property="TextDecorations" Value="Underline"/>
+        </Style>
+        <Style Selector="Button.noteBtn">
+            <Setter Property="Foreground" Value="{DynamicResource TextTertiaryBrush}"/>
+        </Style>
+        <Style Selector="Button.noteBtn.has">
+            <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}"/>
+        </Style>
+        <Style Selector="Button.update">
+            <Setter Property="Padding" Value="10,3"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+        </Style>
+        <Style Selector="ToggleSwitch:checked /template/ Border#SwitchKnobBounds">
+            <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentHoverBrush}"/>
+        </Style>
+        <Style Selector="ToggleSwitch:checked:pointerover /template/ Border#SwitchKnobBounds">
+            <Setter Property="Background" Value="{DynamicResource AccentHoverBrush}"/>
+        </Style>
+    </UserControl.Styles>
+
+    <Grid RowDefinitions="Auto,Auto,*">
+        <!-- back to the instance -->
+        <Button Grid.Row="0" Classes="ghost" Margin="20,14,0,0" Padding="8,5" HorizontalAlignment="Left"
+                Click="OnBack" ToolTip.Tip="Back (Alt+Left)">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBlock Classes="icon" Text="&#xE72B;" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                <TextBlock x:Name="BackText" Text="Instance" VerticalAlignment="Center"
+                           Foreground="{DynamicResource TextSecondaryBrush}"/>
+            </StackPanel>
+        </Button>
+
+        <!-- header -->
+        <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="28,8,28,0">
+            <StackPanel>
+                <TextBlock Classes="h2" Text="Modpack Management"/>
+                <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
+                    <TextBlock x:Name="PackNameLabel" Classes="muted"/>
+                    <TextBlock x:Name="ModCountLabel" Classes="muted"/>
+                </StackPanel>
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                <Button x:Name="LaunchButton" Classes="primary" Content="Launch" Click="OnLaunch" ToolTip.Tip="Launch this pack"/>
+                <Button x:Name="ToolsButton" Content="Tools" Click="OnTools"
+                        ToolTip.Tip="Side routing, extras, and server/client export"/>
+                <Button x:Name="RunTestButton" Content="Run as Test" Click="OnRunTest"
+                        ToolTip.Tip="Launch with only test-marked mods and their dependencies"/>
+            </StackPanel>
+        </Grid>
+
+        <TabControl Grid.Row="2" x:Name="Tabs" Margin="22,10,22,0" SelectionChanged="OnTabChanged">
+            <!-- ───────────── LIST VIEW ───────────── -->
+            <TabItem Header="List View">
+                <DockPanel Margin="6,0,6,12" x:Name="ListPanel">
+                    <!-- The controls wrap onto a second line when the window is narrow. -->
+                    <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,*" Margin="0,0,0,6">
+                        <TextBox x:Name="SearchBox" Grid.Column="0" Width="250" Margin="0,0,12,6" VerticalAlignment="Top"
+                                 Watermark="Search Mods" TextChanged="OnSearchChanged"
+                                 ToolTip.Tip="Filter by name, version, source, category, tag, note or file name">
+                            <TextBox.InnerLeftContent>
+                                <TextBlock Classes="icon" Text="&#xE721;" FontSize="13" Margin="10,0,2,0"
+                                           Foreground="{DynamicResource TextTertiaryBrush}"/>
+                            </TextBox.InnerLeftContent>
+                        </TextBox>
+                        <WrapPanel Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Top">
+                            <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,0,6">
+                                <TextBlock Text="Sort" Classes="caption" VerticalAlignment="Center"/>
+                                <ComboBox x:Name="SortBox" Width="150" SelectedIndex="0" SelectionChanged="OnFilterChanged">
+                                    <ComboBoxItem Content="Priority"/>
+                                    <ComboBoxItem Content="Name"/>
+                                    <ComboBoxItem Content="Add Date"/>
+                                    <ComboBoxItem Content="Updates"/>
+                                    <ComboBoxItem Content="Status"/>
+                                    <ComboBoxItem Content="Content Size"/>
+                                    <ComboBoxItem Content="Category"/>
+                                    <ComboBoxItem Content="Side"/>
+                                    <ComboBoxItem Content="Licence"/>
+                                </ComboBox>
+                                <Button x:Name="SortDirButton" Classes="icon" Content="&#xE8CB;" Click="OnToggleSortDir"
+                                        ToolTip.Tip="Reverse sort direction"/>
+                            </StackPanel>
+                            <CheckBox x:Name="HideDisabled" Content="Hide Disabled" Margin="14,0,0,6" IsCheckedChanged="OnFilterChanged"/>
+                            <CheckBox x:Name="OnlyUpdates" Content="Only Updates" Margin="12,0,0,6" IsCheckedChanged="OnFilterChanged"/>
+                            <ComboBox x:Name="SourceFilterBox" Width="140" Margin="12,0,0,6" SelectedIndex="0"
+                                      SelectionChanged="OnFilterChanged" ToolTip.Tip="Show only mods from one store">
+                                <ComboBoxItem Content="All Sources"/>
+                                <ComboBoxItem Content="CurseForge"/>
+                                <ComboBoxItem Content="Modrinth"/>
+                                <ComboBoxItem Content="External"/>
+                            </ComboBox>
+                            <ComboBox x:Name="FlagFilterBox" Width="150" Margin="8,0,0,6" SelectedIndex="0"
+                                      SelectionChanged="OnFilterChanged" ToolTip.Tip="Show only mods carrying one flag"/>
+                            <Button Content="Add File" Margin="12,0,0,6" Click="OnAddFile"
+                                    ToolTip.Tip="Add mod jars from this PC, or drop them onto the list"/>
+                            <Button Content="Add Mods" Margin="8,0,0,6" Click="OnAddMods"
+                                    ToolTip.Tip="Browse CurseForge and Modrinth for this instance"/>
+                            <Button x:Name="UpdateAllButton" Classes="primary" Content="Update All" Margin="8,0,0,6"
+                                    IsVisible="False" Click="OnUpdateAll"
+                                    ToolTip.Tip="Install every available update, skipping locked mods"/>
+                            <Button x:Name="RefreshButton" Classes="icon" Content="&#xE72C;" Margin="8,0,0,6" Click="OnRefresh"
+                                    ToolTip.Tip="Re-scan the mods folder and check every mod against its store again"/>
+                        </WrapPanel>
+                    </Grid>
+
+                    <!-- the bulk actions, on the selection -->
+                    <Border x:Name="SelectionBar" DockPanel.Dock="Top" Classes="card" IsVisible="False"
+                            Margin="0,0,0,10" Padding="12,7" BorderBrush="{DynamicResource AccentBrush}">
+                        <DockPanel>
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
+                                <Button x:Name="BulkEnableButton" Content="Enable" Click="OnBulkEnable"/>
+                                <Button x:Name="BulkDisableButton" Content="Disable" Click="OnBulkDisable"/>
+                                <Button x:Name="BulkUpdateButton" Content="Update" Click="OnBulkUpdate"
+                                        ToolTip.Tip="Update the selected mods to their newest compatible version"/>
+                                <Button x:Name="BulkDeleteButton" Content="Delete" Click="OnBulkDelete"
+                                        ToolTip.Tip="Delete the selected jars from the pack"/>
+                                <Button x:Name="BulkOptionsButton" Content="Options" Click="OnBulkOptions"
+                                        ToolTip.Tip="Every mod option, applied to the whole selection"/>
+                                <Button Content="Select All" Click="OnSelectAll"/>
+                                <Button Content="Clear" Click="OnClearSelection"/>
+                            </StackPanel>
+                            <TextBlock x:Name="SelectionLabel" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                        </DockPanel>
+                    </Border>
+
+                    <TextBlock x:Name="ListStatus" DockPanel.Dock="Bottom" Classes="caption" Margin="2,8,0,0"
+                               MaxLines="3" TextTrimming="CharacterEllipsis"/>
+
+                    <Border x:Name="ListWell" Classes="well" Padding="4" DragDrop.AllowDrop="True">
+                        <Panel>
+                            <ItemsControl x:Name="ModItems">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <VirtualizingStackPanel/>
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.DataTemplates>
+                                    <DataTemplate DataType="views:ModGroupHeader" x:DataType="views:ModGroupHeader">
+                                        <Grid ColumnDefinitions="Auto,Auto,Auto,*" Margin="2,14,2,6">
+                                            <Border Width="8" Height="8" CornerRadius="4" VerticalAlignment="Center"
+                                                    Margin="0,0,8,0" Background="{Binding Brush}"/>
+                                            <TextBlock Grid.Column="1" Text="{Binding Name}" FontWeight="SemiBold"
+                                                       VerticalAlignment="Center" Foreground="{Binding Brush}"/>
+                                            <TextBlock Grid.Column="2" Text="{Binding Count}" Classes="caption"
+                                                       Margin="8,0,10,0" VerticalAlignment="Center"/>
+                                            <Rectangle Grid.Column="3" Classes="divider" VerticalAlignment="Center"/>
+                                        </Grid>
+                                    </DataTemplate>
+                                    <DataTemplate DataType="svc:PackMod" x:DataType="svc:PackMod">
+                                        <Border Classes="modRow" Classes.picked="{Binding IsSelected}" Margin="2,2,2,6"
+                                                CornerRadius="4" PointerPressed="OnRowPressed" ContextRequested="OnRowContext"
+                                                ToolTip.Tip="{Binding TooltipText}" ToolTip.ShowDelay="700">
+                                            <Grid ColumnDefinitions="5,Auto,Auto,*,Auto">
+                                                <Border Grid.Column="0" CornerRadius="4,0,0,4"
+                                                        Background="{Binding Priority, Converter={x:Static views:ModLook.PriorityBrush}}"
+                                                        IsVisible="{Binding Priority, Converter={x:Static views:ModLook.NonZero}}"/>
+                                                <CheckBox Grid.Column="1" IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                                          VerticalAlignment="Center" Margin="10,0,0,0" MinWidth="0"
+                                                          Click="OnSelectToggle" ToolTip.Tip="Select for bulk actions"/>
+                                                <Border Grid.Column="2" Classes="tile dims" Margin="10,10,12,10">
+                                                    <Panel>
+                                                        <TextBlock Classes="initial" Text="{Binding Initial}"/>
+                                                        <Image views:ModIconLoader.Url="{Binding IconUrl}"
+                                                               views:ModIconLoader.DecodeWidth="36" Stretch="UniformToFill"/>
+                                                    </Panel>
+                                                </Border>
+                                                <StackPanel Grid.Column="3" VerticalAlignment="Center" Margin="0,8,8,8">
+                                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                                        <TextBlock Classes="modName" Classes.link="{Binding HasPage}"
+                                                                   Text="{Binding DisplayName}" TextTrimming="CharacterEllipsis"
+                                                                   VerticalAlignment="Center" PointerPressed="OnModNamePressed"
+                                                                   ToolTip.Tip="{Binding PageUrl}"/>
+                                                        <views:ModSizeMeter Size="{Binding ContentSize}" Margin="3,2,0,0"/>
+                                                        <Border Classes="pill" IsVisible="{Binding IsLibrary}"><TextBlock Text="LIB"/></Border>
+                                                        <Border Classes="pill" IsVisible="{Binding IsTesting}"><TextBlock Text="TEST"/></Border>
+                                                        <Border Classes="pill" IsVisible="{Binding IsSideRestricted}">
+                                                            <TextBlock Text="{Binding Side, Converter={x:Static views:ModLook.SideLabel}}"/>
+                                                        </Border>
+                                                        <Border Classes="pill" IsVisible="{Binding IsExtra}"><TextBlock Text="EXTRA"/></Border>
+                                                        <Border Classes="pill" IsVisible="{Binding IsUpdateLocked}"
+                                                                ToolTip.Tip="Updates locked: Update All skips this mod">
+                                                            <TextBlock Text="LOCKED"/>
+                                                        </Border>
+                                                        <Border Classes="pill" IsVisible="{Binding IsEarlyAccess}"
+                                                                ToolTip.Tip="Early access: left out of released packs">
+                                                            <TextBlock Text="EARLY"/>
+                                                        </Border>
+                                                        <ItemsControl ItemsSource="{Binding Tags}" VerticalAlignment="Center">
+                                                            <ItemsControl.ItemsPanel>
+                                                                <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="6"/></ItemsPanelTemplate>
+                                                            </ItemsControl.ItemsPanel>
+                                                            <ItemsControl.ItemTemplate>
+                                                                <DataTemplate x:DataType="svc:ModTag">
+                                                                    <Border Classes="pill" Background="{Binding Color, Converter={x:Static views:ModLook.TagBack}}">
+                                                                        <TextBlock Text="{Binding Name}" MaxWidth="160" TextTrimming="CharacterEllipsis"
+                                                                                   Foreground="{Binding Color, Converter={x:Static views:ModLook.TagFore}}"/>
+                                                                    </Border>
+                                                                </DataTemplate>
+                                                            </ItemsControl.ItemTemplate>
+                                                        </ItemsControl>
+                                                        <Border Classes="pill" IsVisible="{Binding HasConflict}"
+                                                                ToolTip.Tip="{Binding ConflictLabel}">
+                                                            <TextBlock Text="CONFLICT" Foreground="{DynamicResource DangerBrush}"/>
+                                                        </Border>
+                                                    </StackPanel>
+                                                    <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,3,0,0">
+                                                        <TextBlock Classes="caption" Text="{Binding MetaLine}"/>
+                                                        <TextBlock Classes="caption" Text="·"
+                                                                   IsVisible="{Binding AddedLabel, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                                                        <TextBlock Classes="caption" Text="{Binding AddedLabel}"
+                                                                   IsVisible="{Binding AddedLabel, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                                                   ToolTip.Tip="When this mod was first added to the pack"/>
+                                                    </StackPanel>
+                                                    <TextBlock Classes="caption" Text="{Binding CategoriesLabel}" Margin="0,1,0,0"
+                                                               IsVisible="{Binding CategoriesLabel, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                                                    <StackPanel Orientation="Horizontal" Spacing="5" Margin="0,3,0,0" IsVisible="{Binding HasNote}">
+                                                        <TextBlock Classes="icon" Text="&#xE8A5;" FontSize="10" VerticalAlignment="Center"
+                                                                   Foreground="{DynamicResource AccentTextBrush}"/>
+                                                        <TextBlock Classes="caption" Text="{Binding NotePreview}" FontStyle="Italic"
+                                                                   TextTrimming="CharacterEllipsis"/>
+                                                    </StackPanel>
+                                                </StackPanel>
+                                                <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="4"
+                                                            VerticalAlignment="Center" Margin="0,0,12,0">
+                                                    <Button Classes="update" Content="{x:Static views:ModOptionsMenu.UpdateLabel}"
+                                                            ToolTip.Tip="{x:Static views:ModOptionsMenu.UpdateToolTip}"
+                                                            IsVisible="{Binding HasUpdate}" Margin="0,0,8,0"
+                                                            Click="OnUpdateClick" ContextRequested="OnUpdateContext"/>
+                                                    <Button Classes="icon noteBtn" Classes.has="{Binding HasNote}" Content="&#xE8A5;"
+                                                            Click="OnNoteClick" ToolTip.Tip="Note"/>
+                                                    <ToggleSwitch IsChecked="{Binding Enabled, Mode=OneWay}" OnContent="" OffContent=""
+                                                                  IsCheckedChanged="OnToggleEnabled" Margin="0,0,6,0"
+                                                                  ToolTip.Tip="Enable or disable"/>
+                                                    <Button Classes="icon" Content="&#xE712;" Click="OnOptions" ContextRequested="OnOptionsContext"
+                                                            ToolTip.Tip="Quick actions. Right-click for every option."/>
+                                                </StackPanel>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.DataTemplates>
+                            </ItemsControl>
+
+                            <!-- A pack with no jars. -->
+                            <StackPanel x:Name="EmptyState" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                        Spacing="6" IsVisible="False">
+                                <TextBlock Classes="icon" Text="&#xEC4A;" FontSize="40" HorizontalAlignment="Center"
+                                           Foreground="{DynamicResource TextTertiaryBrush}"/>
+                                <TextBlock Classes="h2" Text="No mods in this pack yet" HorizontalAlignment="Center"/>
+                                <TextBlock Classes="muted" HorizontalAlignment="Center" TextWrapping="Wrap" MaxWidth="400"
+                                           TextAlignment="Center"
+                                           Text="Browse CurseForge and Modrinth, or add jars you already have. You can also drop them straight onto this list."/>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="8" Margin="0,10,0,0">
+                                    <Button Classes="primary" Content="Browse for Mods" Click="OnAddMods"/>
+                                    <Button Content="Add File" Click="OnAddFile"/>
+                                </StackPanel>
+                            </StackPanel>
+
+                            <!-- The pack has mods but the search or filters hide all of them. -->
+                            <StackPanel x:Name="EmptyFilterState" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                        Spacing="6" IsVisible="False">
+                                <TextBlock Classes="icon" Text="&#xE721;" FontSize="40" HorizontalAlignment="Center"
+                                           Foreground="{DynamicResource TextTertiaryBrush}"/>
+                                <TextBlock Classes="h2" Text="Nothing matches your filters" HorizontalAlignment="Center"/>
+                                <TextBlock x:Name="EmptyFilterDetail" Classes="muted" HorizontalAlignment="Center"
+                                           TextWrapping="Wrap" MaxWidth="400" TextAlignment="Center"/>
+                                <Button Classes="primary" Content="Clear Filters" HorizontalAlignment="Center"
+                                        Margin="0,10,0,0" Click="OnClearFilters"/>
+                            </StackPanel>
+                        </Panel>
+                    </Border>
+                </DockPanel>
+            </TabItem>
+
+            <!-- ───────────── GRAPH VIEW ───────────── -->
+            <TabItem Header="Graph View">
+                <ContentControl x:Name="GraphHost" Margin="6,0,6,12">
+                    <TextBlock Classes="muted" Text="Open this tab to view the dependency graph."
+                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </ContentControl>
+            </TabItem>
+
+            <!-- ───────────── CATEGORIES ───────────── -->
+            <TabItem Header="Categories">
+                <ContentControl x:Name="CategoriesHost" Margin="6,0,6,12">
+                    <TextBlock Classes="muted" Text="Open this tab to organise categories."
+                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </ContentControl>
+            </TabItem>
+
+            <!-- ───────────── ADVANCED ───────────── -->
+            <TabItem Header="Advanced">
+                <ScrollViewer Margin="6,0,6,12">
+                    <StackPanel MaxWidth="600" HorizontalAlignment="Left" Margin="2" Spacing="4">
+                        <TextBlock Classes="h3" Text="Dependencies" Margin="0,0,0,4"/>
+                        <CheckBox x:Name="AdvAutoDeps" Click="OnAdvChanged"
+                                  Content="Download and enable required dependencies"
+                                  ToolTip.Tip="Off: installing a mod fetches only that mod, and enabling one leaves its dependencies as they are."/>
+                        <CheckBox x:Name="AdvCascadeDependents" Click="OnAdvChanged"
+                                  Content="Disabling a mod also disables mods that depend on it"/>
+                        <CheckBox x:Name="AdvCascadeLibraries" Click="OnAdvChanged"
+                                  Content="Clean up orphaned library mods when disabling"/>
+
+                        <TextBlock Classes="h3" Text="Updates" Margin="0,14,0,4"/>
+                        <CheckBox x:Name="AdvWarnUpdate" Click="OnAdvChanged"
+                                  Content="Warn before updating update-incompatible mods"/>
+                        <StackPanel Orientation="Horizontal" Spacing="12" Margin="0,8,0,0">
+                            <TextBlock Text="Version channel" Width="150" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource TextSecondaryBrush}"/>
+                            <ComboBox x:Name="AdvChannelBox" Width="220" SelectionChanged="OnAdvChannelChanged">
+                                <ComboBoxItem x:Name="AdvChannelDefaultItem" Content="Launcher Default"/>
+                                <ComboBoxItem Content="Release"/>
+                                <ComboBoxItem Content="Beta"/>
+                                <ComboBoxItem Content="Alpha"/>
+                            </ComboBox>
+                        </StackPanel>
+                        <TextBlock Classes="caption" TextWrapping="Wrap" Margin="0,4,0,0"
+                                   Text="Which release channel this pack's downloads and updates come from. Launcher Default follows Settings > Mods, so one switch changes every pack. Right-click a mod, then Update Channel, to give one mod its own."/>
+
+                        <TextBlock Classes="h3" Text="Stores" Margin="0,14,0,4"/>
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <TextBlock Text="Default store" Width="150" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource TextSecondaryBrush}"/>
+                            <ComboBox x:Name="AdvStoreBox" Width="220" SelectionChanged="OnAdvStoreChanged">
+                                <ComboBoxItem x:Name="AdvStoreAutoItem" Content="Automatic"/>
+                                <ComboBoxItem Content="CurseForge"/>
+                                <ComboBoxItem Content="Modrinth"/>
+                            </ComboBox>
+                        </StackPanel>
+                        <TextBlock x:Name="AdvStoreAutoNote" Classes="caption" TextWrapping="Wrap" Margin="162,4,0,0"/>
+                        <TextBlock Classes="caption" TextWrapping="Wrap" Margin="0,4,0,0"
+                                   Text="For mods published on both CurseForge and Modrinth: which listing to follow for the label, page link and updates. Automatic follows the store most of this pack's mods are exclusive to; a pack imported from CurseForge is set to CurseForge. Right-click a mod, then Store, to override it for one mod."/>
+
+                        <TextBlock Classes="h3" Text="Graph" Margin="0,14,0,4"/>
+                        <CheckBox x:Name="AdvShowLines" Click="OnAdvChanged"
+                                  Content="Show dependency lines in the graph by default"/>
+
+                        <TextBlock Classes="caption" TextWrapping="Wrap" Margin="0,14,0,0"
+                                   Text="These settings are saved to the modpack and shared with collaborators."/>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+        </TabControl>
+    </Grid>
+</UserControl>
