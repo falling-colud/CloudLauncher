@@ -77,6 +77,8 @@
                 <Button x:Name="AllChip" Classes="chip active" Content="All" Click="OnStoreChip"/>
                 <Button x:Name="CurseForgeChip" Classes="chip" Content="CurseForge" Click="OnStoreChip"/>
                 <Button x:Name="ModrinthChip" Classes="chip" Content="Modrinth" Click="OnStoreChip"/>
+                <Button x:Name="CloudChip" Classes="chip" Content="CloudLauncher" Click="OnStoreChip"
+                        ToolTip.Tip="Mods people host on CloudLauncher"/>
                 <ComboBox x:Name="SortBox" Width="140" SelectedIndex="0" Margin="10,0,0,0"
                           ToolTip.Tip="Sort Results">
                     <ComboBoxItem Content="Relevance"/>
@@ -181,11 +183,17 @@
                                     <TextBlock x:Name="InstallText" Text="Install" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </Button>
+                            <Button x:Name="ManageButton" Classes="ghost" Content="Manage" IsVisible="False"
+                                    Click="OnManageHosted" ToolTip.Tip="Open its page: versions, people and uploads"/>
                             <ComboBox x:Name="TargetBox" Width="150" SelectedIndex="0"
                                       ToolTip.Tip="Where the mod goes: the instance's synced mods, or this PC's own">
                                 <ComboBoxItem Content="game/mods/"/>
                                 <ComboBoxItem Content="local/mods/"/>
                             </ComboBox>
+                            <Button x:Name="TestInstallButton" Classes="ghost" Content="Test" Click="OnTestInstall"
+                                    ToolTip.Tip="Download the best version and mark it as testing"/>
+                            <Button x:Name="CustomInstallButton" Classes="ghost" Content="Custom" Click="OnCustomInstall"
+                                    ToolTip.Tip="Download with options (testing, library, side, priority)"/>
                         </StackPanel>
 
                         <StackPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
@@ -195,16 +203,17 @@
 
                         <TabControl x:Name="DetailTabs" Margin="0,12,0,0">
                             <TabItem Header="Versions">
-                                <DockPanel Margin="0,8,0,0">
-                                    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                                <Grid Margin="0,8,0,0" RowDefinitions="Auto,2*,Auto,*">
+                                    <DockPanel Grid.Row="0" Margin="0,0,0,8">
                                         <CheckBox x:Name="ShowAllBox" DockPanel.Dock="Right" Content="Show All"
                                                   IsCheckedChanged="OnShowAllChanged"
                                                   ToolTip.Tip="Also list versions for other Minecraft versions and loaders"/>
                                         <TextBlock x:Name="VersionNote" Classes="caption" VerticalAlignment="Center"
                                                    TextTrimming="CharacterEllipsis"/>
                                     </DockPanel>
-                                    <Border Classes="well" Padding="2">
+                                    <Border Grid.Row="1" Classes="well" Padding="2">
                                         <ListBox x:Name="VersionsList" Classes="rows"
+                                                 SelectionChanged="OnVersionSelected" ContextRequested="OnVersionContext"
                                                  ScrollViewer.HorizontalScrollBarVisibility="Disabled">
                                             <ListBox.ItemTemplate>
                                                 <DataTemplate x:DataType="views:ModBrowseVersionRow">
@@ -228,7 +237,10 @@
                                             </ListBox.ItemTemplate>
                                         </ListBox>
                                     </Border>
-                                </DockPanel>
+                                    <GridSplitter Grid.Row="2" Height="8" Background="Transparent" ResizeDirection="Rows"
+                                                  ToolTip.Tip="Drag to give the versions or the changelog more room"/>
+                                    <views:VersionChangelogPane x:Name="VersionChangelog" Grid.Row="3"/>
+                                </Grid>
                             </TabItem>
                             <TabItem Header="Overview">
                                 <ScrollViewer Margin="0,8,0,0" HorizontalScrollBarVisibility="Disabled">

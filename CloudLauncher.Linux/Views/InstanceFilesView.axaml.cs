@@ -61,6 +61,11 @@ public partial class InstanceFilesView : UserControl
         UpdateUploadButton();
     }
 
+    private void OnOpenFileManagement(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        if (_pack is not null) FileManagementPage.OpenOn(_pack, FileManagementTab.Files);
+    }
+
     private string PackRoot => App.State.Packs.PackRoot(_pack.Id, _pack.Name);
     private string GameDir => App.State.Packs.GameDir(_pack.Id, _pack.Name);
 

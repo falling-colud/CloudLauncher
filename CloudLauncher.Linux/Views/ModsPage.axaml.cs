@@ -1225,56 +1225,15 @@ public partial class ModsPage : UserControl, IShellPage, IRefreshable
 
     // ── header buttons ───────────────────────────────────────────────────────
 
-    /// <summary>Picks jars, then the instances that should get them. No instance ticked keeps the jar in
-    /// your library only.</summary>
+    /// <summary>The one Import flow: pick a jar, pick instances or none, and optionally publish it.</summary>
     private async void OnImport(object? sender, RoutedEventArgs e)
     {
         try
         {
-            var files = await MainWindow.Current.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
-            {
-                Title = "Import mods",
-                AllowMultiple = true,
-                FileTypeFilter = [new FilePickerFileType("Mod jars") { Patterns = ["*.jar"] }]
-            });
-            var paths = files.Select(f => f.TryGetLocalPath()).OfType<string>().ToList();
-            if (paths.Count == 0) return;
-
-            var picks = _instances.OrderBy(p => p.Name, StringComparer.CurrentCultureIgnoreCase).Select(i => new ModsHubCards.Pick
-            {
-                Instance = i,
-                Detail = $"Minecraft {(string.IsNullOrWhiteSpace(i.MinecraftVersion) ? "unknown" : i.MinecraftVersion)}"
-                         + (i.Loader == LoaderKind.None ? "" : $" · {i.Loader}"),
-                Tip = $"Copy into {i.Name}",
-                Chosen = i.Id == _scopeId
-            }).ToList();
-            var heading = paths.Count == 1 ? $"Import {Path.GetFileName(paths[0])}" : $"Import {paths.Count} Mods";
-            var chosen = await ModsHubCards.PickInstancesAsync(heading,
-                "Pick the instances that get a copy. With none ticked the jar goes to your library only.",
-                picks, "Import",
-                n => n == 0 ? "Library only." : $"Into {n} instance{(n == 1 ? "" : "s")}.", allowNone: true);
-            if (chosen is null) return;
-
-            var done = 0;
-            foreach (var path in paths)
-            {
-                if (chosen.Count == 0)
-                {
-                    await App.State.ModLibrary.AddFromFileAsync(path, ContentDefaultPolicy.Off());
-                    done++;
-                    continue;
-                }
-                foreach (var instance in chosen)
-                {
-                    App.State.Packs.EnsurePackFolder(instance.Id, instance.Name, instance.IsShared);
-                    var dir = Path.Combine(App.State.Packs.GameDir(instance.Id, instance.Name), "mods");
-                    Directory.CreateDirectory(dir);
-                    File.Copy(path, UniqueFilePath(dir, Path.GetFileName(path)), overwrite: false);
-                    done++;
-                }
-            }
-            Note($"Imported {paths.Count} mod{(paths.Count == 1 ? "" : "s")}"
-                 + (chosen.Count == 0 ? " into your library." : $" into {chosen.Count} instance{(chosen.Count == 1 ? "" : "s")}."));
+            var outcome = await ImportContentCard.ShowAsync(MainWindow.Current,
+                new ImportRequest(ImportContentKind.Mod, _instances, _scopeId));
+            if (outcome is null) return;
+            Note(outcome.Summary);
             await LoadAsync(force: true);
         }
         catch (OperationCanceledException) { }

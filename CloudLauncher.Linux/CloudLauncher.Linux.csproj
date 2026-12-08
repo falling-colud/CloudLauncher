@@ -16,7 +16,7 @@
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
     <!-- The Linux launcher's own version; it follows the Windows launcher's release numbers. -->
-    <Version>0.9.20</Version>
+    <Version>0.9.21</Version>
     <DefineConstants>$(DefineConstants);CL_LINUX</DefineConstants>
     <ApplicationIcon>..\CloudLauncher\Assets\appicon.ico</ApplicationIcon>
     <!-- Code shared with the Windows launcher carries its own analysers' expectations. -->
@@ -71,6 +71,7 @@
   <ItemGroup>
     <AvaloniaResource Include="Assets\**" />
     <AvaloniaResource Include="..\CloudLauncher\Assets\Fonts\PixeloidSans*.ttf" Link="Assets\Fonts\%(Filename)%(Extension)" />
+    <AvaloniaResource Include="..\CloudLauncher\Assets\Fonts\Monocraft*.ttf;..\CloudLauncher\Assets\Fonts\PixelifySans*.ttf" Link="Assets\Fonts\%(Filename)%(Extension)" />
     <AvaloniaResource Include="..\CloudLauncher\Assets\Fonts\SlateIcons.ttf" Link="Assets\Fonts\SlateIcons.ttf" />
   </ItemGroup>
 

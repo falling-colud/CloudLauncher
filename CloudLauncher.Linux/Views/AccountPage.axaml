@@ -122,6 +122,19 @@
                     </StackPanel>
                 </Border>
                 <TextBlock x:Name="McStatus" TextWrapping="Wrap" Margin="2,10,0,0" IsVisible="False"/>
+
+                <!-- ── Delete the CloudLauncher account (signed in only) ── -->
+                <StackPanel x:Name="DeleteSection" IsVisible="False">
+                    <TextBlock Classes="h2 section" Text="Your Data"/>
+                    <Border Classes="card" Padding="16" Margin="0,8,0,0">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Classes="muted" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,12,0"
+                                       Text="Delete your account and everything it owns on the server. This cannot be undone."/>
+                            <Button x:Name="DeleteAccountButton" Grid.Column="1" Classes="danger" Content="Delete Account..."
+                                    VerticalAlignment="Center" Click="OnDeleteAccount" ToolTip.Tip="Asks for confirmation first"/>
+                        </Grid>
+                    </Border>
+                </StackPanel>
             </StackPanel>
         </Grid>
     </ScrollViewer>

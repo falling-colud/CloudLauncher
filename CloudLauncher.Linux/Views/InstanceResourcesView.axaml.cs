@@ -462,13 +462,9 @@ public partial class InstanceResourcesView : UserControl
         catch (Exception ex) { Say(ex.Message); }
     }
 
-    /// <summary>The Linux launcher has no resource pack browser yet: the store's website opens for
-    /// this instance's Minecraft version.</summary>
-    private void OnBrowseResourcePacks(object? sender, RoutedEventArgs e)
-    {
-        if (!SafeLaunch.OpenUrl(InstanceTabsUi.StoreUrl("resourcepacks", _pack.MinecraftVersion)))
-            Say("Your browser could not be opened.");
-    }
+    /// <summary>The resource pack browser for this instance; Back returns here.</summary>
+    private void OnBrowseResourcePacks(object? sender, RoutedEventArgs e) =>
+        MainWindow.Current.Navigate(new ResourcePackExplorerPage(_pack));
 
     private async void OnImportZip(object? sender, RoutedEventArgs e)
     {
@@ -922,6 +918,7 @@ public partial class InstanceResourcesView : UserControl
             App.State.ResourcePacks.LinkHostedResourcePack(row.Key, created.Id);
             await ScanAsync();
             Say($"Created hosted resource pack '{created.Name}'.");
+            MainWindow.Current.Navigate(new HostedResourcePackPage(created.Id));
         }
         catch (ApiException ex) when (ex.Status == System.Net.HttpStatusCode.NotFound)
         {

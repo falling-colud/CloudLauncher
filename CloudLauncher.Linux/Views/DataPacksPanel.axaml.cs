@@ -201,8 +201,10 @@ public partial class DataPacksPanel : UserControl
 
     private void OnBrowse(object? sender, RoutedEventArgs e)
     {
-        if (!SafeLaunch.OpenUrl(InstanceTabsUi.StoreUrl("datapacks", _pack?.MinecraftVersion)))
-            Say("Your browser could not be opened.", danger: true);
+        if (_pack is not { } pack || _world is not { } world) return;
+        var page = new DataPackBrowserPage([pack], pack.Id, world.FolderPath);
+        page.Installed += id => { if (id == pack.Id) ReloadQuietly(); };
+        MainWindow.Current.Navigate(page);
     }
 
     private async void OnAdd(object? sender, RoutedEventArgs e)

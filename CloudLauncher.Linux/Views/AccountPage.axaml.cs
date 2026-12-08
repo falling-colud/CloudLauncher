@@ -57,6 +57,7 @@ public partial class AccountPage : UserControl, IShellPage
         var signedIn = App.State.Api.IsSignedIn;
         SignedInCard.IsVisible = signedIn;
         SignedOutCard.IsVisible = !signedIn;
+        DeleteSection.IsVisible = signedIn;
         AccountStatus.IsVisible = false;
         // One accent button per screen: Sign In while signed out, Add Microsoft Account otherwise.
         if (signedIn) AddMicrosoftButton.Classes.Add("primary");
@@ -133,6 +134,26 @@ public partial class AccountPage : UserControl, IShellPage
             Say(AccountStatus, ex.Message, danger: true);
             SignOutButton.IsEnabled = true;
         }
+    }
+
+    /// <summary>Deletes the account on the server, then signs this computer out the way Sign Out does. The
+    /// card itself asks for the password and the typed confirmation.</summary>
+    private async void OnDeleteAccount(object? sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var card = new AccountDeleteCard(passwordRequired: App.State.Settings.AccountHasPassword);
+            await MainWindow.Current.ShowCardAsync(card, card.Result, card.Cancel);
+            if (!await card.Result) return;
+
+            // The card's call has already forgotten the tokens and the account's cached data.
+            AppLog.Log("account", "Account deleted; signed out on this computer.");
+            MainWindow.Current.OnSignedOut();
+            await MainWindow.Current.AlertAsync("Account Deleted",
+                "Your CloudLauncher account has been deleted. The instance folders on this computer were left alone, "
+                + "and the launcher keeps working without an account.");
+        }
+        catch (Exception ex) { Say(AccountStatus, ex.Message, danger: true); }
     }
 
     // ── Minecraft accounts ───────────────────────────────────────────────────

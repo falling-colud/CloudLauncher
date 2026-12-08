@@ -58,6 +58,9 @@ public sealed class ServerHostingPage : UserControl, IShellPage
 
     private readonly PackDetail _pack;
     private readonly bool _canManage;
+    /// <summary>Shown as File Management's Hosting tab, as the Windows ServerHostingPanel is: no Back and
+    /// no page title, the tab strip says where you are.</summary>
+    private readonly bool _embedded;
     private readonly string _runDir;
     private readonly string _overrideDir;
     private readonly ServerPropertiesPanel _props;
@@ -136,9 +139,10 @@ public sealed class ServerHostingPage : UserControl, IShellPage
     private (int Online, int Max)? _players;
     private IReadOnlyCollection<string>? _clientOnlyJars;
 
-    public ServerHostingPage(PackDetail pack)
+    public ServerHostingPage(PackDetail pack, bool embedded = false)
     {
         _pack = pack;
+        _embedded = embedded;
         // Read-only collaborators on someone else's shared instance may not write to it. Your own
         // instances, including local never-uploaded ones, are always yours to host.
         _canManage = !pack.IsShared || App.State.OwnsPack(pack.Id, pack.OwnerId)
@@ -322,9 +326,9 @@ public sealed class ServerHostingPage : UserControl, IShellPage
         _crashLines.Classes.Add("caption");
         _crash.Child = new DockPanel { Children = { crashGlyph, new StackPanel { Children = { _crashTitle, _crashLines } } } };
 
-        var statusCard = Card(new StackPanel { Children = { top, eulaPanel, _eulaNote, _crash } }, new(16), new(28, 0, 28, 0));
+        var statusCard = Card(new StackPanel { Children = { top, eulaPanel, _eulaNote, _crash } }, new(16), _embedded ? new(0, 4, 0, 0) : new(28, 0, 28, 0));
 
-        _tabs.Margin = new(28, 12, 28, 0);
+        _tabs.Margin = _embedded ? new(0, 12, 0, 0) : new(28, 12, 28, 0);
         _tabs.Items.Add(new TabItem { Header = "Console", Content = BuildConsole() });
         _tabs.Items.Add(new TabItem { Header = "Server Settings", Content = BuildSettings() });
         _tabs.Items.Add(new TabItem { Header = "Players", Content = BuildPlayers() });
@@ -335,13 +339,13 @@ public sealed class ServerHostingPage : UserControl, IShellPage
         };
 
         _status.Classes.Add("caption");
-        var bottom = new DockPanel { Margin = new(28, 10, 28, 10) };
+        var bottom = new DockPanel { Margin = _embedded ? new(0, 10, 0, 0) : new(28, 10, 28, 10) };
         DockPanel.SetDock(_bar, Dock.Right);
         bottom.Children.Add(_bar);
         bottom.Children.Add(_status);
 
         var grid = new Grid { RowDefinitions = new RowDefinitions("Auto,Auto,*,Auto") };
-        grid.Children.Add(head);
+        if (!_embedded) grid.Children.Add(head);
         Grid.SetRow(statusCard, 1);
         grid.Children.Add(statusCard);
         Grid.SetRow(_tabs, 2);

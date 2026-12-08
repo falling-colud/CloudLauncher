@@ -34,6 +34,8 @@ public abstract class ContentLibraryPage : UserControl, IShellPage, IRefreshable
     protected abstract string CountNoun { get; }
     protected abstract string FilterPlaceholder { get; }
     protected abstract string ImportTip { get; }
+    /// <summary>The import card's kind for this page, or null to copy straight into the library.</summary>
+    protected virtual ImportContentKind? ImportKind => null;
     protected abstract string RefreshTip { get; }
     protected abstract string LoadingLine { get; }
     protected abstract string EmptyTitle { get; }
@@ -61,6 +63,10 @@ public abstract class ContentLibraryPage : UserControl, IShellPage, IRefreshable
     protected abstract string FolderMenuLabel(string instanceName);
     protected abstract string OpenFolderTip(PackSummary? pack);
     protected abstract (string Label, string Url)[] StoreSites { get; }
+
+    /// <summary>Opens the launcher's own store browser for this kind and returns true; false (the default)
+    /// falls back to the menu of store websites.</summary>
+    protected virtual bool OpenStoreBrowser() => false;
     protected abstract bool IsDroppable(string path);
 
     /// <summary>The scan, on a worker thread: reads every instance and the library, keeps its model,
@@ -185,7 +191,7 @@ public abstract class ContentLibraryPage : UserControl, IShellPage, IRefreshable
         ToolTip.SetTip(_importButton, ImportTip);
         var browse = new Button { Content = IconText("", "Browse"), Margin = new(8, 0, 0, 0) };
         browse.Classes.Add("ghost");
-        browse.Click += (_, _) => ShowStoresMenu(browse);
+        browse.Click += (_, _) => { if (!OpenStoreBrowser()) ShowStoresMenu(browse); };
         _search.Watermark = FilterPlaceholder;
         _search.InnerLeftContent = new TextBlock { Text = "", FontSize = 13, Margin = new(10, 0, 2, 0),
             Classes = { "icon" } };
@@ -747,6 +753,7 @@ public abstract class ContentLibraryPage : UserControl, IShellPage, IRefreshable
     {
         try
         {
+            if (ImportKind is not null) { await ImportViaCardAsync(null); return; }
             var top = TopLevel.GetTopLevel(this);
             if (top is null) return;
             var picked = await top.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
@@ -765,6 +772,11 @@ public abstract class ContentLibraryPage : UserControl, IShellPage, IRefreshable
     /// row's switch.</summary>
     protected async Task ImportAsync(IReadOnlyList<string> paths)
     {
+        if (ImportKind is not null)
+        {
+            foreach (var dropped in paths) await ImportViaCardAsync(dropped);
+            return;
+        }
         Busy(true);
         SetStatus($"Importing {Path.GetFileName(paths[0].TrimEnd(Path.DirectorySeparatorChar))}...", false);
         var added = new List<string>();
@@ -782,6 +794,21 @@ public abstract class ContentLibraryPage : UserControl, IShellPage, IRefreshable
             Note(added.Count == 1
                 ? $"Imported {added[0]}. Switch it on to hand it to every compatible instance."
                 : $"Imported {added.Count} {Noun}s. Switch one on to hand it to every compatible instance.");
+    }
+
+    /// <summary>The shared Import flow: pick the file, pick instances or none, optionally publish.</summary>
+    protected async Task ImportViaCardAsync(string? prePickedPath)
+    {
+        if (ImportKind is not { } kind) return;
+        try
+        {
+            var outcome = await ImportContentCard.ShowAsync(MainWindow.Current, new ImportRequest(kind, Packs,
+                PreferredPackId: ScopedPack()?.Id ?? SoleInstance()?.Id, PrePickedPath: prePickedPath));
+            if (outcome is null) return;
+            await LoadSafeAsync(force: true);
+            Note(outcome.Summary);
+        }
+        catch (Exception ex) { Fail("That import did not finish.", ex); }
     }
 
     private static List<string> DroppedRaw(DragEventArgs e)

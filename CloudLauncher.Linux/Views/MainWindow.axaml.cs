@@ -42,7 +42,8 @@ public partial class MainWindow : Window
     {
         Current = this;
         InitializeComponent();
-        LinuxTheme.Apply(this, App.State.Settings);
+        LinuxLook.Apply(App.State.Settings);
+        LauncherZoom.Attach(this);
 
         ProgressHub.ProgressChanged += OnProgressChanged;
         ProgressHub.ProgressCleared += OnProgressCleared;
@@ -59,6 +60,7 @@ public partial class MainWindow : Window
 
         Opened += (_, _) =>
         {
+            FinishPlacement();
             NoteBoundsSoon();
             UpdateChrome();
             // Like the Windows launcher: Instances first, signed in or not (signed out it lists this
@@ -79,38 +81,22 @@ public partial class MainWindow : Window
     private WindowState _stateBeforeMinimize = WindowState.Normal;
     private DispatcherTimer? _boundsTimer;
 
+    /// <summary>The saved placement, until the window has opened and been put there.</summary>
+    private WindowPlacementEntry? _openingPlacement;
+
+    /// <summary>Sizes the window before it is shown and places it when the screens are known. A window
+    /// that was maximized opens at its old normal bounds first and is maximized once it is up: mapped
+    /// maximized, some X11 window managers keep no normal bounds for it, so un-maximizing (or a restore
+    /// from minimized) dropped it in the top-left corner.</summary>
     private void RestorePlacement()
     {
         try
         {
             if (App.State.Settings.MainWindowPlacement is not { } saved || !saved.IsUsable()) return;
-            var position = new PixelPoint((int)Math.Round(saved.Left), (int)Math.Round(saved.Top));
-            var size = new Size(Math.Max(saved.Width, MinWidth), Math.Max(saved.Height, MinHeight));
-
-            // Only onto a screen that is there now: an unplugged monitor or a lower resolution would
-            // otherwise open the window out of reach. The size is kept when it fits.
-            var screen = Screens?.ScreenFromPoint(position)
-                         ?? Screens?.ScreenFromPoint(new PixelPoint(position.X + 40, position.Y + 20));
-            if (screen is not null)
-            {
-                var work = screen.WorkingArea;
-                var scale = screen.Scaling > 0 ? screen.Scaling : 1;
-                size = new Size(Math.Min(size.Width, work.Width / scale), Math.Min(size.Height, work.Height / scale));
-                var pxWidth = (int)Math.Ceiling(size.Width * scale);
-                var pxHeight = (int)Math.Ceiling(size.Height * scale);
-                position = new PixelPoint(
-                    Math.Clamp(position.X, work.X, Math.Max(work.X, work.Right - pxWidth)),
-                    Math.Clamp(position.Y, work.Y, Math.Max(work.Y, work.Bottom - pxHeight)));
-                WindowStartupLocation = WindowStartupLocation.Manual;
-                Position = position;
-            }
-            Width = size.Width;
-            Height = size.Height;
-
-            _normalPosition = position;
-            _normalSize = size;
-            _haveNormalBounds = screen is not null;
-            if (saved.Maximized) WindowState = WindowState.Maximized;
+            _openingPlacement = saved;
+            Width = Math.Max(saved.Width, MinWidth);
+            Height = Math.Max(saved.Height, MinHeight);
+            PlaceOnScreen(saved);
         }
         catch (Exception ex)
         {
@@ -118,13 +104,71 @@ public partial class MainWindow : Window
         }
     }
 
+    private void FinishPlacement()
+    {
+        if (_openingPlacement is not { } saved) return;
+        _openingPlacement = null;
+        try
+        {
+            // Before it was shown there may have been no screens to place it on.
+            if (!_haveNormalBounds) PlaceOnScreen(saved);
+            AppLog.Log("window", $"Opened at {Position} {ClientSize.Width:0}x{ClientSize.Height:0}"
+                                 + (saved.Maximized ? ", maximizing as it was" : "") + ".");
+            if (saved.Maximized)
+                Dispatcher.UIThread.Post(() => WindowState = WindowState.Maximized, DispatcherPriority.Background);
+        }
+        catch (Exception ex)
+        {
+            AppLog.LogError("window", ex);
+        }
+    }
+
+    /// <summary>Puts the window at the saved normal bounds, only onto a screen that is there now: an
+    /// unplugged monitor or a lower resolution would otherwise open it out of reach. The size is kept
+    /// when it fits.</summary>
+    private void PlaceOnScreen(WindowPlacementEntry saved)
+    {
+        var position = new PixelPoint((int)Math.Round(saved.Left), (int)Math.Round(saved.Top));
+        var size = new Size(Math.Max(saved.Width, MinWidth), Math.Max(saved.Height, MinHeight));
+        var screen = Screens?.ScreenFromPoint(position)
+                     ?? Screens?.ScreenFromPoint(new PixelPoint(position.X + 40, position.Y + 20));
+        if (screen is null) return;
+
+        var work = screen.WorkingArea;
+        var scale = screen.Scaling > 0 ? screen.Scaling : 1;
+        size = new Size(Math.Min(size.Width, work.Width / scale), Math.Min(size.Height, work.Height / scale));
+        var pxWidth = (int)Math.Ceiling(size.Width * scale);
+        var pxHeight = (int)Math.Ceiling(size.Height * scale);
+        position = new PixelPoint(
+            Math.Clamp(position.X, work.X, Math.Max(work.X, work.Right - pxWidth)),
+            Math.Clamp(position.Y, work.Y, Math.Max(work.Y, work.Bottom - pxHeight)));
+        WindowStartupLocation = WindowStartupLocation.Manual;
+        Position = position;
+        Width = size.Width;
+        Height = size.Height;
+
+        _normalPosition = position;
+        _normalSize = size;
+        _haveNormalBounds = true;
+    }
+
+    /// <summary>Brings the window back when the launcher was started again. A minimized window returns
+    /// to what it was before, so a maximized one comes back maximized, as on Windows.</summary>
+    public void ShowFromOtherStart()
+    {
+        if (!IsVisible) Show();
+        if (WindowState == WindowState.Minimized) WindowState = _stateBeforeMinimize;
+        Activate();
+    }
+
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
         if (change.Property == WindowStateProperty)
         {
-            if (change.GetNewValue<WindowState>() == WindowState.Minimized)
-                _stateBeforeMinimize = change.GetOldValue<WindowState>();
+            if (change.GetNewValue<WindowState>() == WindowState.Minimized
+                && change.GetOldValue<WindowState>() is var before and not WindowState.Minimized)
+                _stateBeforeMinimize = before;
             NoteBoundsSoon();
         }
         else if (change.Property == ClientSizeProperty)
@@ -182,6 +226,8 @@ public partial class MainWindow : Window
                 return;
             settings.MainWindowPlacement = entry;
             settings.Save();
+            AppLog.Log("window", $"Closing at {entry.Left:0},{entry.Top:0} {entry.Width:0}x{entry.Height:0}"
+                                 + (entry.Maximized ? ", maximized" : "") + ".");
         }
         catch (Exception ex)
         {

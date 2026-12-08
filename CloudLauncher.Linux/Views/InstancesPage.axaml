@@ -8,7 +8,7 @@
             <Setter Property="Background" Value="{DynamicResource Surface2Brush}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="CornerRadius" Value="4"/>
+            <Setter Property="CornerRadius" Value="{DynamicResource CardRadius}"/>
             <Setter Property="BoxShadow" Value="3 3 0 0 #4D000000"/>
         </Style>
         <Style Selector="Border.instanceCard:pointerover">
@@ -22,7 +22,7 @@
             <Setter Property="Background" Value="{DynamicResource Surface1Brush}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource BorderSubtleBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="CornerRadius" Value="4"/>
+            <Setter Property="CornerRadius" Value="{DynamicResource CardRadius}"/>
             <Setter Property="Padding" Value="14,8,8,8"/>
         </Style>
     </UserControl.Styles>

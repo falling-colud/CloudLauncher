@@ -308,28 +308,24 @@ internal static class SharingOpen
 {
     public static void Open(SharingRow row) => Open(row.Family, row.Id, row.Name);
 
-    /// <summary>Opens the thing's own page. An instance has its page; the hosted kinds have no page of
-    /// their own on Linux yet, so they open the page that lists that kind.</summary>
+    /// <summary>Opens the thing's own page: an instance's page, or the management page of a hosted
+    /// mod, resource pack, world or bundle.</summary>
     public static void Open(SharedFamily family, Guid id, string name)
     {
         var shell = MainWindow.Current;
         switch (family)
         {
             case SharedFamily.Mod:
-                shell.Navigate(new ModsPage());
-                shell.Toast($"'{name}' is a hosted mod. Its page is not in the Linux launcher yet.");
+                shell.Navigate(new ModDetailPage(id));
                 break;
             case SharedFamily.ResourcePack:
-                shell.Navigate(new ResourcePacksPage());
-                shell.Toast($"'{name}' is a hosted resource pack. Its page is not in the Linux launcher yet.");
+                shell.Navigate(new HostedResourcePackPage(id));
                 break;
             case SharedFamily.World:
-                shell.Navigate(new WorldsPage());
-                shell.Toast($"'{name}' is a hosted world. Its page is not in the Linux launcher yet.");
+                shell.Navigate(new WorldBrowserPage(id));
                 break;
             case SharedFamily.Bundle:
-                shell.Navigate(new ShaderPacksPage());
-                shell.Toast($"'{name}' is a bundle. Its page is not in the Linux launcher yet.");
+                shell.Navigate(new BundleDetailPage(id, name));
                 break;
             default:
                 shell.Navigate(new InstancePage(id, name));

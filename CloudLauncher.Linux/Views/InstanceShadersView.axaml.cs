@@ -167,13 +167,9 @@ public partial class InstanceShadersView : UserControl
 
     // ── adding ────────────────────────────────────────────────────────────────
 
-    /// <summary>The Linux launcher has no shader pack browser yet: the store's website opens for this
-    /// instance's Minecraft version.</summary>
-    private void OnBrowse(object? sender, RoutedEventArgs e)
-    {
-        if (!SafeLaunch.OpenUrl(InstanceTabsUi.StoreUrl("shaders", _pack.MinecraftVersion)))
-            Say("Your browser could not be opened.");
-    }
+    /// <summary>The shader store for this instance; Back returns here and the folder is read again.</summary>
+    private void OnBrowse(object? sender, RoutedEventArgs e) =>
+        MainWindow.Current.Navigate(new ShaderBrowserPage([StoreFiles.SummaryOf(_pack)], _pack.Id));
 
     private async void OnImport(object? sender, RoutedEventArgs e)
     {

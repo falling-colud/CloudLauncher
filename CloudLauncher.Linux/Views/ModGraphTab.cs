@@ -1,6 +1,5 @@
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.Templates;
 using Avalonia.Layout;
 using Avalonia.Media;
 using CloudLauncher.Services;
@@ -9,178 +8,180 @@ using CloudLauncher.Shared;
 namespace CloudLauncher.Views;
 
 /// <summary>
-/// The Graph tab of Modpack Management, as lists: pick a mod and see what it needs and what needs it,
-/// two levels out. The Windows launcher draws this as a canvas of linked boxes (ModGraphView); that
-/// canvas is not ported. Click a mod in the lists to move to it, right-click for its options menu.
+/// The Graph tab of Modpack Management and of the Mods hub (the Windows launcher's ModGraphView): the
+/// toolbar (layout, dependency lines, collapse all, find, zoom) over the <see cref="ModGraphCanvas"/>.
+/// Scroll to zoom, drag the background to pan, right-click a mod for its options menu.
 /// </summary>
 public sealed class ModGraphTab : UserControl
 {
-    private IReadOnlyList<PackMod> _mods = Array.Empty<PackMod>();
-    private ModGraph? _graph;
-    private Func<Action?, ModOptionsContext>? _ctx;
-    private Action? _onEdited;
-    private PackMod? _selected;
-    private bool _syncing;
+    private readonly ModGraphCanvas _canvas = new();
+    private readonly ComboBox _cluster = new() { Width = 190 };
+    private readonly CheckBox _lines = new() { Content = "Dependency Lines", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(16, 0, 0, 0) };
+    private readonly Button _collapseAll = new() { Content = "Collapse All", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(16, 0, 0, 0) };
+    private readonly TextBox _find = new() { Watermark = "Find a mod...", Width = 200, Margin = new Thickness(16, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
+    private readonly Button _findClear = new() { Content = "\uE711", IsVisible = false };
+    private readonly TextBlock _hint = new() { Text = "Scroll to zoom · drag background to pan", Margin = new Thickness(16, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
+    private readonly TextBlock _status = new() { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 10, 0) };
+    private bool _suppress;
+    private Guid _packId;
 
-    private readonly TextBox _search = new() { Watermark = "Search mods" };
-    private readonly CheckBox _linkedOnly = new() { Content = "Only Linked", IsChecked = false };
-    private readonly ListBox _modList = new();
-    private readonly TextBlock _title = new() { Text = "Pick a mod" };
-    private readonly TextBlock _summary = new() { TextWrapping = TextWrapping.Wrap };
-    private readonly ListBox _needs = new();
-    private readonly ListBox _neededBy = new();
-    private readonly TextBlock _needsHeader = new();
-    private readonly TextBlock _neededByHeader = new();
+    // The box lists the modes in reading order (categories, layers, circles, free), which differs from
+    // ModClusterMode's declaration order, so the mapping is spelled out both ways.
+    private static readonly ModClusterMode[] Modes =
+    [
+        ModClusterMode.Category, ModClusterMode.Dependencies, ModClusterMode.Circles, ModClusterMode.CustomTree
+    ];
 
     public ModGraphTab()
     {
         Build();
+        _canvas.StatusChanged += text => _status.Text = text;
+        _canvas.HintChanged += text => _hint.Text = text;
+        _canvas.ToolbarStateChanged += RefreshCollapseButton;
+        _canvas.ModeRequested += mode => _cluster.SelectedIndex = Array.IndexOf(Modes, mode);
+        _canvas.LinesRequested += on => _lines.IsChecked = on;
     }
 
-    /// <param name="showLines">Unused here (there are no lines to draw); kept so the page's call matches the Windows view.</param>
+    /// <param name="showLines">Not used: like the Windows view, the lines follow this launcher's own setting
+    /// (Settings.GraphShowDependencyLines); the call keeps the page's signature.</param>
     public void Load(Guid packId, IReadOnlyList<PackMod> mods, Func<Action?, ModOptionsContext> ctx, Action onEdited, bool showLines)
     {
-        _mods = mods;
-        _ctx = ctx;
-        _onEdited = onEdited;
-        _graph = ModGraph.Build(mods);
-        if (_selected is not null && !mods.Contains(_selected)) _selected = null;
-        RefreshList();
-        ShowSelected();
+        _packId = packId;
+        RestoreToolbarState();
+        _canvas.Load(packId, mods, ctx, onEdited, refit: false);
     }
 
-    private static Control ModItem(PackMod mod)
+    /// <summary>Puts the toolbar back the way this launcher last left it, falling back to the pack's own
+    /// default. The pack's settings sync to collaborators, so they are only defaults;
+    /// <see cref="AppSettings.GraphShowDependencyLines"/> and <see cref="AppSettings.GraphClusterMode"/>
+    /// hold this launcher's view.</summary>
+    private void RestoreToolbarState()
     {
-        var name = new TextBlock { Text = mod.DisplayName, TextTrimming = TextTrimming.CharacterEllipsis, Opacity = mod.Enabled ? 1 : 0.5 };
-        var note = new TextBlock { Text = mod.CategoriesLabel, IsVisible = !string.IsNullOrEmpty(mod.CategoriesLabel), TextTrimming = TextTrimming.CharacterEllipsis };
-        note.Classes.Add("caption");
-        return new StackPanel { Children = { name, note } };
+        var adv = App.State.ModMetadata.Advanced(_packId);
+        var settings = App.State.Settings;
+        var mode = Enum.TryParse<ModClusterMode>(settings.GraphClusterMode, ignoreCase: true, out var parsed) && Enum.IsDefined(parsed)
+            ? parsed
+            : adv.DefaultClusterMode;
+        _suppress = true;
+        try
+        {
+            _lines.IsChecked = settings.GraphShowDependencyLines;
+            _cluster.SelectedIndex = Math.Max(0, Array.IndexOf(Modes, mode));
+            _canvas.Configure(mode, settings.GraphShowDependencyLines);
+        }
+        finally { _suppress = false; }
     }
 
     private void Build()
     {
-        _title.Classes.Add("h2");
-        _summary.Classes.Add("muted");
-        _needsHeader.Classes.Add("caption");
-        _neededByHeader.Classes.Add("caption");
-        var template = new FuncDataTemplate<PackMod>((m, _) => ModItem(m), true);
-        _modList.ItemTemplate = template;
-        _needs.ItemTemplate = template;
-        _neededBy.ItemTemplate = template;
-
-        _search.TextChanged += (_, _) => RefreshList();
-        _linkedOnly.IsCheckedChanged += (_, _) => RefreshList();
-        _modList.SelectionChanged += (_, _) =>
+        foreach (var (text, tip) in new[]
+                 {
+                     ("Categories", (string?)null),
+                     ("Dependencies", "Layered rows: the mods everything needs on top, what needs them below"),
+                     ("Dependency Circles", "Each dependency in the middle of a circle of the mods that need it"),
+                     ("Custom Layout", null)
+                 })
         {
-            if (_syncing) return;
-            _selected = _modList.SelectedItem as PackMod;
-            ShowSelected();
+            var item = new ComboBoxItem { Content = text };
+            if (tip is not null) ToolTip.SetTip(item, tip);
+            _cluster.Items.Add(item);
+        }
+        _cluster.SelectedIndex = 0;
+        _cluster.SelectionChanged += (_, _) =>
+        {
+            if (_suppress || _cluster.SelectedIndex < 0) return;
+            var mode = Modes[_cluster.SelectedIndex];
+            // A launcher setting rather than the pack's; see RestoreToolbarState.
+            App.State.Settings.GraphClusterMode = mode.ToString();
+            App.State.Settings.Save();
+            _canvas.Mode = mode;
         };
-        foreach (var list in new[] { _needs, _neededBy })
+
+        _lines.IsCheckedChanged += (_, _) =>
         {
-            var l = list;
-            l.SelectionChanged += (_, _) =>
-            {
-                if (l.SelectedItem is PackMod next) { _selected = next; SyncList(); ShowSelected(); }
-            };
-        }
-        foreach (var list in new[] { _modList, _needs, _neededBy })
+            var on = _lines.IsChecked == true;
+            _canvas.ShowLines = on;
+            if (_suppress) return;
+            App.State.Settings.GraphShowDependencyLines = on;
+            App.State.Settings.Save();
+        };
+
+        _collapseAll.Classes.Add("ghost");
+        ToolTip.SetTip(_collapseAll, "Fold every category down to its header - or open them all again");
+        _collapseAll.Click += (_, _) => _canvas.CollapseAll();
+
+        _findClear.Classes.Add("icon");
+        _findClear.Classes.Add("ghost");
+        ToolTip.SetTip(_findClear, "Clear (Esc)");
+        _findClear.Click += (_, _) => { _find.Text = ""; _find.Focus(); };
+        var glyph = new TextBlock { Text = "\uE721", FontSize = 12, Margin = new Thickness(10, 0, 2, 0), VerticalAlignment = VerticalAlignment.Center };
+        glyph.Classes.Add("icon");
+        _find.InnerLeftContent = glyph;
+        _find.InnerRightContent = _findClear;
+        ToolTip.SetTip(_find, "Dim every node except the mods whose name matches");
+        _find.TextChanged += (_, _) =>
         {
-            var l = list;
-            l.ContextRequested += (_, e) =>
-            {
-                if (_ctx is null || (e.Source as Control)?.DataContext is not PackMod mod) return;
-                ModOptionsMenu.Build(new[] { mod }, _ctx(() => { _graph = ModGraph.Build(_mods); RefreshList(); ShowSelected(); _onEdited?.Invoke(); })).ShowAt(l, true);
-                e.Handled = true;
-            };
+            var text = _find.Text ?? "";
+            _findClear.IsVisible = text.Trim().Length > 0;
+            _canvas.SetFind(text);
+        };
+        _find.KeyDown += (_, e) =>
+        {
+            if (e.Key != Avalonia.Input.Key.Escape || string.IsNullOrEmpty(_find.Text)) return;
+            _find.Text = "";
+            e.Handled = true;
+        };
+
+        _hint.Classes.Add("caption");
+        _status.Classes.Add("caption");
+
+        // Two columns, so the left group can't run under the count and zoom buttons on a narrow window.
+        // The hint is the fill, so it trims first.
+        var left = new DockPanel { LastChildFill = true };
+        var caption = new TextBlock { Text = "Cluster By", Margin = new Thickness(0, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center };
+        caption.Classes.Add("caption");
+        foreach (Control c in new Control[] { caption, _cluster, _lines, _collapseAll, _find })
+        {
+            DockPanel.SetDock(c, Dock.Left);
+            left.Children.Add(c);
         }
+        left.Children.Add(_hint);
 
-        var leftHead = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Margin = new Thickness(0, 0, 0, 6) };
-        leftHead.Children.Add(_search);
-        Grid.SetColumn(_linkedOnly, 1);
-        _linkedOnly.Margin = new Thickness(8, 0, 0, 0);
-        leftHead.Children.Add(_linkedOnly);
-        var left = new DockPanel();
-        DockPanel.SetDock(leftHead, Dock.Top);
-        left.Children.Add(leftHead);
-        left.Children.Add(Wrap(_modList));
+        var zoomOut = ZoomButton("−", "Zoom out", () => _canvas.ZoomAtCenter(1 / 1.2));
+        var zoomIn = ZoomButton("+", "Zoom in", () => _canvas.ZoomAtCenter(1.2));
+        var fit = new Button { Content = "Fit", Margin = new Thickness(6, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
+        fit.Classes.Add("ghost");
+        ToolTip.SetTip(fit, "Fit graph to view");
+        fit.Click += (_, _) => _canvas.Fit();
+        var right = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Children = { _status, zoomOut, zoomIn, fit } };
 
-        var right = new Grid { RowDefinitions = new RowDefinitions("Auto,Auto,*,Auto,*"), Margin = new Thickness(12, 0, 0, 0) };
-        right.Children.Add(_title);
-        Grid.SetRow(_summary, 1);
-        _summary.Margin = new Thickness(0, 2, 0, 10);
-        right.Children.Add(_summary);
-        var needsBox = new DockPanel();
-        DockPanel.SetDock(_needsHeader, Dock.Top);
-        _needsHeader.Margin = new Thickness(0, 0, 0, 4);
-        needsBox.Children.Add(_needsHeader);
-        needsBox.Children.Add(Wrap(_needs));
-        Grid.SetRow(needsBox, 2);
-        right.Children.Add(needsBox);
-        _neededByHeader.Margin = new Thickness(0, 10, 0, 4);
-        Grid.SetRow(_neededByHeader, 3);
-        right.Children.Add(_neededByHeader);
-        Grid.SetRow(_neededBy, 4);
-        var neededWell = Wrap(_neededBy);
-        Grid.SetRow(neededWell, 4);
-        right.Children.Add(neededWell);
-
-        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("320,*") };
-        grid.Children.Add(left);
+        var bar = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Margin = new Thickness(0, 0, 0, 10) };
+        bar.Children.Add(left);
         Grid.SetColumn(right, 1);
-        grid.Children.Add(right);
-        Content = grid;
-    }
+        bar.Children.Add(right);
 
-    private static Border Wrap(Control child)
-    {
-        var well = new Border { Child = child };
+        var well = new Border { Child = _canvas, ClipToBounds = true };
         well.Classes.Add("well");
-        return well;
+        var root = new DockPanel();
+        DockPanel.SetDock(bar, Dock.Top);
+        root.Children.Add(bar);
+        root.Children.Add(well);
+        Content = root;
     }
 
-    private void RefreshList()
+    private static Button ZoomButton(string text, string tip, Action click)
     {
-        if (_graph is null) return;
-        IEnumerable<PackMod> items = _mods;
-        if (_linkedOnly.IsChecked == true)
-            items = items.Where(m => _graph.DependenciesOf(m).Count > 0 || _graph.DependentsOf(m).Count > 0);
-        var q = _search.Text?.Trim();
-        if (!string.IsNullOrEmpty(q)) items = items.Where(m => m.DisplayName.Contains(q, StringComparison.OrdinalIgnoreCase));
-        _syncing = true;
-        _modList.ItemsSource = items.OrderBy(m => m.DisplayName, StringComparer.OrdinalIgnoreCase).ToList();
-        _modList.SelectedItem = _selected;
-        _syncing = false;
+        var button = new Button { Content = text, MinWidth = 32, HorizontalContentAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+        button.Classes.Add("ghost");
+        ToolTip.SetTip(button, tip);
+        button.Click += (_, _) => click();
+        return button;
     }
 
-    private void SyncList()
+    /// <summary>Keeps the Collapse all button in step with the mode and with what is folded.</summary>
+    private void RefreshCollapseButton()
     {
-        _syncing = true;
-        _modList.SelectedItem = _selected;
-        _syncing = false;
-    }
-
-    private void ShowSelected()
-    {
-        if (_graph is null || _selected is null)
-        {
-            _title.Text = "Pick a mod";
-            _summary.Text = _mods.Count == 0 ? "" : "Pick a mod on the left to see what it needs and what needs it.";
-            _needs.ItemsSource = null;
-            _neededBy.ItemsSource = null;
-            _needsHeader.Text = "";
-            _neededByHeader.Text = "";
-            return;
-        }
-        var needs = _graph.DependenciesOf(_selected).OrderBy(m => m.DisplayName, StringComparer.OrdinalIgnoreCase).ToList();
-        var by = _graph.DependentsOf(_selected).OrderBy(m => m.DisplayName, StringComparer.OrdinalIgnoreCase).ToList();
-        var all = _graph.AllDependents(_selected);
-        _title.Text = _selected.DisplayName;
-        _summary.Text = _selected.Enabled ? "On" : "Off";
-        if (all.Count > by.Count) _summary.Text += $"  ·  {all.Count} mods depend on it in all";
-        _needsHeader.Text = $"Needs  ·  {needs.Count}";
-        _neededByHeader.Text = $"Needed By  ·  {by.Count}";
-        _needs.ItemsSource = needs;
-        _neededBy.ItemsSource = by;
+        _collapseAll.IsVisible = _canvas.CanCollapseAll;
+        if (_canvas.CanCollapseAll) _collapseAll.Content = _canvas.CollapseAllLabel;
     }
 }

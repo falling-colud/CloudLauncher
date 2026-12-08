@@ -507,7 +507,8 @@ public partial class InstanceModsView : UserControl
             {
                 if (!SafeLaunch.RevealFile(m.FilePath)) Say("The folder could not be opened.", danger: true);
             },
-            OnSetEnabled = (list, enabled) => { foreach (var m in list) SetModEnabled(m, enabled); }
+            OnSetEnabled = (list, enabled) => { foreach (var m in list) SetModEnabled(m, enabled); },
+            OnCreateHostedMod = m => _ = HostFromList.CreateModAsync(m, _pack, (text, danger) => Say(text, danger), () => ScanModsAsync())
         };
         ModOptionsMenu.Build(new[] { mod }, ctx).ShowAt(anchor);
     }

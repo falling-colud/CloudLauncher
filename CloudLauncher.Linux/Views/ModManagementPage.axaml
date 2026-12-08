@@ -341,6 +341,20 @@
             </TabItem>
 
             <!-- ───────────── ADVANCED ───────────── -->
+            <TabItem Header="Planning">
+                <ContentControl x:Name="PlanHost" Margin="6,0,6,12">
+                    <TextBlock Classes="muted" Text="Open this tab to plan the modpack."
+                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </ContentControl>
+            </TabItem>
+
+            <TabItem Header="Configs">
+                <ContentControl x:Name="ConfigsHost" Margin="6,0,6,0">
+                    <TextBlock Classes="muted" Text="Open this tab to see this instance's configs."
+                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </ContentControl>
+            </TabItem>
+
             <TabItem Header="Advanced">
                 <ScrollViewer Margin="6,0,6,12">
                     <StackPanel MaxWidth="600" HorizontalAlignment="Left" Margin="2" Spacing="4">

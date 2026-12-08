@@ -13,8 +13,10 @@ namespace CloudLauncher.Views;
 /// <summary>
 /// The launcher's settings that mean something on Linux, read and saved the way the Windows launcher's
 /// SettingsPanel does (through <see cref="AppSettings"/>, saved as they change): Java, default memory,
-/// downloads and the download-by-hand watch folder, the instances folder, the user's own CurseForge key,
-/// the server address, and About (updates, release notes, links, logs, the app menu entry).
+/// display scale, appearance (accent, corners, pixel font), downloads and the download-by-hand watch folder,
+/// the user's own CurseForge key, mods, the instances folder (and moving it), the files that never leave this
+/// PC, the server address, and About (updates, release notes, links, logs, the app menu entry). The Look,
+/// Folders parts are in SettingsPage.Look.cs and SettingsPage.Folders.cs.
 /// </summary>
 public partial class SettingsPage : UserControl, IShellPage
 {
@@ -31,8 +33,14 @@ public partial class SettingsPage : UserControl, IShellPage
     {
         InitializeComponent();
         SettingsLook.UseSlateDisabledLook(this);
+        AttachedToVisualTree += (_, _) =>
+        {
+            LauncherZoom.Changed -= OnZoomChanged;
+            LauncherZoom.Changed += OnZoomChanged;
+        };
         DetachedFromVisualTree += (_, _) =>
         {
+            LauncherZoom.Changed -= OnZoomChanged;
             SaveNow();
             _cts.Cancel();
         };
@@ -57,6 +65,12 @@ public partial class SettingsPage : UserControl, IShellPage
             RamSlider.Maximum = AppSettings.RamSliderMaximum(s.EffectiveDefaultMaxRamMb);
             RamSlider.Value = s.EffectiveDefaultMaxRamMb;
             ShowRam();
+
+            ShowScale();
+            ShowLook();
+            ShowMods();
+            ShowPrivatePaths();
+            ShowRuntimeFolder();
 
             ConcurrencySlider.Value = s.EffectiveModDownloadConcurrency;
             ConcurrencyLabel.Text = ConcurrencyText(s.EffectiveModDownloadConcurrency);
@@ -620,6 +634,8 @@ public partial class SettingsPage : UserControl, IShellPage
             ShowAppMenu();
         }
     }
+
+    private void OnOpenMcDefaults(object? sender, RoutedEventArgs e) => MainWindow.Current.Navigate(new MinecraftDefaultsPage());
 
     private void OnOpenLogs(object? sender, RoutedEventArgs e)
     {

@@ -3,7 +3,39 @@
 Version numbers went from 1.8.3 back to 0.8.4. Launchers on 1.x are offered the 0.x releases
 as 1.x so they keep updating; after 0.x the next major version is 2.0.
 
-## Unreleased
+## 0.9.21 - 2026-12-08
+
+The Linux launcher only; the Windows one stays at 0.9.20.
+
+- Starting CloudLauncher again while it is minimized brings the window back the way it was:
+  maximized if it was maximized. A window that opens maximized now also knows its normal size and
+  place, so un-maximizing it gives those back instead of a small window in a corner of the screen.
+- Planning boards: Modpack Management has the Planning tab, with boards, cards, links, sections,
+  placeholders, the Discord card, and drawing with the pen, highlighter and eraser, lasso select
+  included. A board made on Windows opens on Linux as it was left, and the other way round.
+- File Management, from the button on an instance's Files tab: Files, Editor, Share & Sync,
+  Hosting, Cleanup and Compare. The editor has no syntax colours on Linux.
+- The Browse buttons for resource packs, shader packs, worlds and data packs open the store inside
+  the launcher, as on Windows, instead of the store's website.
+- Mods, resource packs and bundles hosted on the server have their pages: overview, compatibility,
+  collaborators, versions and uploading a new version. The mod browser lists hosted mods under
+  CloudLauncher, and Create Hosted Mod From Jar on a mod's menu hosts a jar no store knows.
+- Import on the Mods, Resource packs, Shader packs and Worlds pages, and installing from the store
+  browsers, use the same import card as Windows: where it goes, and whether to publish it too.
+- Update All in Modpack Management shows the review first (tick the mods, read what changed;
+  locked and risky updates start unticked), then each mod's progress.
+- Modpack Management has the Configs tab, and Graph View draws the graph. The mod browser's
+  Versions tab shows each version's changelog, and Custom offers the download options.
+- Settings has Display scale (Ctrl + and Ctrl - zoom the whole launcher, Ctrl 0 goes back to
+  100%, Ctrl + wheel and a touchpad pinch zoom too), Appearance (accent colour, corner radius,
+  pixel fonts), Mods, moving the instances folder, Files that never leave this PC and Minecraft
+  defaults. Delete Account is on the Account page, and categories and tags take a custom colour.
+- Accent shades are worked out as on Windows, so the two launchers look the same: text on an
+  accent button is off-white and the selected page in the side bar is a shade fainter.
+- Still Windows only: launching the game in CloudLauncher's custom window, and the Classic and
+  Vanilla looks.
+
+## 0.9.20 - 2026-12-08
 
 - The launcher opens the way it was closed: maximized if it was maximized, otherwise at the same
   size and place. Un-maximizing it then gives back the size it had before. If that place is no

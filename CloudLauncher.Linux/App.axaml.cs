@@ -25,6 +25,7 @@ public partial class App : Application
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             desktop.ShutdownMode = ShutdownMode.OnMainWindowClose;
+            LinuxLook.Apply(State.Settings);
             var window = new MainWindow();
             desktop.MainWindow = window;
             LinuxUpdater.CheckInBackground();
@@ -33,11 +34,7 @@ public partial class App : Application
                 try { State.ModPlans.Flush(); } catch { /* exiting */ }
                 AppLog.Log("app", "Closed.");
             };
-            LinuxSingleInstance.Listen(() => Dispatcher.UIThread.Post(() =>
-            {
-                if (window.WindowState == WindowState.Minimized) window.WindowState = WindowState.Normal;
-                window.Activate();
-            }));
+            LinuxSingleInstance.Listen(() => Dispatcher.UIThread.Post(window.ShowFromOtherStart));
         }
         base.OnFrameworkInitializationCompleted();
     }

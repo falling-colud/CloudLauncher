@@ -1,0 +1,74 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="using:CloudLauncher.Views"
+             x:Class="CloudLauncher.Views.FileFolderPane">
+    <UserControl.Styles>
+        <Style Selector="ListBox#List ListBoxItem">
+            <Setter Property="Padding" Value="8,5"/>
+            <Setter Property="MinHeight" Value="0"/>
+        </Style>
+        <Style Selector="Button.crumb">
+            <Setter Property="Padding" Value="6,2"/>
+            <Setter Property="MinHeight" Value="0"/>
+        </Style>
+        <Style Selector="Button.sort">
+            <Setter Property="Padding" Value="4,2"/>
+            <Setter Property="MinHeight" Value="0"/>
+            <Setter Property="FontSize" Value="11"/>
+        </Style>
+    </UserControl.Styles>
+    <Grid RowDefinitions="Auto,Auto,*,Auto">
+        <!-- where you are, and the find box -->
+        <DockPanel Grid.Row="0" Margin="0,0,0,6">
+            <Button x:Name="UpButton" DockPanel.Dock="Left" Classes="icon" Content="&#xE72B;" Click="OnUp"
+                    ToolTip.Tip="Up one folder" Margin="0,0,4,0"/>
+            <TextBox x:Name="FilterBox" DockPanel.Dock="Right" Width="150" Watermark="Find files..."
+                     ToolTip.Tip="Search every folder. Esc clears it." Margin="8,0,0,0"/>
+            <ScrollViewer HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
+                <StackPanel x:Name="Crumbs" Orientation="Horizontal" VerticalAlignment="Center"/>
+            </ScrollViewer>
+        </DockPanel>
+
+        <Grid Grid.Row="1" ColumnDefinitions="30,*,Auto,70,130" Margin="8,0,8,4">
+            <Button Grid.Column="1" Classes="link sort" Click="OnSortName" HorizontalAlignment="Left">
+                <TextBlock x:Name="NameSortText" Text="Name"/>
+            </Button>
+            <Button Grid.Column="3" Classes="link sort" Click="OnSortSize" HorizontalAlignment="Right">
+                <TextBlock x:Name="SizeSortText" Text="Size"/>
+            </Button>
+            <Button Grid.Column="4" Classes="link sort" Click="OnSortDate" HorizontalAlignment="Left">
+                <TextBlock x:Name="DateSortText" Text="Modified"/>
+            </Button>
+        </Grid>
+
+        <Panel Grid.Row="2">
+            <ListBox x:Name="List" Background="Transparent" BorderThickness="0" SelectionMode="Multiple">
+                <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="views:InstanceFileEntry">
+                        <Grid ColumnDefinitions="30,*,Auto,70,130" ToolTip.Tip="{Binding ToolTipText}">
+                            <TextBlock Classes="icon" Text="{Binding Glyph}" FontSize="13" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource TextTertiaryBrush}"/>
+                            <TextBlock Grid.Column="1" Text="{Binding DisplayName}" VerticalAlignment="Center"
+                                       TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextPrimaryBrush}"
+                                       Tag="{Binding NameBrushKey}" Loaded="OnNameLoaded"/>
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" Margin="8,0" VerticalAlignment="Center">
+                                <Border Classes="pill" IsVisible="{Binding ShowPrivate}">
+                                    <TextBlock Text="private" FontSize="10"/>
+                                </Border>
+                                <TextBlock Text="{Binding Badge}" Classes="caption" FontSize="11"/>
+                            </StackPanel>
+                            <TextBlock Grid.Column="3" Text="{Binding SizeLabel}" Classes="caption" FontSize="11"
+                                       HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                            <TextBlock Grid.Column="4" Text="{Binding DateLabel}" Classes="caption" FontSize="11"
+                                       Margin="12,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                        </Grid>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+            <TextBlock x:Name="EmptyLabel" Classes="caption" HorizontalAlignment="Center" VerticalAlignment="Center"
+                       TextAlignment="Center" TextWrapping="Wrap" MaxWidth="260" IsVisible="False" IsHitTestVisible="False"/>
+        </Panel>
+
+        <TextBlock Grid.Row="3" x:Name="CountLabel" Classes="caption" Margin="8,6,8,0"/>
+    </Grid>
+</UserControl>

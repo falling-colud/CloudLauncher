@@ -97,7 +97,7 @@ public sealed class InstanceCard : Border
         var coverBox = new Border
         {
             Height = 140,
-            CornerRadius = new CornerRadius(3, 3, 0, 0),
+            CornerRadius = CoverRadius(),
             ClipToBounds = true,
             Child = _cover
         };
@@ -365,5 +365,16 @@ public sealed class InstanceCard : Border
         var b = new Button { Content = glyph, Width = 24, Height = 24, FontSize = 11, Margin = new Thickness(2, 0, 0, 0) };
         b.Classes.Add("icon");
         return b;
+    }
+
+    /// <summary>The cover's top corners sit inside the card's 1 px border: the card radius (the
+    /// Appearance setting's corner radius) less one.</summary>
+    private static CornerRadius CoverRadius()
+    {
+        double card = 4;
+        if (Application.Current is { } app && app.TryFindResource("CardRadius", out var value) && value is CornerRadius r)
+            card = r.TopLeft;
+        var inner = Math.Max(0, card - 1);
+        return new CornerRadius(inner, inner, 0, 0);
     }
 }

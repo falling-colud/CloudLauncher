@@ -41,6 +41,9 @@ public partial class ModManagementPage : UserControl, IShellPage
     private ModGraphTab? _graph;
     private ModCategoriesTab? _categories;
     private bool _graphDirty = true, _categoriesDirty = true;
+    private ModPlanBoard? _plan;
+    private ConfigsPage? _configs;
+    private bool _planDirty = true;
 
     private static readonly object EarlyAccessFilter = new();
     private int _fixedFlagFilters = -1;
@@ -362,6 +365,7 @@ public partial class ModManagementPage : UserControl, IShellPage
     private void InvalidateSecondaryViews()
     {
         _graphDirty = _categoriesDirty = true;
+        _planDirty = true;
         LoadSecondaryIfShown();
     }
 
@@ -370,6 +374,19 @@ public partial class ModManagementPage : UserControl, IShellPage
     {
         switch (Tabs.SelectedIndex)
         {
+            case 3:
+                if (_plan is null) { _plan = new ModPlanBoard(); PlanHost.Content = _plan; }
+                if (_planDirty)
+                {
+                    _planDirty = false;
+                    var plan = _plan;
+                    Dispatcher.UIThread.Post(() => plan.Load(_pack.Id, _all, BuildCtx, null, NoteSecondaryViewEdit, _pack.MinecraftVersion, ModUpdater.LoaderTag(_pack)), DispatcherPriority.Background);
+                }
+                break;
+            case 4:
+                // Built on first view: it scans the config folders, which the other tabs never need.
+                if (_configs is null) { _configs = new ConfigsPage(_pack); ConfigsHost.Content = _configs; }
+                break;
             case 1:
                 if (_graph is null) { _graph = new ModGraphTab(); GraphHost.Content = _graph; }
                 if (_graphDirty)
@@ -397,11 +414,12 @@ public partial class ModManagementPage : UserControl, IShellPage
     /// is marked stale and the list model follows.</summary>
     private void NoteSecondaryViewEdit()
     {
-        _graphDirty = _categoriesDirty = true;
+        _graphDirty = _categoriesDirty = _planDirty = true;
         switch (Tabs.SelectedIndex)
         {
             case 1: _graphDirty = false; break;
             case 2: _categoriesDirty = false; break;
+            case 3: _planDirty = false; break;
         }
         ApplyFilterSort();
     }
@@ -1368,6 +1386,7 @@ public partial class ModManagementPage : UserControl, IShellPage
         OnReveal = Reveal,
         OnSetEnabled = (list, en) => _ = SetEnabledManyAsync(list, en),
         OnRecheckUpdates = list => _ = RecheckUpdatesAsync(list),
+        OnCreateHostedMod = m => _ = HostFromList.CreateModAsync(m, _pack, (text, danger) => Say(text, danger), () => ReloadAsync()),
     };
 
     // ── multi-select ────────────────────────────────────────────────────────────
@@ -1563,7 +1582,19 @@ public partial class ModManagementPage : UserControl, IShellPage
 
     private async void OnUpdateAll(object? sender, RoutedEventArgs e)
     {
-        try { await UpdateManyAsync(_all); }
+        try
+        {
+            var updatable = _all.Where(m => m.HasUpdate && m.LatestVersion is not null).ToList();
+            if (updatable.Count == 0) { Say("Everything is up to date."); return; }
+
+            // Like Windows: pick the mods in the review card, then run them with per-mod progress.
+            var chosen = await ModUpdateReviewCard.ShowAsync(_pack, updatable);
+            if (chosen is null || chosen.Count == 0) return;
+
+            var summary = await ModUpdateProgressCard.RunAsync(_pack, chosen);
+            await ReloadAsync();
+            Say(summary.Describe());
+        }
         catch (Exception ex) { Say("Update failed: " + ex.Message, true); }
     }
 

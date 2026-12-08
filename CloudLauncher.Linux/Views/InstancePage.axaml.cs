@@ -104,6 +104,7 @@ public partial class InstancePage : UserControl, IShellPage, IRefreshable
 
     public void OnShown()
     {
+        UpdateServerChip();
         UpdateLaunchState();
         UpdateStats();
         _ = UpdateManualDownloadsAsync();
@@ -133,8 +134,10 @@ public partial class InstancePage : UserControl, IShellPage, IRefreshable
         ProgressHub.ProgressCleared += OnProgressCleared;
         PackJobs.Changed += OnPackJobChanged;
         App.State.Instances.StateChanged += OnInstanceStateChanged;
+        ServerHostingPage.Host.StateChanged += OnServerChipStateChanged;
         App.State.ModpackDownload.PackAdded += OnPackUpdated;
         App.State.ManualDownloads.Changed += OnManualDownloadsChanged;
+        UpdateServerChip();
         OnProgressCleared(_packId);
     }
 
@@ -147,6 +150,7 @@ public partial class InstancePage : UserControl, IShellPage, IRefreshable
         ProgressHub.ProgressCleared -= OnProgressCleared;
         PackJobs.Changed -= OnPackJobChanged;
         App.State.Instances.StateChanged -= OnInstanceStateChanged;
+        ServerHostingPage.Host.StateChanged -= OnServerChipStateChanged;
         App.State.ModpackDownload.PackAdded -= OnPackUpdated;
         App.State.ManualDownloads.Changed -= OnManualDownloadsChanged;
         // What was typed or dragged still counts.
@@ -155,6 +159,38 @@ public partial class InstancePage : UserControl, IShellPage, IRefreshable
         // An upload reports into this page, as on Windows: leaving stops it (nothing is committed until
         // it finishes). Downloads are jobs of the instance and carry on.
         try { _uploadCts?.Cancel(); } catch (ObjectDisposedException) { }
+    }
+
+    // ── the hero's server chip ───────────────────────────────────────────────
+
+    private void OnServerChipStateChanged(Guid packId)
+    {
+        if (packId == _packId) Avalonia.Threading.Dispatcher.UIThread.Post(UpdateServerChip);
+    }
+
+    /// <summary>Shows only while this instance's server is live or has crashed; opens File Management on Hosting.</summary>
+    private void UpdateServerChip()
+    {
+        var state = ServerHostingPage.Host.GetStatus(_packId);
+        if (!state.IsLive && state.Status != ServerStatus.Crashed) { ServerChipButton.IsVisible = false; return; }
+        ServerChipButton.IsVisible = true;
+        var (text, brushKey) = state.Status switch
+        {
+            ServerStatus.Installing => ("Server installing...", "WarningBrush"),
+            ServerStatus.Starting => ("Server starting...", "WarningBrush"),
+            ServerStatus.Stopping => ("Server stopping...", "WarningBrush"),
+            ServerStatus.Crashed => ("Server crashed", "DangerBrush"),
+            _ => ($"Server running · port {state.Port}", "SuccessBrush"),
+        };
+        ServerChipText.Text = text;
+        ServerChipGlyph.Bind(TextBlock.ForegroundProperty, new Avalonia.Markup.Xaml.MarkupExtensions.DynamicResourceExtension(brushKey));
+        ServerChipButton.IsEnabled = _pack is not null;
+    }
+
+    private void OnOpenServerHosting(object? sender, RoutedEventArgs e)
+    {
+        if (_pack is null) return;
+        FileManagementPage.OpenOn(_pack, FileManagementTab.Hosting);
     }
 
     private void OnInstanceStateChanged(Guid packId)

@@ -7,6 +7,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using CloudLauncher.Services;
 using CloudLauncher.Shared;
 
@@ -31,6 +32,8 @@ public partial class ModBrowserPage : UserControl, IShellPage, IRefreshable
     private readonly DispatcherTimer _searchDebounce = new() { Interval = TimeSpan.FromMilliseconds(450) };
 
     private ModSource? _store;          // null: both stores
+    private bool _cloud;                // the CloudLauncher chip: hosted mods only
+    private HostedModSummary? _currentHosted;
     private ModSort _sort = ModSort.Relevance;
     private string _searchText = "";
     private string _lastSearched = "";
@@ -73,6 +76,11 @@ public partial class ModBrowserPage : UserControl, IShellPage, IRefreshable
         PackLabel.Text = $"Into {pack.Name}  ·  {PackVersionLabel()}";
         ResultsList.ItemsSource = _rows;
         ResultsList.SelectionChanged += OnResultSelected;
+        ResultsList.DoubleTapped += (_, _) =>
+        {
+            if (ResultsList.SelectedItem is ModBrowseRow { Hosted: { } hosted })
+                MainWindow.Current.Navigate(new ModDetailPage(hosted.Id));
+        };
         ResultsList.AddHandler(ScrollViewer.ScrollChangedEvent, OnResultsScroll);
         ResultsState.RetryRequested += () => _ = ResetAndLoadAsync();
 
@@ -192,14 +200,17 @@ public partial class ModBrowserPage : UserControl, IShellPage, IRefreshable
 
     private void OnStoreChip(object? sender, RoutedEventArgs e)
     {
+        var cloud = sender == CloudChip;
         ModSource? store = sender == ModrinthChip ? ModSource.Modrinth
             : sender == CurseForgeChip ? ModSource.CurseForge
             : null;
-        if (store == _store) return;
+        if (store == _store && cloud == _cloud) return;
         _store = store;
-        AllChip.Classes.Set("active", store is null);
+        _cloud = cloud;
+        AllChip.Classes.Set("active", store is null && !cloud);
         ModrinthChip.Classes.Set("active", store == ModSource.Modrinth);
         CurseForgeChip.Classes.Set("active", store == ModSource.CurseForge);
+        CloudChip.Classes.Set("active", cloud);
         _ = ResetAndLoadAsync();
     }
 
@@ -255,7 +266,8 @@ public partial class ModBrowserPage : UserControl, IShellPage, IRefreshable
             var loader = PackLoaderTag();
             string? mcArg = mc.Length > 0 ? mc : null, loaderArg = loader.Length > 0 ? loader : null;
             int added;
-            if (_store is { } store)
+            if (_cloud) added = await LoadCloudAsync(mcArg, loaderArg, ct);
+            else if (_store is { } store)
             {
                 var hits = await _catalog.SearchAsync(store, _searchText, mcArg, loaderArg, _sort, _offset, PageSize, false, ct);
                 foreach (var m in hits) _rows.Add(CreateRow(m));
@@ -273,7 +285,7 @@ public partial class ModBrowserPage : UserControl, IShellPage, IRefreshable
                 CountLabel.Text = ModText.Count(_rows.Count, "result", "results") + (_hasMore ? ", scroll for more" : "");
             }
             else if (!_hasMore)
-                ResultsState.Empty("No results", "Try a different search, or another store.", "");
+                ResultsState.Empty("No results", "Try a different search, or another store.", "\uE721");
         }
         catch (OperationCanceledException) { }
         catch (Exception ex)
@@ -359,11 +371,97 @@ public partial class ModBrowserPage : UserControl, IShellPage, IRefreshable
 
     private ModBrowseRow CreateRow(ModSummary mod) => new(mod, IsModInstalled(mod));
 
+    // ── CloudLauncher: mods people host ──────────────────────────────────────
+
+    /// <summary>One page of hosted mods the signed-in user may see (the Windows browser's CloudLauncher
+    /// source), narrowed to this instance's Minecraft version and loader.</summary>
+    private async Task<int> LoadCloudAsync(string? mc, string? loader, CancellationToken ct)
+    {
+        var page = await App.State.Api.BrowseModsAsync(ModBrowseSource.Public, null, _searchText, mc, loader,
+            _offset, PageSize, ct, _sort == ModSort.Downloads ? "downloads" : _sort == ModSort.Latest ? "updated" : null);
+        foreach (var hosted in page.Items) _rows.Add(ModBrowseRow.FromHosted(hosted));
+        _hasMore = _offset + page.Items.Count < page.Total;
+        return page.Items.Count;
+    }
+
+    private void ShowHosted(HostedModSummary hosted)
+    {
+        _detailCts.Cancel();
+        _currentMod = null;
+        _currentHosted = hosted;
+        _detailModrinth = _detailCurseForge = null;
+        UpdateSourceToggle();
+        DetailPlaceholder.IsVisible = false;
+        DetailContent.IsVisible = true;
+        DetailName.Text = hosted.Name;
+        DetailMeta.Text = $"by {hosted.OwnerUsername}  ·  {ModText.Number(hosted.DownloadCount)} downloads  ·  CloudLauncher";
+        DetailInitial.Text = ModText.Initial(hosted.Name);
+        ModIconLoader.SetUrl(DetailIcon, null);
+        DetailSummary.Text = hosted.Summary ?? "";
+        DetailSummary.IsVisible = !string.IsNullOrWhiteSpace(hosted.Summary);
+        OverviewText.Text = "Open its page to read the description and see who can use it.";
+        _allVersions = new List<ModVersion>();
+        VersionsList.ItemsSource = null;
+        VersionNote.Text = hosted.VersionCount == 0
+            ? "Nothing has been uploaded yet."
+            : $"{ModText.Count(hosted.VersionCount, "version", "versions")}. Manage shows them all.";
+        ManageButton.IsVisible = true;
+        UpdateInstallButton();
+    }
+
+    private void OnManageHosted(object? sender, RoutedEventArgs e)
+    {
+        if (_currentHosted is { } hosted) MainWindow.Current.Navigate(new ModDetailPage(hosted.Id));
+    }
+
+    /// <summary>The newest hosted version for this instance (falling back to the newest of all), into the
+    /// chosen mods folder.</summary>
+    private async Task InstallHostedAsync(HostedModSummary hosted)
+    {
+        if (!CanInstallModsToPack()) { Say(NeedsLoaderSentence, danger: true); return; }
+        Say($"Finding the newest file for {hosted.Name}...");
+        var detail = await App.State.Api.GetModAsync(hosted.Id);
+        var mc = PackMinecraftVersion();
+        var loader = PackLoaderTag();
+        bool Fits(HostedModVersionInfo v) =>
+            (mc.Length == 0 || string.IsNullOrWhiteSpace(v.McVersionsCsv) || HostedUi.CsvContains(v.McVersionsCsv, mc))
+            && (loader.Length == 0 || string.IsNullOrWhiteSpace(v.LoadersCsv) || HostedUi.CsvContains(v.LoadersCsv, loader));
+        var ordered = detail.Versions.OrderByDescending(v => v.PublishedAt).ToList();
+        var version = ordered.FirstOrDefault(v => Fits(v) && v.ReleaseChannel == "release")
+                      ?? ordered.FirstOrDefault(Fits);
+        if (version is null) { Say($"No version of {hosted.Name} for {PackVersionLabel()}."); return; }
+
+        var folder = TargetBox.SelectedIndex == 1
+            ? Path.Combine(App.State.Packs.LocalDir(_pack.Id), "mods")
+            : Path.Combine(App.State.Packs.GameDir(_pack.Id), "mods");
+        Directory.CreateDirectory(folder);
+        var name = Path.GetFileName(version.FileName);
+        if (!PathSafety.IsSafeFileName(name)) throw new InvalidOperationException("The hosted mod's file name cannot be used.");
+        var dest = Path.Combine(folder, name);
+        if (File.Exists(dest)) { Say($"{name} is already in {_pack.Name}."); return; }
+
+        DownloadProgress.IsVisible = true;
+        DownloadProgress.IsIndeterminate = true;
+        Say($"Downloading {name}...");
+        try
+        {
+            await using var stream = await App.State.Api.DownloadModVersionAsync(hosted.Id, version.Id);
+            await using var fs = File.Create(dest);
+            await stream.CopyToAsync(fs);
+            Say($"Installed {name} to {_pack.Name}.");
+        }
+        finally { DownloadProgress.IsVisible = false; DownloadProgress.IsIndeterminate = false; }
+    }
+
     // ── the picked mod ───────────────────────────────────────────────────────
 
     private void OnResultSelected(object? sender, SelectionChangedEventArgs e)
     {
-        if (ResultsList.SelectedItem is ModBrowseRow row) _ = LoadModDetailAsync(row.Source);
+        if (ResultsList.SelectedItem is not ModBrowseRow row) return;
+        if (row.Hosted is { } hosted) { ShowHosted(hosted); return; }
+        _currentHosted = null;
+        ManageButton.IsVisible = false;
+        _ = LoadModDetailAsync(row.Source);
     }
 
     private async Task LoadModDetailAsync(ModSummary mod, bool resolveCounterpart = true)
@@ -488,6 +586,83 @@ public partial class ModBrowserPage : UserControl, IShellPage, IRefreshable
             .ToList();
     }
 
+    // ── versions tab: changelog and row menu ─────────────────────────────────
+
+    /// <summary>The changelog under the list follows the selected version. A new mod or filter clears the
+    /// selection, which clears the changelog with it.</summary>
+    private void OnVersionSelected(object? sender, SelectionChangedEventArgs e) =>
+        VersionChangelog.Show((VersionsList.SelectedItem as ModBrowseVersionRow)?.Source, _currentMod);
+
+    /// <summary>Right-click on a version: its changelog, an install of that specific version, and its
+    /// number for the clipboard.</summary>
+    private void OnVersionContext(object? sender, ContextRequestedEventArgs e)
+    {
+        if ((e.Source as Visual)?.FindAncestorOfType<ListBoxItem>()?.DataContext is not ModBrowseVersionRow row) return;
+        e.Handled = true;
+        VersionsList.SelectedItem = row;
+
+        var menu = new MenuFlyout();
+        menu.Items.Add(VersionItem("View Changelog", "\uE8A5", () => _ = ShowChangelogAsync(row)));
+        if (_currentMod is { } mod)
+        {
+            var install = VersionItem("Install This Version", "\uE896", () => OnInstallRow(row));
+            install.IsEnabled = row.CanInstall;
+            ToolTip.SetTip(install, row.CanInstall ? null : row.InstallTip);
+            menu.Items.Add(install);
+        }
+        menu.Items.Add(new Separator());
+        menu.Items.Add(VersionItem("Copy Version Number", "\uE8C8", () => _ = CopyVersionNumberAsync(row)));
+        menu.ShowAt(VersionsList, true);
+    }
+
+    private static MenuItem VersionItem(string header, string glyph, Action click)
+    {
+        var icon = new TextBlock { Text = glyph, Width = 16, FontSize = 13, TextAlignment = Avalonia.Media.TextAlignment.Center };
+        icon.Classes.Add("icon");
+        var item = new MenuItem { Header = header, Icon = icon };
+        item.Click += (_, _) => click();
+        return item;
+    }
+
+    private void OnInstallRow(ModBrowseVersionRow row)
+    {
+        if (_currentMod is not { } mod) return;
+        if (row.IsInstalled) { Say($"{mod.Name} is already in this instance."); return; }
+        if (!row.IsCompatible) { Say($"{row.VersionNumber} does not support {PackVersionLabel()}."); return; }
+        _ = RunInstallAsync(() => DownloadVersionAsync(mod, row.Source));
+    }
+
+    private async Task CopyVersionNumberAsync(ModBrowseVersionRow row)
+    {
+        try
+        {
+            if (TopLevel.GetTopLevel(this)?.Clipboard is { } clipboard)
+            {
+                await clipboard.SetTextAsync(row.VersionNumber);
+                Say($"Copied {row.VersionNumber}.");
+                return;
+            }
+        }
+        catch (Exception ex) { AppLog.LogError(nameof(ModBrowserPage), ex); }
+        Say("The clipboard is in use by another program.");
+    }
+
+    /// <summary>Opens the changelog card on one version, able to step through the rest of the list in the
+    /// order it is on screen.</summary>
+    private async Task ShowChangelogAsync(ModBrowseVersionRow row)
+    {
+        try
+        {
+            var (versions, index) = VersionChangelogCard.FromList(VersionsList.Items, row, r => r.Source);
+            await VersionChangelogCard.ShowAsync(_currentMod?.Name ?? "", versions, index, _currentMod);
+        }
+        catch (Exception ex)
+        {
+            AppLog.LogError(nameof(ModBrowserPage), ex);
+            Say("Could not open the changelog.");
+        }
+    }
+
     private async void OnShowAllChanged(object? sender, RoutedEventArgs e)
     {
         var showAll = ShowAllBox.IsChecked == true;
@@ -514,10 +689,22 @@ public partial class ModBrowserPage : UserControl, IShellPage, IRefreshable
 
     private void UpdateInstallButton()
     {
+        if (_currentHosted is { } hosted && _currentMod is null)
+        {
+            var can = hosted.VersionCount > 0 && hosted.EffectivePermissions.HasFlag(PackPermissions.Download);
+            InstallText.Text = "Install";
+            InstallButton.IsEnabled = can && !_installing;
+            TestInstallButton.IsEnabled = CustomInstallButton.IsEnabled = false;
+            ToolTip.SetTip(InstallButton, hosted.VersionCount == 0 ? "Nothing to install yet"
+                : !can ? $"You can see this mod but not download it. Ask {hosted.OwnerUsername} for download access."
+                : $"The newest version for {PackVersionLabel()}");
+            return;
+        }
         var mod = _currentMod;
         var installed = mod is not null && IsModInstalled(mod);
         InstallText.Text = installed ? "Installed" : "Install";
         InstallButton.IsEnabled = mod is not null && !installed && !_installing;
+        TestInstallButton.IsEnabled = CustomInstallButton.IsEnabled = InstallButton.IsEnabled;
         ToolTip.SetTip(InstallButton, installed
             ? "Already in this instance"
             : $"The newest version for {PackVersionLabel()}, with what it needs");
@@ -527,6 +714,8 @@ public partial class ModBrowserPage : UserControl, IShellPage, IRefreshable
     {
         _detailCts.Cancel();
         _currentMod = null;
+        _currentHosted = null;
+        ManageButton.IsVisible = false;
         _detailModrinth = _detailCurseForge = null;
         _allVersions = new List<ModVersion>();
         _versionsUnfiltered = false;
@@ -541,7 +730,59 @@ public partial class ModBrowserPage : UserControl, IShellPage, IRefreshable
 
     private void OnInstallBest(object? sender, RoutedEventArgs e)
     {
-        if (_currentMod is { } mod) _ = RunInstallAsync(() => QuickDownloadAsync(mod));
+        if (_currentHosted is { } hosted && _currentMod is null) _ = RunInstallAsync(() => InstallHostedAsync(hosted));
+        else if (_currentMod is { } mod) _ = RunInstallAsync(() => QuickDownloadAsync(mod));
+    }
+
+    private void OnTestInstall(object? sender, RoutedEventArgs e)
+    {
+        if (_currentMod is not { } mod) { Say("Select a mod first."); return; }
+        _ = RunInstallAsync(() => QuickDownloadWithFlagsAsync(mod, m => m.IsTesting = true));
+    }
+
+    private void OnCustomInstall(object? sender, RoutedEventArgs e)
+    {
+        if (_currentMod is not { } mod) { Say("Select a mod first."); return; }
+        _ = RunInstallAsync(() => CustomDownloadAsync(mod));
+    }
+
+    /// <summary>The "Custom" download: the options card first, then the newest file with those flags.</summary>
+    private async Task CustomDownloadAsync(ModSummary mod)
+    {
+        var options = await ModDownloadOptionsCard.ShowAsync(MainWindow.Current, mod.Name, _pack.Id);
+        if (options is not null) await QuickDownloadWithFlagsAsync(mod, options.ApplyTo);
+    }
+
+    private async Task QuickDownloadWithFlagsAsync(ModSummary mod, Action<ModMeta> apply)
+    {
+        if (IsModInstalled(mod))
+        {
+            Say($"{mod.Name} is already in this instance.");
+            RefreshDownloadedState();
+            return;
+        }
+        if (!CanInstallModsToPack())
+        {
+            Say(NeedsLoaderSentence, danger: true);
+            return;
+        }
+
+        Say($"Finding the newest file for {mod.Name}...");
+        try
+        {
+            var versions = await LoadVersionsForModAsync(mod, applyFilters: true, CancellationToken.None);
+            var version = PickBestVersion(versions);
+            if (version is null)
+            {
+                Say($"No version of {mod.Name} for {PackVersionLabel()}.");
+                return;
+            }
+            await DownloadVersionAsync(mod, version, apply);
+        }
+        catch (Exception ex)
+        {
+            Say("Download failed: " + (StoreRequestException.PlainFor(ex) ?? ex.Message), danger: true);
+        }
     }
 
     private void OnQuickInstall(object? sender, RoutedEventArgs e)
@@ -553,6 +794,7 @@ public partial class ModBrowserPage : UserControl, IShellPage, IRefreshable
             return;
         }
         ResultsList.SelectedItem = row;
+        if (row.Hosted is { } hosted) { _ = RunInstallAsync(() => InstallHostedAsync(hosted)); return; }
         _ = RunInstallAsync(() => QuickDownloadAsync(row.Source));
     }
 
@@ -1165,14 +1407,22 @@ public sealed class ModBrowseRow(ModSummary source, bool installed) : INotifyPro
 {
     private bool _installed = installed;
 
+    /// <summary>Set for a mod hosted on CloudLauncher; <see cref="Source"/> is then a stand-in.</summary>
+    public HostedModSummary? Hosted { get; private init; }
+
+    public static ModBrowseRow FromHosted(HostedModSummary hosted) =>
+        new(new ModSummary(hosted.Id.ToString(), hosted.Slug, hosted.Name, hosted.OwnerUsername, hosted.Summary,
+            hosted.DownloadCount, null, ModSource.Modrinth, []), false) { Hosted = hosted };
+
     public ModSummary Source { get; } = source;
     public string Name => Source.Name;
     public string Initial => ModText.Initial(Source.Name);
     public string? IconUrl => Source.IconUrl;
     public string Summary => Source.Description?.Trim() ?? "";
 
-    public string MetaLabel =>
-        $"by {Source.Author ?? "unknown"}  ·  {ModText.Number(Source.DownloadCount)} downloads  ·  {ModText.Store(Source.Source)}";
+    public string MetaLabel => Hosted is { } h
+        ? $"by {h.OwnerUsername}  ·  {h.Visibility}  ·  {(h.VersionCount == 0 ? "no versions yet" : ModText.Count(h.VersionCount, "version", "versions"))}"
+        : $"by {Source.Author ?? "unknown"}  ·  {ModText.Number(Source.DownloadCount)} downloads  ·  {ModText.Store(Source.Source)}";
 
     public bool IsInstalled
     {
@@ -1187,7 +1437,7 @@ public sealed class ModBrowseRow(ModSummary source, bool installed) : INotifyPro
         }
     }
 
-    public bool CanInstall => !_installed;
+    public bool CanInstall => !_installed && (Hosted is null || Hosted.VersionCount > 0);
     public string InstallTip => _installed ? "Already in this instance" : "Install the newest version";
 
     public event PropertyChangedEventHandler? PropertyChanged;

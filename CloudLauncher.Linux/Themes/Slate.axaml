@@ -1,7 +1,7 @@
 <!-- The Slate look of the Windows launcher (its Dark skin), for the Linux launcher: a warm near-black,
      text that is never pure white, one accent, pixel-font headings and the Slate pixel icons.
      Colours are the Windows ThemeService's Slate Dark values; the accent brushes are replaced at startup
-     from the user's own accent (LinuxTheme.Apply). -->
+     from the user's own accent (LinuxLook.Apply). -->
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
@@ -40,6 +40,14 @@
 
             <FontFamily x:Key="PixelFont">avares://cloudlauncher/Assets/Fonts#Pixeloid Sans</FontFamily>
             <FontFamily x:Key="IconFont">avares://cloudlauncher/Assets/Fonts#Slate Icons</FontFamily>
+            <!-- What the user's Appearance settings change (LinuxLook.Apply rewrites these at startup and on
+                 every change). The values here are the launcher's own look. -->
+            <x:Double x:Key="H1FontSize">27</x:Double>
+            <x:Double x:Key="H2FontSize">18</x:Double>
+            <x:Double x:Key="BrandFontSize">18</x:Double>
+            <CornerRadius x:Key="ControlRadius">3</CornerRadius>
+            <CornerRadius x:Key="CardRadius">4</CornerRadius>
+            <BoxShadows x:Key="DialogShadow">4 4 0 0 #66000000</BoxShadows>
 
             <!-- The Fluent controls' own colours, pointed at the Slate surfaces. -->
             <SolidColorBrush x:Key="SystemControlBackgroundAltHighBrush" Color="#161615"/>
@@ -110,12 +118,14 @@
     <!-- ── text ── -->
     <Style Selector="TextBlock.h1">
         <Setter Property="FontFamily" Value="{DynamicResource PixelFont}"/>
-        <Setter Property="FontSize" Value="27"/>
+        <Setter Property="FontSize" Value="{DynamicResource H1FontSize}"/>
+        <Setter Property="FontWeight" Value="{DynamicResource HeadingWeight}"/>
         <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
     </Style>
     <Style Selector="TextBlock.h2">
         <Setter Property="FontFamily" Value="{DynamicResource PixelFont}"/>
-        <Setter Property="FontSize" Value="18"/>
+        <Setter Property="FontSize" Value="{DynamicResource H2FontSize}"/>
+        <Setter Property="FontWeight" Value="{DynamicResource HeadingWeight}"/>
         <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
     </Style>
     <Style Selector="TextBlock.h3">
@@ -125,7 +135,8 @@
     </Style>
     <Style Selector="TextBlock.brand">
         <Setter Property="FontFamily" Value="{DynamicResource PixelFont}"/>
-        <Setter Property="FontSize" Value="18"/>
+        <Setter Property="FontSize" Value="{DynamicResource BrandFontSize}"/>
+        <Setter Property="FontWeight" Value="{DynamicResource HeadingWeight}"/>
     </Style>
     <Style Selector="TextBlock.muted">
         <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
@@ -151,25 +162,25 @@
         <Setter Property="Background" Value="{DynamicResource Surface2Brush}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="CornerRadius" Value="4"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource CardRadius}"/>
         <Setter Property="Padding" Value="16"/>
     </Style>
     <Style Selector="Border.well">
         <Setter Property="Background" Value="{DynamicResource Surface1Brush}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource BorderSubtleBrush}"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="CornerRadius" Value="4"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource CardRadius}"/>
     </Style>
     <Style Selector="Border.dialog">
         <Setter Property="Background" Value="{DynamicResource Surface2Brush}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource BorderStrongBrush}"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="CornerRadius" Value="4"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource CardRadius}"/>
         <Setter Property="Padding" Value="22"/>
-        <Setter Property="BoxShadow" Value="4 4 0 0 #66000000"/>
+        <Setter Property="BoxShadow" Value="{DynamicResource DialogShadow}"/>
     </Style>
     <Style Selector="Border.pill">
-        <Setter Property="CornerRadius" Value="3"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource ControlRadius}"/>
         <Setter Property="Padding" Value="7,1"/>
         <Setter Property="Background" Value="{DynamicResource Surface4Brush}"/>
         <Setter Property="VerticalAlignment" Value="Center"/>
@@ -204,7 +215,7 @@
     <!-- ── buttons ── -->
     <Style Selector="Button">
         <Setter Property="Padding" Value="14,6"/>
-        <Setter Property="CornerRadius" Value="3"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource ControlRadius}"/>
         <Setter Property="BorderThickness" Value="1"/>
     </Style>
     <Style Selector="Button.primary">
@@ -286,11 +297,11 @@
 
     <!-- ── inputs ── -->
     <Style Selector="TextBox">
-        <Setter Property="CornerRadius" Value="3"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource ControlRadius}"/>
         <Setter Property="MinHeight" Value="32"/>
     </Style>
     <Style Selector="ComboBox">
-        <Setter Property="CornerRadius" Value="3"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource ControlRadius}"/>
         <Setter Property="MinHeight" Value="32"/>
     </Style>
     <Style Selector="ProgressBar">
@@ -305,7 +316,7 @@
     </Style>
     <Style Selector="ListBoxItem">
         <Setter Property="Padding" Value="8,6"/>
-        <Setter Property="CornerRadius" Value="3"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource ControlRadius}"/>
     </Style>
     <Style Selector="ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
         <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}"/>

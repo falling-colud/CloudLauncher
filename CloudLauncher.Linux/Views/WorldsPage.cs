@@ -95,6 +95,12 @@ public sealed class WorldsPage : ContentLibraryPage
         ("Planet Minecraft", "https://www.planetminecraft.com/projects/")
     ];
 
+    protected override bool OpenStoreBrowser()
+    {
+        MainWindow.Current.Navigate(new WorldBrowserPage());
+        return true;
+    }
+
     /// <summary>Everything a drop may carry is judged by <see cref="WorldDropPaths"/> instead.</summary>
     protected override bool IsDroppable(string path) => false;
 
@@ -543,7 +549,8 @@ public sealed class WorldsPage : ContentLibraryPage
                 var data = new Button { Margin = new Thickness(8, 0, 0, 0), Content = ImportIcon("", "Data Packs") };
                 data.Classes.Add("ghost");
                 ToolTip.SetTip(data, "Find data packs on CurseForge and Modrinth, then pick the worlds that get them. A world's own page lists the packs it has.");
-                data.Click += (_, _) => ShowDataPackSites(data);
+                data.Click += (_, _) =>
+                    MainWindow.Current.Navigate(new DataPackBrowserPage(Packs, ScopedPack()?.Id, null));
                 bar.Children.Add(data);
             }
 
@@ -564,34 +571,16 @@ public sealed class WorldsPage : ContentLibraryPage
         }
     };
 
-    private void ShowDataPackSites(Control anchor)
-    {
-        var menu = new MenuFlyout { Placement = PlacementMode.BottomEdgeAlignedLeft };
-        foreach (var (label, url) in new[]
-                 {
-                     ("Modrinth", "https://modrinth.com/datapacks"),
-                     ("CurseForge", "https://www.curseforge.com/minecraft/data-packs")
-                 })
-        {
-            var target = url;
-            menu.Items.Add(Item(label, () =>
-            {
-                if (!SafeLaunch.OpenUrl(target)) Fail("Your browser could not be opened.");
-                else Note($"Opened {label} in your browser. Put the download into a world's own page, under Data Packs.");
-            }, 0xE8A7));
-        }
-        menu.ShowAt(anchor);
-    }
-
     // ── import ───────────────────────────────────────────────────────────────
 
     private async Task RunImportAsync(string? prePickedPath)
     {
-        var outcome = await WorldImportCard.ShowAsync(new WorldImportRequest(
-            Packs, ScopedPack()?.Id ?? SoleInstance()?.Id, prePickedPath));
+        var outcome = await ImportContentCard.ShowAsync(MainWindow.Current, new ImportRequest(
+            ImportContentKind.World, Packs,
+            PreferredPackId: ScopedPack()?.Id ?? SoleInstance()?.Id, PrePickedPath: prePickedPath));
         if (outcome is null) return;
 
-        foreach (var target in outcome.Targets)
+        foreach (var target in Packs.Where(p => outcome.Targets.Contains(p.Id)))
             foreach (var dir in WorldDirs(target)) WorldService.Invalidate(dir);
         await LoadAsync(force: true);
 

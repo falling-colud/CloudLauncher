@@ -5,14 +5,14 @@
     <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,*,Auto">
 
         <!-- Row 0: title and subtitle; the actions live in the bar below. -->
-        <StackPanel Grid.Row="0" Margin="28,22,28,14">
+        <StackPanel x:Name="HeaderPanel" Grid.Row="0" Margin="28,22,28,14">
             <TextBlock Classes="h1" Text="Config &amp; scripts"/>
             <TextBlock Classes="muted" Margin="0,4,0,0" TextWrapping="Wrap"
                        Text="Every instance's config, KubeJS scripts and default configs, side by side."/>
         </StackPanel>
 
         <!-- Row 1: actions left, search and the icon-only utilities right. -->
-        <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="28,0,28,12">
+        <Grid x:Name="FilterBar" Grid.Row="1" ColumnDefinitions="*,Auto" Margin="28,0,28,12">
             <WrapPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
                 <Button x:Name="SearchInFilesButton" Classes="primary" Click="OnToggleContentSearch" Margin="0,3,8,3"
                         ToolTip.Tip="Search inside every config and script across all instances at once">
@@ -52,10 +52,10 @@
             </StackPanel>
         </Grid>
 
-        <Rectangle Grid.Row="2" Classes="divider"/>
+        <Rectangle x:Name="Divider" Grid.Row="2" Classes="divider"/>
 
         <!-- Row 3: sort, the differences filter, which instance, then the kind chips. -->
-        <Grid Grid.Row="3" ColumnDefinitions="Auto,*" Margin="28,12,28,14">
+        <Grid x:Name="ChipRow" Grid.Row="3" ColumnDefinitions="Auto,*" Margin="28,12,28,14">
             <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                 <Button x:Name="SortButton" Classes="icon ghost" Content="&#xE8CB;" Click="OnSortClick"
                         ToolTip.Tip="Sort the file list"/>

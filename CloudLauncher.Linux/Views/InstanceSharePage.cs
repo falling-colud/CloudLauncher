@@ -108,7 +108,10 @@ public sealed class InstanceSharePage : UserControl, IShellPage, IRefreshable
     private readonly ComboBox _transferTarget = new() { MinWidth = 220 };
     private readonly Button _transfer;
 
-    public InstanceSharePage(PackDetail pack)
+    /// <param name="embedded">Shown as File Management's Share &amp; Sync tab: the tab strip says where
+    /// you are, so the panel heads itself as the Windows PackSharePanel does, with no Back and no page
+    /// title.</param>
+    public InstanceSharePage(PackDetail pack, bool embedded = false)
     {
         _pack = pack;
         _packId = pack.Id;
@@ -118,17 +121,24 @@ public sealed class InstanceSharePage : UserControl, IShellPage, IRefreshable
         _download = IconLabel("", "Download Latest", null, () => _ = DownloadAsync(), "Pull the shared copy onto this PC");
         var refresh = IconBtn("", "Re-read the sharing state from the server (F5)", () => _ = LoadAsync());
         var tools = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, VerticalAlignment = VerticalAlignment.Center, Children = { _offlineLabel, _primary, _download, refresh } };
-        var head = new DockPanel { Margin = new Thickness(28, 22, 28, 0) };
+        var head = new DockPanel { Margin = embedded ? new Thickness(0, 4, 0, 0) : new Thickness(28, 22, 28, 0) };
         DockPanel.SetDock(tools, Dock.Right);
         head.Children.Add(tools);
-        head.Children.Add(new StackPanel
-        {
-            Orientation = Orientation.Horizontal,
-            Spacing = 10,
-            Children = { back, new StackPanel { Children = { Text("Share and Sync", "h1", trim: true), _sub } } }
-        });
+        if (embedded)
+            head.Children.Add(new StackPanel
+            {
+                VerticalAlignment = VerticalAlignment.Center,
+                Children = { Text("Share this instance with other people", "h3") }
+            });
+        else
+            head.Children.Add(new StackPanel
+            {
+                Orientation = Orientation.Horizontal,
+                Spacing = 10,
+                Children = { back, new StackPanel { Children = { Text("Share and Sync", "h1", trim: true), _sub } } }
+            });
         var divider = Divider();
-        divider.Margin = new Thickness(28, 14, 28, 0);
+        divider.Margin = embedded ? new Thickness(0, 10, 0, 0) : new Thickness(28, 14, 28, 0);
 
         foreach (var r in Role.All) { _teamRole.Items.Add(r.Label); _inviteRole.Items.Add(r.Label); }
         _teamRole.SelectedIndex = 1;
@@ -183,7 +193,9 @@ public sealed class InstanceSharePage : UserControl, IShellPage, IRefreshable
             "Publishing puts a copy of this instance's files on CloudLauncher, so the people below can download it and stay in step with your changes. It does not make it public.",
             _publishPill,
             _publishBox, _publishEffect, _unlistedNote,
-            Text("This has nothing to do with running a Minecraft server. That lives under Servers > Host Server; this is about sharing the instance's files with people.", "caption", wrap: true));
+            Text(embedded
+                ? "This has nothing to do with running a Minecraft server. That lives on the Hosting tab; this is about sharing the instance's files with people."
+                : "This has nothing to do with running a Minecraft server. That lives under Servers > Host Server; this is about sharing the instance's files with people.", "caption", wrap: true));
 
         var find = Section("Who Can Find It",
             "This is about who can come across the instance on their own. Anyone you invite below gets in whatever this says.", null,
@@ -272,7 +284,7 @@ public sealed class InstanceSharePage : UserControl, IShellPage, IRefreshable
             VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto,
             Content = new StackPanel { Margin = new Thickness(0, 0, 10, 0), Children = { publishing, find, access, invite, sync, transfers, activity, handOver } }
         };
-        _frame = new PanelFrame(scroll) { Margin = new Thickness(28, 14, 28, 8) };
+        _frame = new PanelFrame(scroll) { Margin = embedded ? new Thickness(0, 12, 0, 0) : new Thickness(28, 14, 28, 8) };
         _frame.RetryRequested += () => _ = LoadAsync();
         _frame.StopRequested += () =>
         {

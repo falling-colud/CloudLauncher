@@ -73,6 +73,7 @@ public sealed class ShaderPacksPage : ContentLibraryPage
     protected override string StaleLead => "Showing shaders for your last known instances";
     protected override string FolderEmptyBody =>
         "Right-click a shader pack on the All chip and pick 'Add to Folder' to file it here. Nothing moves on disk: a folder is a saved view.";
+    protected override ImportContentKind? ImportKind => ImportContentKind.ShaderPack;
     protected override LibraryKind Kind => LibraryKind.ShaderPack;
     protected override ContentLibraryControl RowControl => ContentLibraryControl.Choice;
     protected override string SortLabel => "Sort Shader Packs";
@@ -103,6 +104,12 @@ public sealed class ShaderPacksPage : ContentLibraryPage
         ("Modrinth", "https://modrinth.com/shaders"),
         ("CurseForge", "https://www.curseforge.com/minecraft/shaders")
     ];
+
+    protected override bool OpenStoreBrowser()
+    {
+        MainWindow.Current.Navigate(new ShaderBrowserPage(Packs, ScopedPack()?.Id ?? SoleInstance()?.Id));
+        return true;
+    }
 
     protected override bool IsDroppable(string path) =>
         Directory.Exists(path)

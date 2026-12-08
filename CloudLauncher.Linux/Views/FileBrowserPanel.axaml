@@ -1,0 +1,297 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="using:CloudLauncher.Views"
+             x:Class="CloudLauncher.Views.FileBrowserPanel">
+    <UserControl.Styles>
+        <Style Selector="Border.chip">
+            <Setter Property="CornerRadius" Value="14"/>
+            <Setter Property="Padding" Value="11,4"/>
+            <Setter Property="Margin" Value="0,0,6,4"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Background" Value="{DynamicResource Surface1Brush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderSubtleBrush}"/>
+        </Style>
+        <Style Selector="Border.chip.sel">
+            <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+        </Style>
+        <Style Selector="Border.chip > TextBlock">
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
+        </Style>
+        <Style Selector="Border.chip.sel > TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+        <Style Selector="Button.slim">
+            <Setter Property="Padding" Value="12,3"/>
+            <Setter Property="MinHeight" Value="0"/>
+        </Style>
+    </UserControl.Styles>
+
+    <DockPanel>
+        <!-- location on disk and the actions that need no selection -->
+        <DockPanel DockPanel.Dock="Top" Margin="0,8,0,10">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                <Button x:Name="RulesButton" Click="OnEditRules" ToolTip.Tip="Which files sync, which stay on this computer">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBlock Classes="icon" Text="&#xE8FD;" FontSize="12"/>
+                        <TextBlock Text="Rules..." VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+                <Button x:Name="ApplyRulesButton" Content="Apply Rules" Click="OnApplyRules"
+                        ToolTip.Tip="Re-check every file against the rules and count what would sync"/>
+                <Button x:Name="NewButton" ToolTip.Tip="Create a file or a folder in the open folder">
+                    <Button.Flyout>
+                        <MenuFlyout/>
+                    </Button.Flyout>
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBlock Classes="icon" Text="&#xE710;" FontSize="12"/>
+                        <TextBlock Text="New" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+                <Button x:Name="RefreshButton" Classes="icon" Content="&#xE72C;" Click="OnRefresh"
+                        ToolTip.Tip="Re-read the instance folder (F5)"/>
+                <Button x:Name="ImportButton" Classes="primary" Click="OnImport"
+                        ToolTip.Tip="Copy files from this computer into the open folder">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBlock Classes="icon" Text="&#xE898;" FontSize="12"/>
+                        <TextBlock Text="Import..." VerticalAlignment="Center" FontWeight="SemiBold"/>
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+            <TextBlock x:Name="PackRootHint" Classes="caption" FontFamily="{x:Static views:InstancePage.MonoFont}"
+                       VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="2,0,12,0"/>
+        </DockPanel>
+
+        <!-- shortcuts to the common folders -->
+        <ItemsControl x:Name="ShortcutStrip" DockPanel.Dock="Top" Margin="0,0,0,6">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="views:FileChip">
+                    <Border Classes="chip" Classes.sel="{Binding IsSelected}" Tag="{Binding}" ToolTip.Tip="{Binding Hint}"
+                            PointerReleased="OnShortcutClick">
+                        <TextBlock Text="{Binding Label}"/>
+                    </Border>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <!-- one search field for both panes, then the filters -->
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+            <TextBox x:Name="SearchBox" DockPanel.Dock="Left" Width="230" Height="32" MinHeight="0" VerticalAlignment="Top" VerticalContentAlignment="Center" Margin="0,0,8,0" Watermark="Find a file... (Ctrl+F)"
+                     ToolTip.Tip="Filter the open folder. Two characters or more searches the whole instance by name. Esc clears."/>
+            <Button x:Name="ContentSearchToggle" DockPanel.Dock="Left" Click="OnToggleContentSearch" VerticalAlignment="Top" Height="32"
+                    ToolTip.Tip="Look inside the files, not just at their names (Ctrl+Shift+F)">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <TextBlock Classes="icon" Text="&#xE721;" FontSize="12"/>
+                    <TextBlock Text="In Files" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Button>
+            <Button x:Name="SortButton" DockPanel.Dock="Right" Classes="icon" Content="&#xE8CB;" ToolTip.Tip="Sort both panes">
+                <Button.Flyout>
+                    <MenuFlyout/>
+                </Button.Flyout>
+            </Button>
+            <ItemsControl x:Name="FilterStrip" VerticalAlignment="Center" Margin="12,0,0,0">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="views:FileChip">
+                        <Border Classes="chip" Classes.sel="{Binding IsSelected}" Tag="{Binding}" ToolTip.Tip="{Binding Hint}"
+                                PointerReleased="OnFilterChipClick">
+                            <TextBlock Text="{Binding Label}"/>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </DockPanel>
+
+        <!-- content search bar -->
+        <Border x:Name="ContentSearchBar" DockPanel.Dock="Top" IsVisible="False" Margin="0,0,0,8" Padding="12,8" CornerRadius="8"
+                Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" Margin="8,0,0,0">
+                    <Button x:Name="ContentSearchGoButton" Content="Search" Click="OnRunContentSearch"/>
+                    <Button x:Name="ContentSearchStopButton" Content="Stop" Click="OnStopWork" IsVisible="False"/>
+                    <Button Classes="icon" Content="&#xE711;" Click="OnToggleContentSearch" ToolTip.Tip="Close the content search"/>
+                </StackPanel>
+                <TextBlock DockPanel.Dock="Left" Classes="icon" Text="&#xE721;" FontSize="13" VerticalAlignment="Center"
+                           Margin="2,0,10,0" Foreground="{DynamicResource AccentTextBrush}"/>
+                <TextBox x:Name="ContentQueryBox" VerticalAlignment="Center" Watermark="Text to look for inside the files"
+                         ToolTip.Tip="Text to look for inside the instance's files. Case-insensitive."/>
+            </DockPanel>
+        </Border>
+
+        <!-- bulk actions for the selection -->
+        <Border x:Name="SelectionBar" DockPanel.Dock="Top" IsVisible="False" Margin="0,0,0,8" Padding="12,7" CornerRadius="6"
+                Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
+                    <Button x:Name="ShareButton" Classes="primary slim" Click="OnShareButton" Content="Share"
+                            ToolTip.Tip="Mark the selection shared. It uploads with this instance. Nothing moves."/>
+                    <Button x:Name="BulkZipButton" Classes="slim" Content="Zip..." Click="OnBulkZip"
+                            ToolTip.Tip="Save the selection as a .zip somewhere on this computer"/>
+                    <Button x:Name="BulkCopyButton" Classes="slim" Content="Copy To..." Click="OnBulkCopyToInstances"
+                            ToolTip.Tip="Copy the selected files into other instances"/>
+                    <Button x:Name="BulkMoveButton" Classes="slim" Content="Move..." Click="OnBulkMove"
+                            ToolTip.Tip="Move the selection into another folder of this instance"/>
+                    <Button x:Name="BulkDeleteButton" Classes="slim" Content="Delete" Click="OnBulkDelete"
+                            ToolTip.Tip="Move the selection to this instance's .trash folder"/>
+                    <Rectangle Classes="divider" Width="1" Margin="4,2"/>
+                    <Button Classes="slim" Content="Select All" Click="OnSelectAll"/>
+                    <Button Classes="slim" Content="Clear" Click="OnClearSelection"/>
+                </StackPanel>
+                <TextBlock x:Name="SelectionLabel" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+            </DockPanel>
+        </Border>
+
+        <!-- status strip -->
+        <Border DockPanel.Dock="Bottom" Margin="0,10,0,0" Padding="2,6,2,0"
+                BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,1,0,0">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <ProgressBar x:Name="BusyBar" Width="140" IsIndeterminate="True" IsVisible="False" VerticalAlignment="Center"/>
+                    <Button x:Name="BusyCancelButton" Classes="slim" Content="Stop" IsVisible="False" Click="OnStopWork"/>
+                    <Button x:Name="TrashButton" Classes="slim" Click="OnToggleTrash" ToolTip.Tip="What this page deleted, and how to put it back">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <TextBlock Classes="icon" Text="&#xE74D;" FontSize="11"/>
+                            <TextBlock x:Name="TrashButtonLabel" Text="Recently Deleted" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+                <TextBlock x:Name="StatusLabel" Classes="caption" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+            </DockPanel>
+        </Border>
+
+        <!-- the panes, and the two views that can replace them -->
+        <Grid>
+            <Grid x:Name="PaneGrid" ColumnDefinitions="*,14,*">
+                <Border Grid.Column="0" Classes="card" Padding="0" ClipToBounds="True">
+                    <DockPanel>
+                        <Border DockPanel.Dock="Top" Background="{DynamicResource Surface3Brush}" Padding="14,10"
+                                BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,0,1">
+                            <DockPanel>
+                                <Border DockPanel.Dock="Left" Width="28" Height="28" CornerRadius="4" Margin="0,0,12,0"
+                                        Background="{DynamicResource AccentSoftBrush}">
+                                    <TextBlock x:Name="GameHeaderGlyph" Classes="icon" Text="&#xE7C3;" FontSize="14"
+                                               Foreground="{DynamicResource AccentTextBrush}"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <Button x:Name="OpenGameButton" DockPanel.Dock="Right" Classes="icon" Content="&#xE838;"
+                                        Click="OnOpenGameFolder" ToolTip.Tip="Open this folder in the file manager"/>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock x:Name="GameHeaderTitle" Text="Game" FontWeight="SemiBold" FontSize="13"/>
+                                    <TextBlock x:Name="GameHeaderSub" Text="Every file in this instance" Classes="caption"/>
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+                        <views:FileFolderPane x:Name="GameView" Margin="6"/>
+                    </DockPanel>
+                </Border>
+
+                <Border Grid.Column="2" Classes="card" Padding="0" ClipToBounds="True">
+                    <DockPanel>
+                        <Border DockPanel.Dock="Top" Background="{DynamicResource Surface3Brush}" Padding="14,10"
+                                BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,0,1">
+                            <DockPanel>
+                                <Border DockPanel.Dock="Left" Width="28" Height="28" CornerRadius="4" Margin="0,0,12,0"
+                                        Background="{DynamicResource AccentSoftBrush}">
+                                    <TextBlock Classes="icon" Text="&#xE753;" FontSize="14"
+                                               Foreground="{DynamicResource AccentTextBrush}"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <Button x:Name="OpenSharedButton" DockPanel.Dock="Right" Classes="icon" Content="&#xE838;"
+                                        Click="OnOpenGameFolder" ToolTip.Tip="Open the instance folder in the file manager"/>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="Shared" FontWeight="SemiBold" FontSize="13"/>
+                                    <TextBlock x:Name="SharedHeaderSub" Text="The subset that uploads" Classes="caption"/>
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+                        <views:FileFolderPane x:Name="SharedView" Margin="6"/>
+                    </DockPanel>
+                </Border>
+            </Grid>
+
+            <!-- content search results cover both panes -->
+            <Border x:Name="SearchResultsPanel" IsVisible="False" Classes="card" Padding="0" ClipToBounds="True">
+                <DockPanel>
+                    <Border DockPanel.Dock="Top" Background="{DynamicResource Surface3Brush}" Padding="14,10"
+                            BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,0,1">
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Classes="slim" Content="Close" Click="OnToggleContentSearch"/>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="Search Results" FontWeight="SemiBold" FontSize="13"/>
+                                <TextBlock x:Name="SearchResultsSub" Classes="caption"/>
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+                    <Panel>
+                        <ListBox x:Name="SearchResultsList" Background="Transparent" BorderThickness="0" Margin="6"
+                                 DoubleTapped="OnSearchResultActivated">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate x:DataType="views:FileContentHit">
+                                    <StackPanel>
+                                        <DockPanel>
+                                            <TextBlock DockPanel.Dock="Right" Text="{Binding LineLabel}" Classes="caption" FontSize="10"
+                                                       VerticalAlignment="Center" Margin="8,0,0,0"/>
+                                            <TextBlock Text="{Binding RelativePath}" TextTrimming="CharacterEllipsis"
+                                                       FontWeight="SemiBold" FontSize="12"/>
+                                        </DockPanel>
+                                        <TextBlock Text="{Binding Line}" FontFamily="{x:Static views:InstancePage.MonoFont}" FontSize="11"
+                                                   TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                        <TextBlock x:Name="SearchStateLabel" Classes="muted" TextWrapping="Wrap" TextAlignment="Center" MaxWidth="420"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                    </Panel>
+                </DockPanel>
+            </Border>
+
+            <!-- recently deleted: the app's only undo -->
+            <Border x:Name="TrashPanel" IsVisible="False" Classes="card" Padding="0" ClipToBounds="True">
+                <DockPanel>
+                    <Border DockPanel.Dock="Top" Background="{DynamicResource Surface3Brush}" Padding="14,10"
+                            BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,0,1">
+                        <DockPanel>
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                <Button x:Name="TrashRestoreButton" Classes="slim" Content="Put Back" Click="OnRestoreFromTrash"/>
+                                <Button x:Name="TrashPurgeButton" Classes="slim danger" Content="Delete for Good" Click="OnPurgeTrash"/>
+                                <Button Classes="slim" Content="Close" Click="OnToggleTrash"/>
+                            </StackPanel>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="Recently Deleted" FontWeight="SemiBold" FontSize="13"/>
+                                <TextBlock x:Name="TrashSub" Classes="caption"/>
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+                    <TextBlock x:Name="TrashEmpty" DockPanel.Dock="Bottom" Classes="caption" Margin="14,10,14,14"
+                               TextWrapping="Wrap" TextAlignment="Center" IsVisible="False"/>
+                    <ListBox x:Name="TrashList" Background="Transparent" BorderThickness="0" Margin="6" SelectionMode="Multiple">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="views:FileTrashBatch">
+                                <DockPanel>
+                                    <TextBlock DockPanel.Dock="Right" Text="{Binding SizeLabel}" Classes="caption" FontSize="10"
+                                               VerticalAlignment="Center" Margin="8,0,0,0"/>
+                                    <TextBlock DockPanel.Dock="Right" Text="{Binding WhenLabel}" Classes="caption" FontSize="10"
+                                               VerticalAlignment="Center" Margin="8,0,0,0"/>
+                                    <TextBlock Text="{Binding Summary}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                                </DockPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </DockPanel>
+            </Border>
+
+            <ProgressBar x:Name="ScanBar" IsIndeterminate="True" IsVisible="False" Height="3" VerticalAlignment="Top"/>
+        </Grid>
+    </DockPanel>
+</UserControl>

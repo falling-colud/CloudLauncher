@@ -45,6 +45,7 @@ public sealed class ResourcePacksPage : ContentLibraryPage
     protected override string StaleLead => "Showing packs for your last known instances";
     protected override string FolderEmptyBody =>
         "Right-click a pack on the All chip and pick 'Add to Folder' to file it here. Nothing moves on disk: a folder is a saved view.";
+    protected override ImportContentKind? ImportKind => ImportContentKind.ResourcePack;
     protected override LibraryKind Kind => LibraryKind.ResourcePack;
     protected override ContentLibraryControl RowControl => ContentLibraryControl.Toggle;
     protected override string SortLabel => "Sort Resource Packs";
@@ -78,6 +79,12 @@ public sealed class ResourcePacksPage : ContentLibraryPage
         ("Modrinth", "https://modrinth.com/resourcepacks"),
         ("CurseForge", "https://www.curseforge.com/minecraft/texture-packs")
     ];
+
+    protected override bool OpenStoreBrowser()
+    {
+        MainWindow.Current.Navigate(new ResourcePackBrowserPage());
+        return true;
+    }
 
     protected override bool IsDroppable(string path) =>
         (File.Exists(path) && path.EndsWith(".zip", StringComparison.OrdinalIgnoreCase))

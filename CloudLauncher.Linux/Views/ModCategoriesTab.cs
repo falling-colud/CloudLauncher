@@ -15,8 +15,7 @@ namespace CloudLauncher.Views;
 /// the buttons, Enter or a double-click; right-click a category for rename, colour, order and delete, a
 /// mod for its full options menu. "Import from instance" copies another instance's categories.
 /// </summary>
-/// <remarks>Left out: drag and drop between the lists and the custom colour picker (the eight palette
-/// colours stay).</remarks>
+/// <remarks>Left out: drag and drop between the lists.</remarks>
 public sealed class ModCategoriesTab : UserControl
 {
     private sealed record CategoryRow(string Name, IBrush Swatch, int Count, string Detail, bool Builtin);
@@ -367,6 +366,21 @@ public sealed class ModCategoriesTab : UserControl
         Edited();
     }
 
+    /// <summary>Full HSV picker for anything the eight quick presets do not cover. Seeds its swatch row
+    /// with the colours already used in this pack, so matching an existing one is a single click.</summary>
+    private async Task PickColorAsync(string category, string? current)
+    {
+        var inUse = App.State.ModMetadata.Categories(_scope)
+            .Select(c => c.Color)
+            .Where(c => !string.IsNullOrWhiteSpace(c))
+            .Select(c => c!)
+            .ToList();
+        var picked = await ColorPickerCard.ShowAsync(MainWindow.Current, $"Colour for '{category}'", current, inUse);
+        if (picked is not { } choice) return;
+        App.State.ModMetadata.SetCategoryColor(_scope, category, choice.Hex);
+        Edited();
+    }
+
     private string NextFreeColor()
     {
         var used = App.State.ModMetadata.Categories(_scope).Select(c => c.Color).Where(c => c is not null)
@@ -437,6 +451,7 @@ public sealed class ModCategoriesTab : UserControl
                 colour.Items.Add(item);
             }
             colour.Items.Add(new Separator());
+            colour.Items.Add(Item("Custom...", () => _ = PickColorAsync(row.Name, current)));
             colour.Items.Add(Item("No Colour", () => { App.State.ModMetadata.SetCategoryColor(_scope, row.Name, null); Edited(); }));
             menu.Items.Add(colour);
 

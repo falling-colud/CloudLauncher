@@ -25,6 +25,8 @@ public sealed class ModOptionsContext
     public Action<PackMod>? OnUpdateToVersion { get; init; }
     public Action<IReadOnlyList<PackMod>>? OnDelete { get; init; }
     public Action<PackMod>? OnReveal { get; init; }
+    /// <summary>Publishes the jar as a hosted mod on the server; the menu offers it only for jars no store knows.</summary>
+    public Action<PackMod>? OnCreateHostedMod { get; init; }
     public Action<IReadOnlyList<PackMod>, bool>? OnSetEnabled { get; init; }
     /// <summary>Raised after an edit that changes which versions count as an update (the channel or the
     /// followed store), so the view re-runs the update check for those mods.</summary>
@@ -40,6 +42,7 @@ public sealed class ModOptionsContext
 public static class ModOptionsMenu
 {
     private const int IcGlobe = 0xE774, IcEnable = 0xE73E, IcDisable = 0xE711, IcRefresh = 0xE72C, IcHistory = 0xE81C;
+    private const int IcUpload = 0xE898;
     private const int IcPage = 0xE7C3, IcTag = 0xE8EC, IcAdd = 0xE710, IcWarn = 0xE7BA, IcFolder = 0xE8B7;
     private const int IcDelete = 0xE74D, IcCopy = 0xE8C8, IcMore = 0xE712, IcRename = 0xE8AC;
 
@@ -243,6 +246,13 @@ public static class ModOptionsMenu
         menu.Items.Add(new Separator());
 
         if (!multi && RevealItem(primary, ctx) is { } reveal) menu.Items.Add(reveal);
+        // Only for jars no store recognises; an identified mod is already published by someone. The
+        // gesture text says why the item is disabled.
+        if (ctx.OnCreateHostedMod is not null && !multi)
+            menu.Items.Add(Item("Create Hosted Mod From Jar",
+                () => ctx.OnCreateHostedMod!.Invoke(primary), Glyph(IcUpload),
+                gesture: primary.IsExternal ? null : "already linked",
+                enabled: primary.IsExternal));
         if (DeleteItem(targets, ctx) is { } delete) menu.Items.Add(delete);
         return menu;
     }
@@ -633,12 +643,23 @@ public static class ModOptionsMenu
                 colour.Items.Add(Item(label, () => ApplyTagColor(name, picked, ctx),
                     gesture: string.Equals(tag.Color, hex, StringComparison.OrdinalIgnoreCase) ? "set" : null));
             }
+            colour.Items.Add(new Separator());
+            colour.Items.Add(Item("Custom...", () => _ = PickTagColorAsync(tag, ctx)));
             entry.Items.Add(colour);
             entry.Items.Add(new Separator());
             entry.Items.Add(Item("Remove...", () => _ = RemoveTagAsync(name, ctx)));
             parent.Items.Add(entry);
         }
         return parent;
+    }
+
+    /// <summary>The full colour picker, seeded with the colours the pack's tags already use.</summary>
+    private static async Task PickTagColorAsync(ModTag tag, ModOptionsContext ctx)
+    {
+        var inUse = ctx.Inventory.Metadata.TagDefs(ctx.PackId)
+            .Select(t => t.Color).Where(c => !string.IsNullOrWhiteSpace(c)).Select(c => c!).ToList();
+        var picked = await ColorPickerCard.ShowAsync(MainWindow.Current, $"Colour for '{tag.Name}'", tag.Color, inUse, allowNone: false);
+        if (picked is { Hex: { } hex }) ApplyTagColor(tag.Name, hex, ctx);
     }
 
     private static async Task AddTagAsync(IReadOnlyList<PackMod> targets, ModOptionsContext ctx)

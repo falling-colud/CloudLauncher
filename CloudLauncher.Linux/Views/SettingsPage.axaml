@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:CloudLauncher.Views"
              x:Class="CloudLauncher.Views.SettingsPage">
     <UserControl.Styles>
         <!-- A section heading over its card. -->
@@ -33,6 +34,47 @@
             <Setter Property="FontSize" Value="12"/>
             <Setter Property="TextWrapping" Value="Wrap"/>
             <Setter Property="Margin" Value="150,0,0,0"/>
+        </Style>
+        <!-- A choice of one of a few, as a row of buttons. -->
+        <Style Selector="RadioButton.segment">
+            <Setter Property="Padding" Value="14,6"/>
+            <Setter Property="Margin" Value="0,0,8,8"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border x:Name="Segment" Background="{DynamicResource Surface3Brush}"
+                            BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
+                            CornerRadius="{DynamicResource ControlRadius}" Padding="{TemplateBinding Padding}">
+                        <ContentPresenter Content="{TemplateBinding Content}"
+                                          HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="RadioButton.segment:pointerover /template/ Border#Segment">
+            <Setter Property="Background" Value="{DynamicResource SurfaceHoverBrush}"/>
+        </Style>
+        <Style Selector="RadioButton.segment:checked /template/ Border#Segment">
+            <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentTextBrush}"/>
+        </Style>
+        <!-- One accent swatch: the colour in a tile, ringed when it is the one in use. -->
+        <Style Selector="Button.swatch">
+            <Setter Property="Width" Value="30"/>
+            <Setter Property="Height" Value="30"/>
+            <Setter Property="Padding" Value="2"/>
+            <Setter Property="Margin" Value="0,0,8,8"/>
+            <Setter Property="BorderThickness" Value="2"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Button.swatch:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderStrongBrush}"/>
+        </Style>
+        <Style Selector="Button.swatch.selected /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="BorderBrush" Value="{DynamicResource TextPrimaryBrush}"/>
         </Style>
         <Style Selector="Border.card">
             <Setter Property="Padding" Value="20,18"/>
@@ -86,6 +128,88 @@
                     </StackPanel>
                 </Border>
 
+                <!-- ── Minecraft defaults ── -->
+                <TextBlock Classes="h2 section" Text="Minecraft"/>
+                <Border Classes="card">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel VerticalAlignment="Center" Spacing="4">
+                            <TextBlock Classes="h3" Text="Minecraft Defaults"/>
+                            <TextBlock Classes="muted" TextWrapping="Wrap" Margin="0,0,16,0"
+                                       Text="FOV, render distance, brightness, volumes, keybindings - applied to new instances."/>
+                        </StackPanel>
+                        <Button Grid.Column="1" Classes="primary" Content="Edit Defaults..." VerticalAlignment="Center"
+                                Click="OnOpenMcDefaults"/>
+                    </Grid>
+                </Border>
+
+                <!-- ── Display scale ── -->
+                <TextBlock Classes="h2 section" Text="Display Scale"/>
+                <Border Classes="card">
+                    <StackPanel Spacing="10">
+                        <Grid ColumnDefinitions="150,*,Auto"
+                              ToolTip.Tip="Ctrl + and Ctrl - or Ctrl and the mouse wheel, Ctrl 0 for 100%">
+                            <TextBlock Classes="label" Text="Launcher"/>
+                            <Slider x:Name="ScaleSlider" Grid.Column="1" Minimum="0.7" Maximum="1.6"
+                                    TickFrequency="0.05" IsSnapToTickEnabled="True" SmallChange="0.05" LargeChange="0.1"
+                                    ValueChanged="OnScaleChanged"/>
+                            <TextBlock x:Name="ScaleLabel" Grid.Column="2" Classes="value"/>
+                        </Grid>
+                        <TextBlock Classes="hint"
+                                   Text="Zooms the whole launcher. 100% is the default. Ctrl + and Ctrl - or Ctrl and the mouse wheel step it, Ctrl 0 goes back to 100%."/>
+                    </StackPanel>
+                </Border>
+
+                <!-- ── Appearance ── -->
+                <TextBlock Classes="h2 section" Text="Appearance"/>
+                <Border Classes="card">
+                    <StackPanel Spacing="14">
+                        <TextBlock Classes="muted" TextWrapping="Wrap"
+                                   Text="Slate is the look of the Slate Minecraft mods: warm near-black with one accent. Changes apply as you make them."/>
+
+                        <Grid ColumnDefinitions="150,*">
+                            <TextBlock Classes="label" Text="Accent" VerticalAlignment="Top" Margin="0,6,0,0"/>
+                            <StackPanel Grid.Column="1">
+                                <WrapPanel x:Name="AccentSwatches"/>
+                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <TextBlock x:Name="AccentName" Classes="caption" VerticalAlignment="Center"/>
+                                    <Button Classes="link" Content="Custom Colour..." VerticalAlignment="Center"
+                                            Click="OnCustomAccent" ToolTip.Tip="Any colour you like as the accent"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Grid>
+
+                        <Grid ColumnDefinitions="150,*,Auto">
+                            <TextBlock Classes="label" Text="Corners"/>
+                            <Slider x:Name="RadiusSlider" Grid.Column="1" Minimum="0" Maximum="4"
+                                    TickFrequency="1" IsSnapToTickEnabled="True" TickPlacement="BottomRight"
+                                    ValueChanged="OnRadiusChanged" ToolTip.Tip="How many pixel steps round each corner"/>
+                            <TextBlock x:Name="RadiusLabel" Grid.Column="2" Classes="value" MinWidth="90"/>
+                        </Grid>
+
+                        <Grid ColumnDefinitions="150,*">
+                            <TextBlock Classes="label" Text="Pixel Font" VerticalAlignment="Top" Margin="0,8,0,0"/>
+                            <WrapPanel x:Name="PixelFontOptions" Grid.Column="1"/>
+                        </Grid>
+
+                        <WrapPanel Margin="150,0,0,0">
+                            <CheckBox x:Name="PixelHeadingsBox" Content="Pixel Headings" Margin="0,0,26,6"
+                                      IsCheckedChanged="OnLookToggle"
+                                      ToolTip.Tip="The pixel font for titles and headings, like the mod's screens"/>
+                            <CheckBox x:Name="PixelTextBox" Content="Pixel Text Everywhere" Margin="0,0,26,6"
+                                      IsCheckedChanged="OnLookToggle"
+                                      ToolTip.Tip="The pixel font for all text. Crispest at 100% launcher scale."/>
+                            <CheckBox x:Name="ShadowsBox" Content="Hard Shadows" Margin="0,0,26,6"
+                                      IsCheckedChanged="OnLookToggle"
+                                      ToolTip.Tip="Two-pixel drop shadows under menus and cards"/>
+                        </WrapPanel>
+
+                        <Grid ColumnDefinitions="*,Auto" Margin="150,0,0,0">
+                            <TextBlock x:Name="LookHint" Classes="hint" Margin="0" VerticalAlignment="Center"/>
+                            <Button x:Name="LookResetButton" Grid.Column="1" Content="Reset Look" Click="OnResetLook"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
                 <!-- ── Downloads ── -->
                 <TextBlock Classes="h2 section" Text="Downloads"/>
                 <Border Classes="card">
@@ -123,19 +247,6 @@
                     </StackPanel>
                 </Border>
 
-                <!-- ── Storage ── -->
-                <TextBlock Classes="h2 section" Text="Storage"/>
-                <Border Classes="card">
-                    <StackPanel Spacing="10">
-                        <Grid ColumnDefinitions="150,*,Auto">
-                            <TextBlock Classes="label" Text="Instances"/>
-                            <TextBlock x:Name="PacksFolderText" Grid.Column="1" Classes="path"/>
-                            <Button Grid.Column="2" Content="Open Folder" Margin="12,0,0,0" Click="OnOpenPacksFolder"/>
-                        </Grid>
-                        <TextBlock x:Name="PacksFolderHint" Classes="hint"/>
-                    </StackPanel>
-                </Border>
-
                 <!-- ── Mod stores ── -->
                 <TextBlock Classes="h2 section" Text="Mod Stores"/>
                 <Border Classes="card">
@@ -165,6 +276,96 @@
                             <TextBlock Classes="hint" Margin="178,0,0,0"
                                        Text="Sends CurseForge requests straight there instead of through the launcher server's queue. Your key has its own quota."/>
                         </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- ── Mods ── -->
+                <TextBlock Classes="h2 section" Text="Mods"/>
+                <Border Classes="card">
+                    <StackPanel Spacing="10">
+                        <Grid ColumnDefinitions="150,260,*">
+                            <TextBlock Classes="label" Text="Version Channel"/>
+                            <ComboBox x:Name="ModChannelBox" Grid.Column="1" HorizontalAlignment="Stretch"
+                                      SelectionChanged="OnModChannelChanged">
+                                <ComboBoxItem Content="Latest version" ToolTip.Tip="Whatever was published last, including betas and alphas"/>
+                                <ComboBoxItem Content="Latest beta or release" ToolTip.Tip="Skips alphas"/>
+                                <ComboBoxItem Content="Latest release only" ToolTip.Tip="Stable releases only"/>
+                            </ComboBox>
+                        </Grid>
+                        <TextBlock Classes="hint"
+                                   Text="Applies to downloading a mod, to Update all, and to required dependencies. A mod that only ever publishes betas still installs whatever this is set to. An instance can override it on its Mods tab."/>
+
+                        <CheckBox x:Name="UpdatePicksBox" Content="The Update button lets me pick the version" Margin="150,6,0,0"
+                                  IsCheckedChanged="OnUpdatePicksChanged"/>
+                        <TextBlock Classes="hint" Margin="178,0,0,0"
+                                   Text="On, a mod's Update button opens its version list, with each version's changelog, and right-clicking it updates to the newest. Update all still takes every mod to its newest version."/>
+
+                        <Grid ColumnDefinitions="150,*,Auto" Margin="0,6,0,0">
+                            <TextBlock Classes="label" Text="Update Checks"/>
+                            <Slider x:Name="UpdateRateSlider" Grid.Column="1" Minimum="1" Maximum="100"
+                                    TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="OnUpdateRateChanged"/>
+                            <TextBlock x:Name="UpdateRateLabel" Grid.Column="2" Classes="value"/>
+                        </Grid>
+                        <TextBlock Classes="hint"
+                                   Text="How fast the launcher asks about mods one at a time during an update check, across both stores. Most mods are checked together in a few requests and do not wait on this. If the stores ask the launcher to slow down, the check pauses and carries on."/>
+                    </StackPanel>
+                </Border>
+
+                <!-- ── Storage ── -->
+                <TextBlock Classes="h2 section" Text="Storage"/>
+                <Border Classes="card">
+                    <StackPanel Spacing="10">
+                        <Grid ColumnDefinitions="150,*,Auto">
+                            <TextBlock Classes="label" Text="Instances"/>
+                            <TextBlock x:Name="PacksFolderText" Grid.Column="1" Classes="path"/>
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" Margin="12,0,0,0">
+                                <Button x:Name="ChangePacksButton" Content="Change..." Click="OnChangePacksFolder"
+                                        ToolTip.Tip="Put your instances on another drive. You choose whether the existing ones move with it."/>
+                                <Button Content="Open Folder" Click="OnOpenPacksFolder"/>
+                            </StackPanel>
+                        </Grid>
+                        <TextBlock x:Name="PacksFolderHint" Classes="hint"/>
+                        <Grid ColumnDefinitions="150,*,Auto">
+                            <TextBlock Classes="label" Text="Runtime"/>
+                            <TextBlock x:Name="RuntimeFolderText" Grid.Column="1" Classes="path"/>
+                            <Button Grid.Column="2" Content="Open Folder" Margin="12,0,0,0" Click="OnOpenRuntimeFolder"/>
+                        </Grid>
+                        <TextBlock x:Name="StorageStatus" Classes="hint" IsVisible="False"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- ── Files that never leave this PC ── -->
+                <TextBlock Classes="h2 section" Text="Files That Never Leave This PC"/>
+                <Border Classes="card">
+                    <StackPanel Spacing="10">
+                        <TextBlock Classes="muted" TextWrapping="Wrap"
+                                   Text="Anything matching one of these paths is left out when a shared instance is uploaded, and a sync from the server is never allowed to overwrite or delete it. Use it for large local-only assets that everyone else does not need."/>
+                        <TextBlock x:Name="PrivateHelp" Classes="caption" TextWrapping="Wrap"/>
+                        <Border Classes="well" Padding="6" MinHeight="60">
+                            <ItemsControl x:Name="PrivatePathsList">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="local:PrivatePathRow">
+                                        <Grid ColumnDefinitions="*,Auto,Auto" Margin="4,3">
+                                            <TextBlock Text="{Binding Pattern}" Classes="path" FontSize="11"/>
+                                            <Border Grid.Column="1" Classes="pill" Margin="8,0,0,0" IsVisible="{Binding IsBuiltIn}"
+                                                    ToolTip.Tip="Shipped with the launcher and always applied">
+                                                <TextBlock Text="built-in"/>
+                                            </Border>
+                                            <Button Grid.Column="2" Classes="icon" Content="&#xE74D;" Width="26" Height="26"
+                                                    FontSize="12" Foreground="{DynamicResource DangerBrush}"
+                                                    IsVisible="{Binding CanRemove}" Click="OnRemovePrivatePath"
+                                                    ToolTip.Tip="Stop protecting this path"/>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </Border>
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock x:Name="PrivatePathsHint" Classes="caption" VerticalAlignment="Center"
+                                       TextWrapping="Wrap"/>
+                            <Button Grid.Column="1" Classes="primary" Content="Add Pattern..." Margin="12,0,0,0"
+                                    Click="OnAddPrivatePath"/>
+                        </Grid>
                     </StackPanel>
                 </Border>
 
@@ -225,6 +426,8 @@
                             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12">
                                 <Button Content="Open Log Folder" Click="OnOpenLogs"
                                         ToolTip.Tip="The launcher's own log files, useful when reporting a problem"/>
+                                <Button Content="Report a Problem" Click="OnReportProblem"
+                                        ToolTip.Tip="Starts an email to the developer with your version details filled in"/>
                                 <TextBlock x:Name="AboutStatus" Classes="caption" VerticalAlignment="Center"
                                            TextWrapping="Wrap"/>
                             </StackPanel>

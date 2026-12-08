@@ -77,9 +77,28 @@ public partial class ConfigsPage : UserControl, IShellPage, IRefreshable
 
     private readonly ModStatePanelHost _state;
 
-    public ConfigsPage()
+    /// <summary>The instance this page is pinned to (the Configs tab of its Modpack Management), or null
+    /// for the whole-launcher page. It still scans every instance, so compare and "copy to other
+    /// instance" keep working; only the list, the edit tracking and the wording are about one.</summary>
+    private readonly PackSummary? _scope;
+
+    /// <summary>The loading line of the pinned page ("this instance" instead of "each instance").</summary>
+    private string? _loadingLine;
+
+    public ConfigsPage() : this(scope: null) { }
+
+    /// <summary>The page pinned to one instance, for the Configs tab of its Modpack Management.</summary>
+    public ConfigsPage(PackDetail pack) : this(ScopeOf(pack)) { }
+
+    private static PackSummary ScopeOf(PackDetail pack) => new(
+        pack.Id, pack.Name, pack.Description, pack.OwnerId, pack.OwnerUsername, pack.Visibility,
+        pack.IsShared, pack.IsEmpty, pack.MinecraftVersion, pack.Loader, pack.LoaderVersion,
+        pack.CreatedAt, pack.UpdatedAt, pack.EffectivePermissions, pack.Summary);
+
+    private ConfigsPage(PackSummary? scope)
     {
         InitializeComponent();
+        _scope = scope;
         _state = new ModStatePanelHost(StatePanel, StatusLabel, CountLabel, BusyBar, BusyCancelButton);
         FileList.ItemsSource = _rows;
         CopiesList.ItemsSource = _copies;
@@ -105,15 +124,36 @@ public partial class ConfigsPage : UserControl, IShellPage, IRefreshable
         AddHandler(KeyDownEvent, OnPageKeyDown, RoutingStrategies.Tunnel);
         FileList.AddHandler(KeyDownEvent, OnFileListKeyDown, RoutingStrategies.Tunnel);
 
-        RestoreFilter();
+        // The instance tab starts on the plain list: the hub's remembered filter belongs to the hub.
+        if (scope is null) RestoreFilter();
+        else ApplyScopedLayout(scope);
         MarkToggle(DiffersToggle, _differsOnly);
         RebuildKindChips(null, null);
         RebuildEditedChip(0);
 
+        // A tab is not shown through the shell, so it loads itself when it comes on screen.
+        if (scope is not null) AttachedToVisualTree += (_, _) => _ = LoadAsync(force: false);
         DetachedFromVisualTree += (_, _) => _workCts?.Cancel();
     }
 
     public ShellNav Nav => ShellNav.Configs;
+
+    /// <summary>Fits the page into a tab: no page title (the tab says it), no instance picker, and the
+    /// side margins dropped, since the tab's own page already has them. The defaultconfigs button is
+    /// hidden where the loader never reads that folder.</summary>
+    private void ApplyScopedLayout(PackSummary scope)
+    {
+        _loadingLine = "Reading this instance's config, kubejs and defaultconfigs folders.";
+        HeaderPanel.IsVisible = false;
+        Divider.IsVisible = false;
+        PackFilterBox.IsVisible = false;
+        FilterBar.Margin = new Thickness(0, 0, 0, 6);
+        ChipRow.Margin = new Thickness(0, 4, 0, 12);
+        ContentSearchBar.Margin = new Thickness(0, 0, 0, 12);
+        ListArea.Margin = new Thickness(0, 0, 0, 12);
+        ToolTip.SetTip(SearchInFilesButton, "Search inside every config and script in this instance");
+        if (ConfigHubService.NoDefaultConfigsReason(scope.Loader) is not null) DefaultsButton.IsVisible = false;
+    }
 
     public void OnShown()
     {
@@ -141,19 +181,23 @@ public partial class ConfigsPage : UserControl, IShellPage, IRefreshable
         {
             // Shows the remembered scan first (first load only), then re-reads every instance. Without
             // force (a reopen) this is quiet: nothing moves unless the walk runs long or finds a change.
-            _state.Begin(null, quiet: !force, rowsOnScreen: _rows.Count > 0);
+            _state.Begin(_loadingLine, quiet: !force, rowsOnScreen: _rows.Count > 0);
 
             // ListPacksAsync falls back to its cache or the folders on this PC when the server is
             // unreachable, so this works offline.
             var listed = (await (force ? App.State.Api.ListPacksAsync(ct) : App.State.Api.ListPacksQuickAsync(ct)))
-                .Where(p => !App.State.Settings.IsPackHidden(p.Id))
+                .Where(p => !App.State.Settings.IsPackHidden(p.Id) || p.Id == _scope?.Id)
                 .ToList();
+            // The instance a tab was opened for is listed even when the list does not have it yet.
+            if (_scope is { } pinned && listed.All(p => p.Id != pinned.Id)) listed.Add(pinned);
             _packs = listed.OrderBy(p => p.Name, StringComparer.OrdinalIgnoreCase).ToList();
             RebuildPackFilter();
 
             var packs = _packs;
             var settings = App.State.Settings;
             var folders = App.State.Packs;
+            // A tab shows one instance's edits, so only that one is hashed.
+            var tracked = _scope is { } only ? packs.Where(p => p.Id == only.Id).ToList() : packs;
 
             // First load only; later loads already have rows on screen.
             if (!force && !_scanned)
@@ -164,13 +208,13 @@ public partial class ConfigsPage : UserControl, IShellPage, IRefreshable
                 {
                     // Stored answers only: nothing is hashed or written before the first frame.
                     var rememberedEdits = await Task.Run(() => ConfigEditTracker.Evaluate(
-                        packs, remembered.Files, folders, rehash: false, null, ct), ct);
+                        tracked, remembered.Files, folders, rehash: false, null, ct), ct);
                     Apply(remembered, rememberedEdits);
                     _note = remembered.ScannedUtc is { } when && PackListCache.Describe(when) is { } age
                         ? $"Scanned {age}. Re-reading every instance now."
                         : null;
                     Refresh();
-                    _state.Begin(null, quiet: true, rowsOnScreen: true);
+                    _state.Begin(_loadingLine, quiet: true, rowsOnScreen: true);
                 }
             }
 
@@ -179,7 +223,7 @@ public partial class ConfigsPage : UserControl, IShellPage, IRefreshable
             var (result, edits) = await Task.Run(() =>
             {
                 var scan = ConfigHubService.Rescan(packs, folders, settings, force, progress, ct);
-                return (scan, ConfigEditTracker.Evaluate(packs, scan.Files, folders, rehash: true, editProgress, ct));
+                return (scan, ConfigEditTracker.Evaluate(tracked, scan.Files, folders, rehash: true, editProgress, ct));
             }, ct);
 
             Apply(result, edits);
@@ -239,7 +283,7 @@ public partial class ConfigsPage : UserControl, IShellPage, IRefreshable
     }
 
     /// <summary>The instance whose files are listed, or null for all of them.</summary>
-    private Guid? SelectedPackId => (PackFilterBox.SelectedItem as ConfigPackItem)?.Id;
+    private Guid? SelectedPackId => _scope?.Id ?? (PackFilterBox.SelectedItem as ConfigPackItem)?.Id;
 
     /// <summary>The instance a new file is created in, or whose folder the toolbar opens: the filtered one,
     /// or the first instance when the filter is on "All".</summary>
@@ -496,6 +540,15 @@ public partial class ConfigsPage : UserControl, IShellPage, IRefreshable
     private string ScopeLabel(int scopeCount)
     {
         if (_packs.Count == 0) return "";
+        if (_scope is { } pinned)
+        {
+            // Only this instance's paths: a difference between two other instances is not news here.
+            var mine = _scan.Where(e => e.PackId == pinned.Id).Select(e => e.RelativePath)
+                            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+            var differs = mine.Count(rel => _groupStates.GetValueOrDefault(rel) == GroupState.Differs);
+            return $"{scopeCount:N0} file(s) in this instance" +
+                   (differs > 0 ? $" · {differs:N0} differ from another instance" : "");
+        }
         var differing = _groupStates.Count(kv => kv.Value == GroupState.Differs);
         return (SelectedPackId is { } id
                    ? $"{scopeCount:N0} file(s) in {PackName(id)}"
@@ -541,7 +594,9 @@ public partial class ConfigsPage : UserControl, IShellPage, IRefreshable
         else
         {
             _emptyTitle = "No config files here yet";
-            _emptyBody = "None of your instances has a config, kubejs or defaultconfigs folder yet. " +
+            _emptyBody = _scope is not null
+                ? "This instance has no config, kubejs or defaultconfigs folder yet. That is normal until it has been launched once."
+                : "None of your instances has a config, kubejs or defaultconfigs folder yet. " +
                          "That is normal until an instance has been launched or synced once.";
         }
     }
@@ -984,6 +1039,7 @@ public partial class ConfigsPage : UserControl, IShellPage, IRefreshable
 
     private void SaveFilter()
     {
+        if (_scope is not null) return;
         try
         {
             App.State.Settings.ConfigHubLastFilter =
