@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Checks what a shared pack's download keeps and replaces: the real PackFolderService and
+       ApiClient against a fake launcher server on this machine that plays an owner uploading new
+       versions, while the test plays the player changing settings and switching mods off. Nothing
+       here talks to the real server or touches the real launcher's profile. Run: dotnet run. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>cl-sync-check</AssemblyName>
+    <RootNamespace>CloudLauncher.SyncCheck</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\CloudLauncher\CloudLauncher.csproj" />
+  </ItemGroup>
+
+</Project>

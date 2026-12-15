@@ -3,6 +3,25 @@
 Version numbers went from 1.8.3 back to 0.8.4. Launchers on 1.x are offered the 0.x releases
 as 1.x so they keep updating; after 0.x the next major version is 2.0.
 
+## 0.9.22 - 2026-12-15
+
+Both launchers.
+
+- Settings stay the way you left them in a pack someone else owns. Update Before Play put every
+  file of the pack back to the owner's copy, so anything you changed in game that a mod keeps in
+  config/ was gone at the next start. An update now brings only what the owner changed since your
+  last one: a file you changed stays yours until the owner changes that same file. Delete a file to
+  get the pack's copy back.
+- A mod you switched off in someone else's pack stays off after an update, instead of being
+  downloaded again and switched back on.
+- Downloading the shared copy over an upload conflict keeps your changes to files nobody else
+  changed, so uploading again carries them.
+- Instances on Minecraft 26.1 and later start: the launcher gave them Java 8, which stops at once
+  with "Unrecognized option: --enable-native-access". They now get Java 25, downloaded when this
+  PC has none. Minecraft 1.20.5 and 1.20.6 get Java 21 instead of 17.
+- When a Minecraft version's own file asks for a newer Java than the launcher expects, the launcher
+  uses that one, so a later release that moves to a newer Java still starts.
+
 ## 0.9.21 - 2026-12-08
 
 The Linux launcher only; the Windows one stays at 0.9.20.

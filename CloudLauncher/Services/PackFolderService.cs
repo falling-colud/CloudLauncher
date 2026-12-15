@@ -21,6 +21,15 @@ public enum FileLinkOutcome
     Blocked
 }
 
+/// <summary>What <see cref="PackFolderService.DownloadSharedAsync"/> did.</summary>
+/// <param name="Downloaded">Files fetched from the server.</param>
+/// <param name="KeptHere">Files changed on this computer that the server has not changed since the
+/// last sync, left as they are.</param>
+/// <param name="SwitchedHere">Mods the server lists that are switched off (or on) on this computer,
+/// left that way.</param>
+public sealed record SharedDownloadResult(
+    int Downloaded, IReadOnlyList<string> KeptHere, IReadOnlyList<string> SwitchedHere);
+
 public sealed class PackFolderService(AppSettings settings, ApiClient api)
 {
     private PackAssetService? _assets;
@@ -521,6 +530,57 @@ public sealed class PackFolderService(AppSettings settings, ApiClient api)
         File.WriteAllText(path, System.Text.Json.JsonSerializer.Serialize(paths.ToList()));
     }
 
+    // ── what the server held at the last sync ────────────────────────────────
+
+    /// <summary>The server's hash of every file at this computer's last sync, so a download can
+    /// tell a file the server changed since from one changed here.</summary>
+    /// <remarks>Kept beside <c>.sync-manifest.json</c> rather than in it: that file stays a plain
+    /// list of paths, which tools outside the launcher read and write.</remarks>
+    private string SyncedHashesPath(Guid packId) =>
+        Path.Combine(PackRoot(packId), ".sync-hashes.json");
+
+    private sealed record SyncedHashes(long Version, Dictionary<string, string>? Files);
+
+    /// <summary>Path to hash as the server had them at the last sync, or null when there is no
+    /// record for the version this computer last synced (a launcher before 0.9.22 made that sync,
+    /// or a tool uploaded without writing one).</summary>
+    private Dictionary<string, string>? LoadSyncedHashes(Guid packId)
+    {
+        try
+        {
+            var path = SyncedHashesPath(packId);
+            if (!File.Exists(path)) return null;
+            var stored = System.Text.Json.JsonSerializer.Deserialize<SyncedHashes>(File.ReadAllText(path));
+            if (stored?.Files is null) return null;
+            if (!settings.PackSyncedVersion.TryGetValue(packId, out var version) || version != stored.Version)
+                return null;
+            // Built by hand: paths that differ only in case are legal on the server.
+            var map = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var (rel, hash) in stored.Files)
+                if (!string.IsNullOrEmpty(rel) && IsSha256Hex(hash)) map.TryAdd(rel, hash);
+            return map;
+        }
+        catch { return null; }
+    }
+
+    private void SaveSyncedHashes(Guid packId, long version, IEnumerable<ManifestEntry> entries)
+    {
+        try
+        {
+            var files = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var e in entries) files.TryAdd(e.RelativePath, e.Hash.ToLowerInvariant());
+            var path = SyncedHashesPath(packId);
+            var tmp = path + ".tmp";
+            File.WriteAllText(tmp, System.Text.Json.JsonSerializer.Serialize(new SyncedHashes(version, files)));
+            File.Move(tmp, path, overwrite: true);
+        }
+        catch (Exception ex)
+        {
+            // Without the record the next download falls back to the version and file times.
+            AppLog.LogError("sync", ex);
+        }
+    }
+
     // ── sync ─────────────────────────────────────────────────────────────────
 
     /// <summary>
@@ -632,15 +692,22 @@ public sealed class PackFolderService(AppSettings settings, ApiClient api)
         var commit = await api.CommitUploadAsync(packId, new BeginUploadRequest(baseVersion, entries), ct);
         Report($"Committed {entries.Count} file(s). New manifest version: {commit.NewVersion}");
         SaveSyncManifestLock(packId, entries.Select(e => e.RelativePath));
+        SaveSyncedHashes(packId, commit.NewVersion, entries);
         ProgressHub.Clear(packId);
         return commit.NewVersion;
     }
 
+    /// <summary>
+    /// Brings game/ up to the server's copy of the pack: what the server changed since this
+    /// computer's last sync comes down, and what was changed only here stays (a setting changed in
+    /// game, a config edited by hand, a mod switched off). A file changed on both sides takes the
+    /// server's copy; a missing file is always fetched, so deleting one gets the pack's copy back.
+    /// </summary>
     /// <param name="job">
     /// The pausable job this download belongs to, when one is driving it. Stopping it rolls back
     /// the files that were not here before; files it replaced keep their new, hash-verified copy.
     /// </param>
-    public async Task DownloadSharedAsync(
+    public async Task<SharedDownloadResult> DownloadSharedAsync(
         Guid packId, IProgress<string>? log, CancellationToken ct = default, PackJob? job = null)
     {
         void Report(string m) { log?.Report(m); AppLog.Log("download", m); }
@@ -717,11 +784,57 @@ public sealed class PackFolderService(AppSettings settings, ApiClient api)
             return map;
         }, ct);
 
+        // What the server held at this computer's last sync. A file that differs here while the
+        // server still has the copy synced then was changed on this computer and stays: an update
+        // brings the owner's changes, it does not undo the player's. Before 0.9.22 every launch
+        // with "update before play" put each changed file back, so every setting a pack ships in
+        // config/ reset itself on the next start.
+        var synced = LoadSyncedHashes(packId);
+        long? lastVersion = settings.PackSyncedVersion.TryGetValue(packId, out var syncedVersion) ? syncedVersion : null;
+        DateTime? lastSyncUtc = null;
+        try
+        {
+            var lockPath = SyncManifestLockPath(packId);
+            if (File.Exists(lockPath)) lastSyncUtc = File.GetLastWriteTimeUtc(lockPath);
+        }
+        catch { /* no time: nothing is taken as changed here on that ground */ }
+
+        bool ChangedHereOnly(ManifestEntry e, string abs)
+        {
+            if (synced is not null)
+                return synced.TryGetValue(e.RelativePath, out var then)
+                    && string.Equals(then, e.Hash, StringComparison.OrdinalIgnoreCase);
+            // No record of the hashes. When the server has not moved since the last sync, every
+            // difference was made here.
+            if (lastVersion == manifest.Version) return true;
+            // Otherwise a file written after the last sync (the sync writes the lock file last) was
+            // changed here; if the server changed it too, this computer's copy wins this once.
+            try { return lastSyncUtc is { } at && File.GetLastWriteTimeUtc(abs) > at; }
+            catch { return false; }
+        }
+
+        // The paths the last sync got from the server: the prune below removes the ones the server
+        // no longer lists, and a twin under one of these names is the server's file, not a rename
+        // made here.
+        var previousServerPaths = LoadSyncManifestLock(packId);
+
+        // A jar switched off here is the same file renamed to ".jar.disabled" (and back), so the
+        // name the server lists can be missing while its twin holds the bytes. A twin the last sync
+        // brought under that name is the owner switching the mod: it is fetched under its new name
+        // and the prune takes the old one away.
+        static string? TwinOf(string rel) =>
+            rel.EndsWith(".jar.disabled", StringComparison.OrdinalIgnoreCase) ? rel[..^".disabled".Length]
+            : rel.EndsWith(".jar", StringComparison.OrdinalIgnoreCase) ? rel + ".disabled"
+            : null;
+
         var total = manifest.Entries.Count;
         var i = 0;
         // Files this download replaced or brought in, so the Config pages take them as the new
         // original rather than as local edits (see ConfigEditTracker.ForgetSynced).
         var replaced = new List<string>();
+        var keptHere = new List<string>();
+        var switchedHere = new List<string>();
+        var downloaded = 0;
         foreach (var e in manifest.Entries)
         {
             ct.ThrowIfCancellationRequested();
@@ -730,7 +843,31 @@ public sealed class PackFolderService(AppSettings settings, ApiClient api)
             if (localByPath.TryGetValue(e.RelativePath, out var localHash) && localHash == e.Hash) continue;
             var abs = SafeResolve(gameDir, e.RelativePath);
             if (abs is null) continue;   // already filtered out above
-            Directory.CreateDirectory(Path.GetDirectoryName(abs)!);
+            if (localHash is not null && ChangedHereOnly(e, abs))
+            {
+                keptHere.Add(e.RelativePath);
+                continue;
+            }
+
+            // Missing under its own name but here under its twin's: the mod was switched off (or on)
+            // here. The same bytes stay as they are; new bytes from the server go into the twin, so
+            // the mod keeps the state the player gave it.
+            var target = abs;
+            if (localHash is null && TwinOf(e.RelativePath) is { } twinRel
+                && !serverPaths.Contains(twinRel) && !previousServerPaths.Contains(twinRel)
+                && SafeResolve(gameDir, twinRel) is { } twinAbs && File.Exists(twinAbs))
+            {
+                string twinHash;
+                await using (var tfs = File.OpenRead(twinAbs))
+                    twinHash = Convert.ToHexString(await SHA256.HashDataAsync(tfs, ct)).ToLowerInvariant();
+                if (string.Equals(twinHash, e.Hash, StringComparison.OrdinalIgnoreCase))
+                {
+                    switchedHere.Add(e.RelativePath);
+                    continue;
+                }
+                target = twinAbs;
+            }
+            Directory.CreateDirectory(Path.GetDirectoryName(target)!);
             Report($"Downloading {i}/{total}: {e.RelativePath}");
             ProgressHub.Report(packId,
                 total == 0 ? 1 : (double)(i - 1) / total,
@@ -740,7 +877,7 @@ public sealed class PackFolderService(AppSettings settings, ApiClient api)
 
             // Download to a temp file, verify its hash, then atomically replace the real file, so a
             // dropped connection or cancel never leaves a half-written file in place of the good copy.
-            var tmp = abs + ".cldownload";
+            var tmp = target + ".cldownload";
             try
             {
                 await using (var src = await api.DownloadBlobAsync(packId, e.Hash, ct))
@@ -764,11 +901,12 @@ public sealed class PackFolderService(AppSettings settings, ApiClient api)
                     throw new IOException(
                         $"Downloaded '{e.RelativePath}' failed integrity check (expected {e.Hash}, got {actualHash}).");
 
-                File.Move(tmp, abs, overwrite: true);
+                File.Move(tmp, target, overwrite: true);
                 replaced.Add(e.RelativePath);
+                downloaded++;
                 // A path that had no local copy is one this download brought in, so a stop can
                 // take it back out. A replaced file stays: its new copy is complete and verified.
-                if (localHash is null) job?.TrackCreatedFile(abs);
+                if (localHash is null && target == abs) job?.TrackCreatedFile(abs);
             }
             catch
             {
@@ -786,7 +924,6 @@ public sealed class PackFolderService(AppSettings settings, ApiClient api)
         // Remove game/ files that were previously server-managed but are no longer on the server.
         // We only remove files we know came from the server (tracked in the sync lock file)
         // to avoid deleting the user's own local files.
-        var previousServerPaths = LoadSyncManifestLock(packId);
         foreach (var rel in previousServerPaths)
         {
             if (serverPaths.Contains(rel)) continue;
@@ -814,7 +951,14 @@ public sealed class PackFolderService(AppSettings settings, ApiClient api)
             Report($"Removed (no longer on server): {rel}");
         }
 
+        if (keptHere.Count > 0)
+            Report($"Kept {keptHere.Count} file(s) changed on this computer that the server has not changed "
+                + $"(delete one to get the pack's copy back): {SampleOf(keptHere)}");
+        if (switchedHere.Count > 0)
+            Report($"Left {switchedHere.Count} mod(s) switched the way they are on this computer: {SampleOf(switchedHere)}");
+
         SaveSyncManifestLock(packId, manifest.Entries.Select(e => e.RelativePath));
+        SaveSyncedHashes(packId, manifest.Version, manifest.Entries);
         ConfigEditTracker.ForgetSynced(PackRoot(packId), replaced);
         // Drop the cached mods.json / plans.json so the synced flags, categories and planning boards
         // are read from disk next time instead of being overwritten by stale in-memory copies.
@@ -826,7 +970,12 @@ public sealed class PackFolderService(AppSettings settings, ApiClient api)
         settings.PackSyncedVersion[packId] = manifest.Version;
         settings.Save();
         _assets?.ApplyFromSharedFolder(packId);
+        return new SharedDownloadResult(downloaded, keptHere, switchedHere);
     }
+
+    /// <summary>The first few paths of a list for one log line.</summary>
+    private static string SampleOf(List<string> paths) =>
+        string.Join(", ", paths.Take(8).Select(Printable)) + (paths.Count > 8 ? $" and {paths.Count - 8} more" : "");
 
     private static async Task CopyWithProgressAsync(
         Stream source,

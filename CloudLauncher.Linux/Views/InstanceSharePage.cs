@@ -1092,9 +1092,12 @@ public sealed class InstanceSharePage : UserControl, IShellPage, IRefreshable
         BeginTransferUi("Downloading the shared files.");
         try
         {
-            await App.State.Packs.DownloadSharedAsync(_packId, TransferLog(), cts.Token, job);
+            var result = await App.State.Packs.DownloadSharedAsync(_packId, TransferLog(), cts.Token, job);
             HideConflict();
-            _frame.Note("This instance now matches the shared copy.");
+            var kept = result.KeptHere.Count + result.SwitchedHere.Count;
+            _frame.Note(kept == 0
+                ? "This instance now matches the shared copy."
+                : $"Up to date. Your own changes to {kept:N0} files were kept.");
         }
         catch (OperationCanceledException)
         {
@@ -1187,7 +1190,7 @@ public sealed class InstanceSharePage : UserControl, IShellPage, IRefreshable
         _conflictMore.IsVisible = conflict.TotalDifferences > ConflictRowCap || conflict.PathsTruncated;
         var overwrite = conflict.Paths.Count(p => p.Change == ManifestConflictChange.HashDiffers);
         _conflictAdvice.Text = overwrite > 0
-            ? $"Downloading replaces your copy of the {overwrite} files marked 'different contents' with the server's. If you changed one of them on purpose, copy it somewhere else first - the launcher does not keep a backup of a file a sync replaces."
+            ? $"Downloading keeps your changes to files nobody else changed. Of the {overwrite} files marked 'different contents', one that also changed on the server takes the server's copy: if you changed it on purpose, copy it somewhere else first - the launcher does not keep a backup of a file a sync replaces."
             : "Downloading is safe here: none of the differing files exists on both sides with different contents.";
         _conflictPanel.IsVisible = true;
     }

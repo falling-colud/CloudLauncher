@@ -190,7 +190,7 @@ public partial class SettingsPage : UserControl, IShellPage
     {
         var path = Settings.DefaultJavaPath;
         JavaHint.Text = string.IsNullOrWhiteSpace(path)
-            ? "Each instance uses the Java its Minecraft version needs (8, 17 or 21), downloaded when it is missing. "
+            ? "Each instance uses the Java its Minecraft version needs (8, 17, 21 or 25), downloaded when it is missing. "
               + "An instance can choose its own."
               + (found == 0 ? " No Java is installed on this computer, which is fine." : "")
             : File.Exists(path)

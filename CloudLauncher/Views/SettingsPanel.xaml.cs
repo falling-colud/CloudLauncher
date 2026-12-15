@@ -904,7 +904,7 @@ public partial class SettingsPanel : Page
     {
         var path = App.State.Settings.DefaultJavaPath;
         DefaultJavaHint.Text = string.IsNullOrWhiteSpace(path)
-            ? "Each instance launches with the Java its Minecraft version needs (Java 8, 17 or 21), downloaded on demand."
+            ? "Each instance launches with the Java its Minecraft version needs (Java 8, 17, 21 or 25), downloaded on demand."
             : $"Instances without their own choice launch with {path}.";
     }
 

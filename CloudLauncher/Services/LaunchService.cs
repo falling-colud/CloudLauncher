@@ -12,6 +12,7 @@ using CmlLib.Core.Installer.Forge;
 using CmlLib.Core.Installer.NeoForge;
 using CmlLib.Core.Auth;
 using CmlLib.Core.ProcessBuilder;
+using CmlLib.Core.Version;
 
 namespace CloudLauncher.Services;
 
@@ -231,7 +232,8 @@ public sealed class LaunchService(
             // Bootstrap the game with the Java the Minecraft version itself needs
             // (e.g. Forge 1.12.2's launchwrapper only works on Java 8). If the pack
             // ships the ReLauncher mod it relaunches into its own target JVM afterwards.
-            java = await EnsureJavaExecutableAsync(pack.MinecraftVersion, pack.Id, settings.GetJavaPathFor(pack.Id), Report, ct);
+            var versionFileJava = await VersionFileJavaMajorAsync(launcher, versionId, ct);
+            java = await EnsureJavaExecutableAsync(pack.MinecraftVersion, pack.Id, settings.GetJavaPathFor(pack.Id), Report, ct, versionFileJava);
         }
         catch
         {
@@ -1207,7 +1209,7 @@ public sealed class LaunchService(
         finally { DetectJavaLock.Release(); }
     }
 
-    /// <summary>The Java major a Minecraft version normally runs on (8 / 17 / 21), for the
+    /// <summary>The Java major a Minecraft version normally runs on (8 / 17 / 21 / 25), for the
     /// pickers' labels.</summary>
     public static int RequiredJavaMajorFor(string? mcVersion) => RequiredJavaMajor(mcVersion);
 
@@ -1233,14 +1235,23 @@ public sealed class LaunchService(
     /// <summary>The Java to launch with: the user's choice for the pack (or the launcher default)
     /// when it exists and answers, else the automatic pick for the Minecraft version. A chosen Java
     /// of an unexpected major is still used, with a note in the log.</summary>
+    /// <param name="versionFileJava">The Java major the version's file asks for, when known. It wins
+    /// when it is newer than the one this launcher knows for the version, so a Minecraft release
+    /// that moves to a newer Java still starts.</param>
     private static async Task<JavaSelection> EnsureJavaExecutableAsync(
         string? mcVersion,
         Guid packId,
         string? overridePath,
         Action<string> report,
-        CancellationToken ct)
+        CancellationToken ct,
+        int? versionFileJava = null)
     {
         var required = RequiredJavaMajor(mcVersion);
+        if (versionFileJava is int fromFile && fromFile > required)
+        {
+            report($"Minecraft {mcVersion} asks for Java {fromFile} in its version file; using that instead of Java {required}.");
+            required = fromFile;
+        }
         if (!string.IsNullOrWhiteSpace(overridePath))
         {
             if (!File.Exists(overridePath))
@@ -1521,18 +1532,49 @@ public sealed class LaunchService(
         }
     }
 
+    /// <summary>The Java major Mojang builds a Minecraft version for: 8 up to 1.16, 17 from 1.17
+    /// (which asks for 16 and runs on 17), 21 from 1.20.5, and 25 for the year-numbered releases
+    /// (26.1 on). A version that cannot be read gets 17.</summary>
+    /// <remarks>From 26.1 the first number is the year, so "26.3" must never be read as 1.3: that
+    /// picked Java 8 for every 26.x instance, and Java 8 cannot even start the JVM with the
+    /// arguments those versions pass.</remarks>
     private static int RequiredJavaMajor(string? mcVersion)
     {
-        if (!TryParseMinecraftMinor(mcVersion, out var minor)) return 17;
-        return minor >= 21 ? 21 : minor >= 17 ? 17 : 8;
+        if (!TryParseMinecraftVersion(mcVersion, out var major, out var minor, out var patch)) return 17;
+        if (major != 1) return major >= 26 ? 25 : 17;
+        if (minor > 20 || (minor == 20 && patch >= 5)) return 21;
+        return minor >= 17 ? 17 : 8;
     }
 
-    private static bool TryParseMinecraftMinor(string? mcVersion, out int minor)
+    /// <summary>Reads "1.20.5", "1.20.5-pre1", "26.1.2" or "26.1-snapshot-1" as numbers. A missing
+    /// third number reads as 0.</summary>
+    private static bool TryParseMinecraftVersion(string? mcVersion, out int major, out int minor, out int patch)
     {
-        minor = 0;
+        major = minor = patch = 0;
         if (string.IsNullOrWhiteSpace(mcVersion)) return false;
-        var parts = mcVersion.Split('.', '-', '_');
-        return parts.Length >= 2 && int.TryParse(parts[1], out minor);
+        var parts = mcVersion.Trim().Split('.', '-', '_');
+        if (parts.Length < 2 || !int.TryParse(parts[0], out major) || !int.TryParse(parts[1], out minor))
+            return false;
+        if (parts.Length > 2 && !int.TryParse(parts[2], out patch)) patch = 0;
+        return true;
+    }
+
+    /// <summary>The Java major the version's own file names (looked up through the vanilla
+    /// version a loader builds on), or null when it names none or cannot be read.</summary>
+    private static async Task<int?> VersionFileJavaMajorAsync(MinecraftLauncher launcher, string versionId, CancellationToken ct)
+    {
+        try
+        {
+            var version = await launcher.GetVersionAsync(versionId, ct);
+            var major = version.GetInheritedProperty(v => v.JavaVersion)?.MajorVersion;
+            return int.TryParse(major, out var m) && m > 0 ? m : null;
+        }
+        catch (OperationCanceledException) { throw; }
+        catch (Exception ex)
+        {
+            AppLog.Log("launch", $"Could not read which Java {versionId} asks for: {ex.Message}");
+            return null;
+        }
     }
 
     private static int? TryGetJavaMajor(string javaPath)

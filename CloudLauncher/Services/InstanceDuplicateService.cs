@@ -30,7 +30,7 @@ public sealed class InstanceDuplicateService(
     // world backups, and bookkeeping of the file browser and editor.
     private static readonly HashSet<string> SkippedAtRoot = new(StringComparer.OrdinalIgnoreCase)
     {
-        ".packid", ".sync-manifest.json", "server-run", "shared", "backups", ".trash",
+        ".packid", ".sync-manifest.json", ".sync-hashes.json", "server-run", "shared", "backups", ".trash",
         ".editor-session.json", ".test-scope.json"
     };
 
