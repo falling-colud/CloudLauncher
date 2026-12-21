@@ -60,9 +60,6 @@
                     <Button DockPanel.Dock="Right" Content="Use offline" Click="OnOffline"/>
                     <TextBox x:Name="OfflineNameBox" Margin="0,0,8,0"/>
                 </DockPanel>
-                <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,8,0,0"
-                           Foreground="{DynamicResource TextTertiaryBrush}"
-                           Text="{x:Static svc:MinecraftAccountService.OfflineNeedsMicrosoftReason}"/>
             </StackPanel>
         </slate:SlateBorder>
 

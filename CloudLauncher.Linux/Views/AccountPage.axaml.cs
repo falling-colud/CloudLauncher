@@ -170,13 +170,6 @@ public partial class AccountPage : UserControl, IShellPage
         EmptyState.IsVisible = service.Accounts.Count == 0;
         AccountsList.IsVisible = service.Accounts.Count > 0;
 
-        // The Windows gate: a new offline account needs a Microsoft account here that owns the game.
-        var canAddOffline = service.HasJavaEditionAccount;
-        OfflineNameBox.IsVisible = canAddOffline;
-        AddOfflineButton.IsVisible = canAddOffline;
-        OfflineHint.IsVisible = canAddOffline;
-        OfflineGate.IsVisible = !canAddOffline;
-        OfflineGate.Text = MinecraftAccountService.OfflineNeedsMicrosoftReason;
         OfflineHint.Text = "Any name, for servers in offline mode.";
         UpdateOfflineButton();
         AddMicrosoftButton.IsEnabled = !_busy;

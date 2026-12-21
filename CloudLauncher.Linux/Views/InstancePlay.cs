@@ -155,7 +155,7 @@ public static class InstancePlay
         accountPage.Click += (_, _) => done.TrySetResult(1);
         signIn.Click += (_, _) => done.TrySetResult(2);
         var card = MessageCard.Build("Minecraft Account",
-            "Playing needs a Minecraft account. Sign in with the Microsoft account that owns Minecraft.",
+            "Playing needs a Minecraft account. Sign in with Microsoft, or add an offline account on the Account page.",
             cancel, accountPage, signIn);
         var choice = await MainWindow.Current.ShowCardAsync(card, done.Task, () => done.TrySetResult(0));
 

@@ -185,7 +185,7 @@
                         <StackPanel VerticalAlignment="Center">
                             <TextBlock Text="Offline" FontWeight="SemiBold"/>
                             <TextBlock Style="{StaticResource Caption}"
-                                       Text="Any username, for offline-mode servers. Needs a Microsoft account that owns Minecraft signed in here first."
+                                       Text="Any username, for offline-mode servers."
                                        TextWrapping="Wrap"/>
                         </StackPanel>
                     </DockPanel>

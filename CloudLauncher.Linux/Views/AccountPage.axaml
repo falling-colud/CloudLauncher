@@ -86,7 +86,7 @@
                                     <StackPanel Grid.Column="1" Margin="12,0,0,0" Spacing="2" VerticalAlignment="Center">
                                         <TextBlock Text="No Minecraft Accounts" FontWeight="SemiBold"/>
                                         <TextBlock Classes="caption" TextWrapping="Wrap"
-                                                   Text="Add the Microsoft account that owns Minecraft: Java Edition to play."/>
+                                                   Text="Add a Microsoft account, or an offline one below."/>
                                     </StackPanel>
                                 </Grid>
                             </Panel>
@@ -114,9 +114,6 @@
                                      ToolTip.Tip="3 to 16 characters, the same rules Minecraft uses"/>
                             <Button x:Name="AddOfflineButton" Grid.Column="2" Content="Add Offline" Margin="8,0,0,0"
                                     Click="OnAddOffline"/>
-                            <!-- Instead of the box while no Microsoft account here owns the game. -->
-                            <TextBlock x:Name="OfflineGate" Grid.Column="1" Grid.ColumnSpan="2" Classes="caption"
-                                       TextWrapping="Wrap" VerticalAlignment="Center" IsVisible="False"/>
                         </Grid>
                         <TextBlock x:Name="OfflineHint" Classes="caption" TextWrapping="Wrap" Margin="130,8,0,0"/>
                     </StackPanel>

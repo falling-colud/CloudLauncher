@@ -3,6 +3,13 @@
 Version numbers went from 1.8.3 back to 0.8.4. Launchers on 1.x are offered the 0.x releases
 as 1.x so they keep updating; after 0.x the next major version is 2.0.
 
+## 0.9.23 - 2026-12-21
+
+Both launchers.
+
+- Offline accounts can be added without signing in with Microsoft first. Type a name on the
+  Account page and add it.
+
 ## 0.9.22 - 2026-12-15
 
 Both launchers.

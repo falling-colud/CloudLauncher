@@ -151,45 +151,9 @@ public sealed class MinecraftAccountService
         return existing;
     }
 
-    /// <summary>Why a new offline account cannot be added yet, in one sentence for the screen.</summary>
-    public const string OfflineNeedsMicrosoftReason =
-        "Offline accounts need a Microsoft account signed in here first, because that sign-in shows you own Minecraft: Java Edition.";
-
-    /// <summary>
-    /// True when at least one saved Microsoft account has a Minecraft: Java Edition profile.
-    /// </summary>
-    /// <remarks>
-    /// CmlLib's sign-in only completes for accounts that own the game, since its last step reads the
-    /// Java profile from <c>api.minecraftservices.com/minecraft/profile</c>. So an account counts when
-    /// it has a profile id and CmlLib still holds a session for that profile.
-    /// </remarks>
-    public bool HasJavaEditionAccount => _accounts.Any(HasJavaProfile);
-
-    private bool HasJavaProfile(StoredMinecraftAccount account)
-    {
-        if (account.Kind != MinecraftAccountKind.Microsoft || string.IsNullOrWhiteSpace(account.Uuid))
-            return false;
-        try
-        {
-            var id = string.IsNullOrEmpty(account.MicrosoftAccountIdentifier)
-                ? account.Uuid
-                : account.MicrosoftAccountIdentifier;
-            return GetLoginHandler().AccountManager.GetAccounts().TryGetAccount(id, out var cached)
-                   && cached is JEGameAccount { Profile: { } profile }
-                   && string.Equals(profile.UUID, account.Uuid, StringComparison.OrdinalIgnoreCase);
-        }
-        catch (Exception ex)
-        {
-            AppLog.LogError("accounts.JavaProfile", ex);
-            return false;
-        }
-    }
-
     /// <summary>Add an offline account with the given username. Becomes current.</summary>
-    /// <remarks>A new offline account needs <see cref="HasJavaEditionAccount"/>. One that is already
-    /// saved is selected again, with or without it.</remarks>
-    /// <exception cref="InvalidOperationException">No Microsoft account with Java Edition is signed in,
-    /// and there is no saved offline account with this name.</exception>
+    /// <remarks>No Microsoft account is needed first. A name that is already saved is selected
+    /// again instead of added twice.</remarks>
     public StoredMinecraftAccount AddOffline(string username)
     {
         // Validate the trimmed value, or "  ab " would pass the length check.
@@ -206,9 +170,6 @@ public sealed class MinecraftAccountService
         }
         else
         {
-            if (!HasJavaEditionAccount)
-                throw new InvalidOperationException(OfflineNeedsMicrosoftReason);
-
             existing = new StoredMinecraftAccount
             {
                 Kind = MinecraftAccountKind.Offline,
