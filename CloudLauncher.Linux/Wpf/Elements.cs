@@ -96,7 +96,7 @@ public static class WpfMembers
         public object? ToolTip { get => Avalonia.Controls.ToolTip.GetTip(c); set => Avalonia.Controls.ToolTip.SetTip(c, value); }
         public static AttachedProperty<object?> ToolTipProperty => Avalonia.Controls.ToolTip.TipProperty;
         public Transform? LayoutTransform { get => El.GetLayoutTransform(c); set => El.SetLayoutTransform(c, value); }
-        public bool SnapsToDevicePixels { get => true; set { } }
+        public bool SnapsToDevicePixels { get => El.GetSnaps(c); set => El.SetSnaps(c, value); }
         public bool ForceCursor { get => false; set { } }
         public bool AllowDrop { get => DragDrop.GetAllowDrop(c); set => DragDrop.SetAllowDrop(c, value); }
         public object? FocusVisualStyle { get => c.FocusAdorner; set { if (value is null) c.FocusAdorner = null; } }
@@ -418,7 +418,8 @@ public static class WpfMembers
         public void PushClip(Geometry clip) => Pushed(dc).Push(dc.PushGeometryClip(clip));
         public void PushOpacityLevel(double opacity) => Pushed(dc).Push(dc.PushOpacity(opacity));
         public void PushTransform(Transform transform) => Pushed(dc).Push(dc.PushTransform(transform.Value));
-        public void PushGuidelineSet(GuidelineSet set) => Pushed(dc).Push(null);
+        /// <summary>From here on the element is drawn on whole pixels, though it stands and is cut off where layout put it.</summary>
+        public void PushGuidelineSet(Visual drawn, GuidelineSet set) => Pushed(dc).Push(dc.PushTransform(Matrix.CreateTranslation(CloudLauncher.Wpf.Exact.Shift(drawn))));
         public void Pop() { if (Pushed(dc).TryPop(out var state)) state?.Dispose(); }
         public void DrawRoundedRectangle(IBrush? brush, IPen? pen, Rect rect, double rx, double ry) => dc.DrawRectangle(brush, pen, rect, rx, ry);
     }

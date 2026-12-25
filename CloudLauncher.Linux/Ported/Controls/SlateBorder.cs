@@ -175,7 +175,7 @@ public class SlateBorder : Border
             ? Stepped(tDip, tDip, w - tDip, h - tDip, itl, itr, ibr, ibl, u)
             : null;
 
-        dc.PushGuidelineSet(Guidelines(w, h, u));
+        dc.PushGuidelineSet(this, Guidelines(w, h, u));
         try
         {
             if (shadow)

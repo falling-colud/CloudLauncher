@@ -1,5 +1,5 @@
 <!-- Ported from CloudLauncher/Views/ModPlanView.xaml by tools/linux-port. Do not edit: change that file and run the tool. -->
-<w:UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" xmlns:slate="using:CloudLauncher.Controls" xmlns:local="using:CloudLauncher.Views" x:CompileBindings="False" x:Class="CloudLauncher.Views.ModPlanView" Background="Transparent" Focusable="True">
+<w:UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" xmlns:wsh="using:System.Windows.Shapes" xmlns:slate="using:CloudLauncher.Controls" xmlns:local="using:CloudLauncher.Views" x:CompileBindings="False" x:Class="CloudLauncher.Views.ModPlanView" Background="Transparent" Focusable="True">
     <w:DockPanel>
         
         <w:Grid x:Name="Toolbar" DockPanel.Dock="Top" Margin="0,0,0,10">
@@ -29,7 +29,7 @@
             <w:StackPanel x:Name="ToolbarRight" Orientation="Horizontal" HorizontalAlignment="Right">
                 
                 <w:StackPanel x:Name="SyncBadge" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,14,0" c:El.Visibility="Collapsed" Background="Transparent">
-                    <Ellipse x:Name="SyncDot" Width="7" Height="7" VerticalAlignment="Center" Margin="0,0,6,0" Fill="{DynamicResource TextTertiaryBrush}" />
+                    <wsh:Ellipse x:Name="SyncDot" Width="7" Height="7" VerticalAlignment="Center" Margin="0,0,6,0" Fill="{DynamicResource TextTertiaryBrush}" />
                     <w:TextBlock x:Name="SyncText" Theme="{StaticResource Caption}" VerticalAlignment="Center" Foreground="{DynamicResource TextTertiaryBrush}" />
                 </w:StackPanel>
                 <w:TextBlock x:Name="PlanStatus" Theme="{StaticResource Caption}" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,10,0" MaxWidth="360" TextTrimming="CharacterEllipsis" />

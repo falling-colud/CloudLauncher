@@ -75,7 +75,7 @@ namespace Microsoft.Win32
     }
 }
 
-namespace System.Windows.Shapes { internal static class Here; }
+
 namespace System.Windows.Media.Effects { internal static class Here; }
 namespace System.Windows.Media.Media3D { public abstract class Visual3D : AvaloniaObject; }
 namespace System.Windows.Markup { internal static class Here; }

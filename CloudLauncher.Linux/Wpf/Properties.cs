@@ -132,6 +132,10 @@ namespace CloudLauncher.Wpf
         public static readonly AttachedProperty<Visibility> VisibilityProperty =
             AvaloniaProperty.RegisterAttached<StyledElement, Visibility>("Visibility", typeof(El));
 
+        /// <summary>WPF's SnapsToDevicePixels: the element, and what stands in it, is drawn on whole pixels. The rest is drawn where layout put it,
+        /// its edges soft; see <see cref="Exact"/>.</summary>
+        public static readonly AttachedProperty<bool> SnapsProperty = AvaloniaProperty.RegisterAttached<StyledElement, bool>("Snaps", typeof(El), inherits: true);
+
         public static readonly AttachedProperty<string?> InputGestureTextProperty =
             AvaloniaProperty.RegisterAttached<Control, string?>("InputGestureText", typeof(El));
 
@@ -185,6 +189,8 @@ namespace CloudLauncher.Wpf
                 LayoutScale.Apply((Control)e.Sender, e.NewValue.GetValueOrDefault())));
         }
 
+        public static bool GetSnaps(AvaloniaObject o) => o.GetValue(SnapsProperty);
+        public static void SetSnaps(AvaloniaObject o, bool value) => o.SetValue(SnapsProperty, value);
         public static Avalonia.Controls.Templates.IDataTemplate? GetGroupHeader(AvaloniaObject o) => o.GetValue(GroupHeaderProperty);
         public static void SetGroupHeader(AvaloniaObject o, Avalonia.Controls.Templates.IDataTemplate? value) => o.SetValue(GroupHeaderProperty, value);
         public static string? GetDisplayMember(AvaloniaObject o) => o.GetValue(DisplayMemberProperty);

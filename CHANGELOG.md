@@ -3,6 +3,14 @@
 Version numbers went from 1.8.3 back to 0.8.4. Launchers on 1.x are offered the 0.x releases
 as 1.x so they keep updating; after 0.x the next major version is 2.0.
 
+## 0.9.25 - 2026-12-25
+
+The Linux launcher only; the Windows one stays at 0.9.23.
+
+- Lines, edges and small shapes are drawn the way Windows draws them: dividing lines are as soft,
+  cards and lists fade at the edge where they are cut off, and shapes such as the Discord mark and
+  the arrows of the file tree stand in the same place.
+
 ## 0.9.24 - 2026-12-25
 
 The Linux launcher only; the Windows one stays at 0.9.23.

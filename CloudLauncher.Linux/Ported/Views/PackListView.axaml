@@ -1,5 +1,5 @@
 <!-- Ported from CloudLauncher/Views/PackListView.xaml by tools/linux-port. Do not edit: change that file and run the tool. -->
-<w:Page xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" xmlns:slate="using:CloudLauncher.Controls" xmlns:anim="using:CloudLauncher.Animations" xmlns:views="using:CloudLauncher.Views" x:CompileBindings="False" x:Class="CloudLauncher.Views.PackListView" Title="Instances" Background="{DynamicResource PageBackgroundBrush}">
+<w:Page xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" xmlns:wsh="using:System.Windows.Shapes" xmlns:slate="using:CloudLauncher.Controls" xmlns:anim="using:CloudLauncher.Animations" xmlns:views="using:CloudLauncher.Views" x:CompileBindings="False" x:Class="CloudLauncher.Views.PackListView" Title="Instances" Background="{DynamicResource PageBackgroundBrush}">
     
     <w:Page.Resources>
         
@@ -282,10 +282,10 @@
             
             <w:StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="8,0,0,0">
                 <RadioButton x:Name="LayoutCardsButton" GroupName="PackListLayout" Theme="{StaticResource ToolbarToggleButton}" Margin="0,0,4,0" ToolTip.Tip="Show instances as cards" AutomationProperties.Name="Cards" c:On.Click="OnLayoutCardsClick">
-                    <Path Data="{StaticResource CardsGlyph}" Width="12" Height="12" UseLayoutRounding="True" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}" />
+                    <wsh:Path Data="{StaticResource CardsGlyph}" Width="12" Height="12" c:El.Snaps="True" UseLayoutRounding="True" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}" />
                 </RadioButton>
                 <RadioButton x:Name="LayoutListButton" GroupName="PackListLayout" Theme="{StaticResource ToolbarToggleButton}" Margin="0" ToolTip.Tip="Show instances as a list" AutomationProperties.Name="List" c:On.Click="OnLayoutListClick">
-                    <Path Data="{StaticResource RowsGlyph}" Width="12" Height="12" UseLayoutRounding="True" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}" />
+                    <wsh:Path Data="{StaticResource RowsGlyph}" Width="12" Height="12" c:El.Snaps="True" UseLayoutRounding="True" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}" />
                 </RadioButton>
             </w:StackPanel>
         </w:Grid>

@@ -26,6 +26,7 @@ internal sealed class XamlPort(string win, System.Collections.Concurrent.Concurr
         ["DataGridColumnHeader"] = ("w", "System.Windows.Controls"), ["DataGridTextColumn"] = ("w", "System.Windows.Controls"),
         ["DataGridCheckBoxColumn"] = ("w", "System.Windows.Controls"), ["DataGridComboBoxColumn"] = ("w", "System.Windows.Controls"),
         ["DataGridTemplateColumn"] = ("w", "System.Windows.Controls"), ["ToolTip"] = ("w", "System.Windows.Controls"),
+        ["Path"] = ("wsh", "System.Windows.Shapes"), ["Rectangle"] = ("wsh", "System.Windows.Shapes"), ["Ellipse"] = ("wsh", "System.Windows.Shapes"),
     };
 
     private static readonly HashSet<string> Events = [.. ("Click SelectionChanged TextChanged KeyDown PreviewKeyDown KeyUp PreviewKeyUp "
@@ -37,7 +38,7 @@ internal sealed class XamlPort(string win, System.Collections.Concurrent.Concurr
         + "PreviewTextInput TextInput DropDownOpened DropDownClosed ContextMenuOpening ToolTipOpening RequestNavigate").Split(' ')];
 
     /// <summary>Attributes with no meaning on Linux.</summary>
-    private static readonly HashSet<string> Dropped = [.. ("SnapsToDevicePixels OverridesDefaultStyle NavigationUIVisibility AllowsTransparencyPopup "
+    private static readonly HashSet<string> Dropped = [.. ("OverridesDefaultStyle NavigationUIVisibility AllowsTransparencyPopup "
         + "TextOptions.TextRenderingMode TextOptions.TextFormattingMode TextOptions.TextHintingMode CanContentScroll ScrollViewer.CanContentScroll "
         + "VirtualizingPanel.IsVirtualizing VirtualizingPanel.VirtualizationMode VirtualizingPanel.ScrollUnit VirtualizingPanel.IsVirtualizingWhenGrouping "
         + "VirtualizingStackPanel.IsVirtualizing VirtualizingStackPanel.VirtualizationMode "
@@ -341,6 +342,7 @@ internal sealed class XamlPort(string win, System.Collections.Concurrent.Concurr
             case "Style": return ("Theme", value);
             case "ItemContainerStyle" or "RowStyle" or "CellStyle" or "ColumnHeaderStyle" or "HeaderStyle" or "ElementStyle" or "EditingElementStyle": return (ThemeProperty(name), value);
             case "Visibility": return (C + "El.Visibility", value);
+            case "SnapsToDevicePixels": return (C + "El.Snaps", value.Replace("SnapsToDevicePixels", "(c:El.Snaps)"));
             case "ToolTip" when type is not ("ToolTip" or "Hyperlink"): return ("ToolTip.Tip", value);
             case "ToolTipService.ShowOnDisabled": return ("ToolTip.ShowOnDisabled", value);
             case "ToolTipService.InitialShowDelay": return ("ToolTip.ShowDelay", value);

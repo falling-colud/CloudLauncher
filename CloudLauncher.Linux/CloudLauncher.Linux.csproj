@@ -19,7 +19,7 @@
     <!-- For the text shaper, which gives a tab its width (Wpf/Exact.cs). -->
     <AvaloniaAccessUnstablePrivateApis>true</AvaloniaAccessUnstablePrivateApis>
     <!-- The Linux launcher's own version; it follows the Windows launcher's release numbers. -->
-    <Version>0.9.24</Version>
+    <Version>0.9.25</Version>
     <DefineConstants>$(DefineConstants);CL_LINUX</DefineConstants>
     <ApplicationIcon>..\CloudLauncher\Assets\appicon.ico</ApplicationIcon>
     <!-- Code shared with the Windows launcher carries its own analysers' expectations. -->

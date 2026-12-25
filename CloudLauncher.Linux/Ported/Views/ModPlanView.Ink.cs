@@ -11,7 +11,7 @@ using Colors = Avalonia.Media.Colors;
 using Cursor = Avalonia.Input.Cursor;
 using DashStyle = Avalonia.Media.DashStyle;
 using DrawingContext = Avalonia.Media.DrawingContext;
-using Ellipse = Avalonia.Controls.Shapes.Ellipse;
+using Ellipse = System.Windows.Shapes.Ellipse;
 using FrameworkElement = Avalonia.Controls.Control;
 using Geometry = Avalonia.Media.Geometry;
 using Grid = System.Windows.Controls.Grid;
@@ -28,7 +28,7 @@ using Point = Avalonia.Point;
 using Rect = Avalonia.Rect;
 using RoutedEventArgs = Avalonia.Interactivity.RoutedEventArgs;
 using Separator = Avalonia.Controls.Separator;
-using Shape = Avalonia.Controls.Shapes.Shape;
+using Shape = System.Windows.Shapes.Shape;
 using SolidColorBrush = Avalonia.Media.SolidColorBrush;
 using Style = Avalonia.Styling.ControlTheme;
 using Thickness = Avalonia.Thickness;
@@ -109,7 +109,7 @@ public partial class ModPlanView
     /// the cached layer meanwhile, so dragging them only moves this).</summary>
     private readonly InkSelectionVisual _inkSelectionVisual = new();
 
-    private readonly Avalonia.Controls.Shapes.Path _inkLasso = new() { IsHitTestVisible = false, Visibility = Visibility.Collapsed };
+    private readonly System.Windows.Shapes.Path _inkLasso = new() { IsHitTestVisible = false, Visibility = Visibility.Collapsed };
     private readonly Ellipse _eraserRing = new() { IsHitTestVisible = false, Visibility = Visibility.Collapsed };
 
     /// <summary>Where the pen or the mouse will draw, while it hovers: a dot of the line's own colour and

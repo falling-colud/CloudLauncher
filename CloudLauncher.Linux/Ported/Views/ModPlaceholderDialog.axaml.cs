@@ -3,7 +3,7 @@
 #nullable enable annotations
 using CloudLauncher.Wpf;
 using Brushes = CloudLauncher.Wpf.WpfBrushes;
-using Ellipse = Avalonia.Controls.Shapes.Ellipse;
+using Ellipse = System.Windows.Shapes.Ellipse;
 using FrameworkElement = Avalonia.Controls.Control;
 using Key = Avalonia.Input.Key;
 using KeyEventArgs = Avalonia.Input.KeyEventArgs;

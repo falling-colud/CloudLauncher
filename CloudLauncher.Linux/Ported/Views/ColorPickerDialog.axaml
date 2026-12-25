@@ -1,5 +1,5 @@
 <!-- Ported from CloudLauncher/Views/ColorPickerDialog.xaml by tools/linux-port. Do not edit: change that file and run the tool. -->
-<w:UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" xmlns:slate="using:CloudLauncher.Controls" x:CompileBindings="False" x:Class="CloudLauncher.Views.ColorPickerDialog">
+<w:UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" xmlns:wsh="using:System.Windows.Shapes" xmlns:slate="using:CloudLauncher.Controls" x:CompileBindings="False" x:Class="CloudLauncher.Views.ColorPickerDialog">
     <slate:SlateBorder Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1" CornerRadius="12" Padding="22" Width="380">
         <slate:SlateBorder.Effect>
             <DropShadowDirectionEffect Color="#000000" Opacity="0.55" BlurRadius="28" ShadowDepth="6" />
@@ -17,31 +17,31 @@
                 <slate:SlateBorder Grid.Column="0" CornerRadius="8" ClipToBounds="True" BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1">
                     <w:Canvas x:Name="ShadeCanvas" Background="Transparent" c:On.MouseLeftButtonDown="OnShadeDown" c:On.MouseMove="OnShadeMove" c:On.MouseLeftButtonUp="OnShadeUp" Cursor="Cross">
                         
-                        <Rectangle x:Name="HueFill" Width="{Binding Bounds.Width, ElementName=ShadeCanvas}" Height="{Binding Bounds.Height, ElementName=ShadeCanvas}" />
-                        <Rectangle Width="{Binding Bounds.Width, ElementName=ShadeCanvas}" Height="{Binding Bounds.Height, ElementName=ShadeCanvas}" IsHitTestVisible="False">
-                            <Rectangle.Fill>
+                        <wsh:Rectangle x:Name="HueFill" Width="{Binding Bounds.Width, ElementName=ShadeCanvas}" Height="{Binding Bounds.Height, ElementName=ShadeCanvas}" />
+                        <wsh:Rectangle Width="{Binding Bounds.Width, ElementName=ShadeCanvas}" Height="{Binding Bounds.Height, ElementName=ShadeCanvas}" IsHitTestVisible="False">
+                            <wsh:Rectangle.Fill>
                                 <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,0%">
                                     <GradientStop Offset="0" Color="#FFFFFFFF" />
                                     <GradientStop Offset="1" Color="#00FFFFFF" />
                                 </LinearGradientBrush>
-                            </Rectangle.Fill>
-                        </Rectangle>
-                        <Rectangle Width="{Binding Bounds.Width, ElementName=ShadeCanvas}" Height="{Binding Bounds.Height, ElementName=ShadeCanvas}" IsHitTestVisible="False">
-                            <Rectangle.Fill>
+                            </wsh:Rectangle.Fill>
+                        </wsh:Rectangle>
+                        <wsh:Rectangle Width="{Binding Bounds.Width, ElementName=ShadeCanvas}" Height="{Binding Bounds.Height, ElementName=ShadeCanvas}" IsHitTestVisible="False">
+                            <wsh:Rectangle.Fill>
                                 <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
                                     <GradientStop Offset="0" Color="#00000000" />
                                     <GradientStop Offset="1" Color="#FF000000" />
                                 </LinearGradientBrush>
-                            </Rectangle.Fill>
-                        </Rectangle>
-                        <Ellipse x:Name="ShadeThumb" Width="14" Height="14" IsHitTestVisible="False" Stroke="White" StrokeThickness="2" Fill="Transparent" />
+                            </wsh:Rectangle.Fill>
+                        </wsh:Rectangle>
+                        <wsh:Ellipse x:Name="ShadeThumb" Width="14" Height="14" IsHitTestVisible="False" Stroke="White" StrokeThickness="2" Fill="Transparent" />
                     </w:Canvas>
                 </slate:SlateBorder>
 
                 <slate:SlateBorder Grid.Column="1" Width="26" Margin="12,0,0,0" CornerRadius="8" ClipToBounds="True" BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1">
                     <w:Canvas x:Name="HueCanvas" Cursor="Cross" c:On.MouseLeftButtonDown="OnHueDown" c:On.MouseMove="OnHueMove" c:On.MouseLeftButtonUp="OnHueUp">
-                        <Rectangle Width="{Binding Bounds.Width, ElementName=HueCanvas}" Height="{Binding Bounds.Height, ElementName=HueCanvas}">
-                            <Rectangle.Fill>
+                        <wsh:Rectangle Width="{Binding Bounds.Width, ElementName=HueCanvas}" Height="{Binding Bounds.Height, ElementName=HueCanvas}">
+                            <wsh:Rectangle.Fill>
                                 <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
                                     <GradientStop Offset="0.00" Color="#FFFF0000" />
                                     <GradientStop Offset="0.17" Color="#FFFFFF00" />
@@ -51,8 +51,8 @@
                                     <GradientStop Offset="0.83" Color="#FFFF00FF" />
                                     <GradientStop Offset="1.00" Color="#FFFF0000" />
                                 </LinearGradientBrush>
-                            </Rectangle.Fill>
-                        </Rectangle>
+                            </wsh:Rectangle.Fill>
+                        </wsh:Rectangle>
                         <slate:SlateBorder x:Name="HueThumb" Width="26" Height="4" CornerRadius="2" IsHitTestVisible="False" Background="White" BorderBrush="#60000000" BorderThickness="1" />
                     </w:Canvas>
                 </slate:SlateBorder>

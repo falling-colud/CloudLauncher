@@ -4,7 +4,7 @@
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:c="using:CloudLauncher.Wpf"
-                    xmlns:w="using:System.Windows.Controls"
+                    xmlns:wsh="using:System.Windows.Shapes" xmlns:w="using:System.Windows.Controls"
                     xmlns:wp="using:System.Windows.Controls.Primitives"
                     xmlns:slate="using:CloudLauncher.Controls"
                     xmlns:anim="using:CloudLauncher.Animations"
@@ -19,9 +19,9 @@
         <Setter Property="VerticalContentAlignment" Value="Top"/>
         <Setter Property="Template">
             <ControlTemplate>
-                <w:Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                <w:Border c:El.Snaps="True" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
                           Padding="{TemplateBinding Padding}">
-                    <w:ContentPresenter x:Name="PART_ContentPresenter" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                    <w:ContentPresenter x:Name="PART_ContentPresenter" c:El.Snaps="{TemplateBinding (c:El.Snaps)}" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
                                         RecognizesAccessKey="True" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
                                         VerticalAlignment="{TemplateBinding VerticalContentAlignment}"><w:ContentPresenter.DataTemplates><c:AccessWords/></w:ContentPresenter.DataTemplates></w:ContentPresenter>
                 </w:Border>
@@ -46,7 +46,7 @@
         <Setter Property="Template">
             <ControlTemplate>
                 <w:Grid>
-                    <slate:SlateBorder x:Name="border" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                    <slate:SlateBorder x:Name="border" c:El.Snaps="True" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
                                        BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="6">
                         <w:Grid>
                             <w:Border Background="Transparent" Padding="0,0,10,0" Cursor="Hand">
@@ -91,7 +91,7 @@
         <Setter Property="FocusAdorner" Value="{x:Null}"/>
         <Setter Property="Template">
             <ControlTemplate>
-                <slate:SlateBorder x:Name="border" Background="{TemplateBinding Background}" CornerRadius="4" Padding="{TemplateBinding Padding}">
+                <slate:SlateBorder x:Name="border" c:El.Snaps="True" Background="{TemplateBinding Background}" CornerRadius="4" Padding="{TemplateBinding Padding}">
                     <w:ContentPresenter x:Name="PART_ContentPresenter" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
                                       HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"
                                       FontFamily="{TemplateBinding FontFamily}" FontSize="{TemplateBinding FontSize}" Foreground="{TemplateBinding Foreground}"/>
@@ -115,17 +115,17 @@
         <Setter Property="Template">
             <ControlTemplate>
                 <w:StackPanel Orientation="Horizontal" Background="Transparent">
-                    <slate:SlateBorder x:Name="box" Width="20" Height="20" Background="{DynamicResource InputBrush}"
+                    <slate:SlateBorder x:Name="box" c:El.Snaps="True" Width="20" Height="20" Background="{DynamicResource InputBrush}"
                                        BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1" CornerRadius="4" VerticalAlignment="Center">
                         <w:Grid>
                             <!--  Two checks, one per look: the stroked tick in Classic, the pixel icon set's in Slate.  -->
                             <w:Grid x:Name="check" IsVisible="False" RenderTransformOrigin="50%,50%">
-                                <Path Data="M 3 9 L 7 13 L 15 5" Stroke="{DynamicResource TextOnAccentBrush}" StrokeThickness="2" StrokeLineCap="Round"
+                                <wsh:Path Data="M 3 9 L 7 13 L 15 5" Stroke="{DynamicResource TextOnAccentBrush}" StrokeThickness="2" StrokeLineCap="Round"
                                       StrokeJoin="Round" IsVisible="{Binding !IsSlate, Source={x:Static svc:LookState.Current}}"/>
                                 <w:TextBlock Text="&#xE73E;" FontFamily="{DynamicResource IconFont}" FontSize="16" Foreground="{DynamicResource TextOnAccentBrush}"
                                            HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding IsSlate, Source={x:Static svc:LookState.Current}}"/>
                             </w:Grid>
-                            <Rectangle x:Name="dash" Width="10" Height="2" IsVisible="False" Fill="{DynamicResource TextOnAccentBrush}"
+                            <wsh:Rectangle x:Name="dash" c:El.Snaps="True" Width="10" Height="2" IsVisible="False" Fill="{DynamicResource TextOnAccentBrush}"
                                        HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </w:Grid>
                     </slate:SlateBorder>
@@ -153,7 +153,7 @@
             <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
         </Style>
-        <Style Selector="^:indeterminate /template/ Rectangle#dash"><Setter Property="IsVisible" Value="True"/></Style>
+        <Style Selector="^:indeterminate /template/ wsh|Rectangle#dash"><Setter Property="IsVisible" Value="True"/></Style>
         <Style Selector="^:pointerover /template/ slate|SlateBorder#box"><Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/></Style>
         <Style Selector="^:disabled">
             <Setter Property="Foreground" Value="{DynamicResource TextDisabledBrush}"/>
@@ -212,15 +212,15 @@
 
     <ControlTheme x:Key="ScrollBarRepeatButton" TargetType="RepeatButton">
         <Setter Property="Focusable" Value="False"/>
-        <Setter Property="Template"><ControlTemplate><Border Background="Transparent"/></ControlTemplate></Setter>
+        <Setter Property="Template"><ControlTemplate><w:Border Background="Transparent"/></ControlTemplate></Setter>
     </ControlTheme>
 
     <ControlTheme x:Key="ScrollBarThumb" TargetType="Thumb">
         <Setter Property="Template">
             <ControlTemplate>
-                <Border Background="Transparent">
+                <w:Border Background="Transparent">
                     <slate:SlateBorder x:Name="thumb" Background="{DynamicResource ScrollThumbBrush}" CornerRadius="4" Margin="2"/>
-                </Border>
+                </w:Border>
             </ControlTemplate>
         </Setter>
         <Style Selector="^:pointerover /template/ slate|SlateBorder#thumb"><Setter Property="Background" Value="{DynamicResource ScrollThumbHoverBrush}"/></Style>
@@ -232,14 +232,14 @@
             <Setter Property="Width" Value="10"/>
             <Setter Property="Template">
                 <ControlTemplate>
-                    <Border Background="Transparent">
+                    <w:Border Background="Transparent">
                         <Track Orientation="Vertical" IsDirectionReversed="True" Minimum="{TemplateBinding Minimum}" Maximum="{TemplateBinding Maximum}"
                                Value="{TemplateBinding Value, Mode=TwoWay}" ViewportSize="{TemplateBinding ViewportSize}">
                             <Track.DecreaseButton><RepeatButton x:Name="PART_PageUpButton" Theme="{StaticResource ScrollBarRepeatButton}"/></Track.DecreaseButton>
                             <Track.IncreaseButton><RepeatButton x:Name="PART_PageDownButton" Theme="{StaticResource ScrollBarRepeatButton}"/></Track.IncreaseButton>
                             <Thumb Theme="{StaticResource ScrollBarThumb}" MinHeight="9"/>
                         </Track>
-                    </Border>
+                    </w:Border>
                 </ControlTemplate>
             </Setter>
         </Style>
@@ -247,14 +247,14 @@
             <Setter Property="Height" Value="10"/>
             <Setter Property="Template">
                 <ControlTemplate>
-                    <Border Background="Transparent">
+                    <w:Border Background="Transparent">
                         <Track Orientation="Horizontal" Minimum="{TemplateBinding Minimum}" Maximum="{TemplateBinding Maximum}"
                                Value="{TemplateBinding Value, Mode=TwoWay}" ViewportSize="{TemplateBinding ViewportSize}">
                             <Track.DecreaseButton><RepeatButton x:Name="PART_PageUpButton" Theme="{StaticResource ScrollBarRepeatButton}"/></Track.DecreaseButton>
                             <Track.IncreaseButton><RepeatButton x:Name="PART_PageDownButton" Theme="{StaticResource ScrollBarRepeatButton}"/></Track.IncreaseButton>
                             <Thumb Theme="{StaticResource ScrollBarThumb}" MinWidth="9"/>
                         </Track>
-                    </Border>
+                    </w:Border>
                 </ControlTemplate>
             </Setter>
         </Style>
@@ -297,7 +297,7 @@
                     <ScrollViewer x:Name="PART_ScrollViewer" Padding="{TemplateBinding Padding}" Focusable="False"
                                   HorizontalScrollBarVisibility="{TemplateBinding (ScrollViewer.HorizontalScrollBarVisibility)}"
                                   VerticalScrollBarVisibility="{TemplateBinding (ScrollViewer.VerticalScrollBarVisibility)}">
-                        <ItemsPresenter x:Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}"/>
+                        <ItemsPresenter x:Name="PART_ItemsPresenter" c:El.Snaps="{TemplateBinding (c:El.Snaps)}" ItemsPanel="{TemplateBinding ItemsPanel}"/>
                     </ScrollViewer>
                 </slate:SlateBorder>
             </ControlTemplate>
@@ -314,7 +314,7 @@
         <Setter Property="FocusAdorner" Value="{x:Null}"/>
         <Setter Property="Template">
             <ControlTemplate>
-                <slate:SlateBorder x:Name="border" Background="{TemplateBinding Background}" CornerRadius="6" Padding="{TemplateBinding Padding}">
+                <slate:SlateBorder x:Name="border" c:El.Snaps="True" Background="{TemplateBinding Background}" CornerRadius="6" Padding="{TemplateBinding Padding}">
                     <w:ContentPresenter x:Name="PART_ContentPresenter" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
                                       HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
                                       FontFamily="{TemplateBinding FontFamily}" FontSize="{TemplateBinding FontSize}" Foreground="{TemplateBinding Foreground}"/>
@@ -345,7 +345,7 @@
         <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto"/>
         <Setter Property="Template">
             <ControlTemplate>
-                <w:Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                <w:Border c:El.Snaps="True" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
                           Padding="{TemplateBinding Padding}">
                     <w:Grid RowDefinitions="Auto,*">
                         <!--  The titles; moved along by the grid when the rows scroll sideways.  -->
@@ -353,7 +353,7 @@
                         <ScrollViewer x:Name="PART_ScrollViewer" Grid.Row="1" Focusable="False"
                                       HorizontalScrollBarVisibility="{TemplateBinding (ScrollViewer.HorizontalScrollBarVisibility)}"
                                       VerticalScrollBarVisibility="{TemplateBinding (ScrollViewer.VerticalScrollBarVisibility)}">
-                            <ItemsPresenter x:Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}"/>
+                            <ItemsPresenter x:Name="PART_ItemsPresenter" c:El.Snaps="{TemplateBinding (c:El.Snaps)}" ItemsPanel="{TemplateBinding ItemsPanel}"/>
                         </ScrollViewer>
                     </w:Grid>
                 </w:Border>
@@ -388,10 +388,11 @@
     <ControlTheme x:Key="{x:Type w:DataGridRow}" TargetType="w:DataGridRow">
         <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
         <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="c:El.Snaps" Value="True"/>
         <Setter Property="FocusAdorner" Value="{x:Null}"/>
         <Setter Property="Template">
             <ControlTemplate>
-                <w:Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
+                <w:Border c:El.Snaps="True" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
                     <w:ContentPresenter x:Name="PART_ContentPresenter" Content="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}"/>
                 </w:Border>
             </ControlTemplate>
@@ -558,14 +559,14 @@
         <Setter Property="Margin" Value="0,4"/>
         <Setter Property="Height" Value="1"/>
         <Setter Property="Focusable" Value="False"/>
-        <Setter Property="Template"><ControlTemplate><Border Background="{TemplateBinding Background}"/></ControlTemplate></Setter>
+        <Setter Property="Template"><ControlTemplate><w:Border Background="{TemplateBinding Background}"/></ControlTemplate></Setter>
     </ControlTheme>
 
     <!--  The one inside a menu; Rules.axaml gives it to them.  -->
     <ControlTheme x:Key="MenuSeparator" TargetType="Separator">
         <Setter Property="Margin" Value="6,4"/>
         <Setter Property="Focusable" Value="False"/>
-        <Setter Property="Template"><ControlTemplate><Border Height="1" Background="{DynamicResource BorderBrush}"/></ControlTemplate></Setter>
+        <Setter Property="Template"><ControlTemplate><w:Border c:El.Snaps="True" Height="1" Background="{DynamicResource BorderBrush}"/></ControlTemplate></Setter>
     </ControlTheme>
 
     <!--  The pointer goes through it to what it covers, as on Windows.  -->
@@ -631,7 +632,7 @@
                 <slate:SlateBorder Background="{TemplateBinding Background}" CornerRadius="8" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" ClipToBounds="True">
                     <w:Grid>
                         <Border x:Name="PART_Indicator" Background="{TemplateBinding Foreground}" HorizontalAlignment="Left"/>
-                        <Border x:Name="full" IsVisible="False" Background="{TemplateBinding Foreground}"/>
+                        <w:Border x:Name="full" IsVisible="False" Background="{TemplateBinding Foreground}"/>
                         <w:TextBlock VerticalAlignment="Center" HorizontalAlignment="Center" FontWeight="SemiBold" FontSize="12" Foreground="White"
                                    Text="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}"/>
                     </w:Grid>
@@ -673,7 +674,7 @@
         <Setter Property="Focusable" Value="False"/>
         <Setter Property="Template">
             <ControlTemplate>
-                <Border Background="Transparent"><slate:SlateBorder Background="{DynamicResource AccentBrush}" Height="5" CornerRadius="3"/></Border>
+                <w:Border Background="Transparent"><slate:SlateBorder Background="{DynamicResource AccentBrush}" Height="5" CornerRadius="3"/></w:Border>
             </ControlTemplate>
         </Setter>
     </ControlTheme>
@@ -785,7 +786,7 @@
         <Setter Property="FocusAdorner" Value="{x:Null}"/>
         <Setter Property="Template">
             <ControlTemplate>
-                <Border Background="{TemplateBinding Background}">
+                <w:Border Background="{TemplateBinding Background}">
                     <ScrollViewer x:Name="PART_ScrollViewer" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden">
                         <c:TextLines x:Name="PART_TextPresenter" Text="{TemplateBinding Text, Mode=TwoWay}" CaretIndex="{TemplateBinding CaretIndex}"
                                        SelectionStart="{TemplateBinding SelectionStart}" SelectionEnd="{TemplateBinding SelectionEnd}"
@@ -793,7 +794,7 @@
                                        SelectionBrush="{TemplateBinding SelectionBrush, Converter={x:Static c:Half.Strength}}" CaretBrush="{TemplateBinding CaretBrush}"
                                        VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
                     </ScrollViewer>
-                </Border>
+                </w:Border>
             </ControlTemplate>
         </Setter>
     </ControlTheme>
@@ -810,16 +811,16 @@
         <Setter Property="FocusAdorner" Value="{x:Null}"/>
         <Setter Property="Template">
             <ControlTemplate>
-                <w:Grid Background="Transparent" ColumnDefinitions="Auto,*">
+                <w:Grid c:El.Snaps="True" Background="Transparent" ColumnDefinitions="Auto,*">
                     <w:Border x:Name="box" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
                               Margin="1" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}">
                         <w:Panel>
-                            <Path x:Name="mark" Data="M9.97498,1.22334 L4.6983,9.09834 L4.52164,9.09834 L0,5.19331 L1.27664,3.52165 L4.255,6.08833 L8.33331,0.0000152588 L9.97498,1.22334 Z"
+                            <wsh:Path x:Name="mark" Data="M9.97498,1.22334 L4.6983,9.09834 L4.52164,9.09834 L0,5.19331 L1.27664,3.52165 L4.255,6.08833 L8.33331,0.0000152588 L9.97498,1.22334 Z"
                                   Fill="#212121" Margin="1" Opacity="0" Stretch="None" Width="9.97498" Height="9.09834"/>
-                            <Rectangle x:Name="half" Fill="#212121" Margin="2" Opacity="0"/>
+                            <wsh:Rectangle x:Name="half" Fill="#212121" Margin="2" Opacity="0"/>
                         </w:Panel>
                     </w:Border>
-                    <w:ContentPresenter x:Name="PART_ContentPresenter" Grid.Column="1" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                    <w:ContentPresenter x:Name="PART_ContentPresenter" c:El.Snaps="{TemplateBinding (c:El.Snaps)}" Grid.Column="1" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
                                         Margin="{TemplateBinding Padding}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}">
                         <w:ContentPresenter.DataTemplates><c:AccessWords/></w:ContentPresenter.DataTemplates>
                     </w:ContentPresenter>
@@ -828,11 +829,11 @@
         </Setter>
         <Style Selector="^:pointerover /template/ w|Border#box"><Setter Property="Background" Value="#F3F9FF"/><Setter Property="BorderBrush" Value="#5593FF"/></Style>
         <Style Selector="^:disabled /template/ w|Border#box"><Setter Property="Background" Value="#E6E6E6"/><Setter Property="BorderBrush" Value="#BCBCBC"/></Style>
-        <Style Selector="^:disabled /template/ Path#mark"><Setter Property="Fill" Value="#707070"/></Style>
-        <Style Selector="^:disabled /template/ Rectangle#half"><Setter Property="Fill" Value="#707070"/></Style>
+        <Style Selector="^:disabled /template/ wsh|Path#mark"><Setter Property="Fill" Value="#707070"/></Style>
+        <Style Selector="^:disabled /template/ wsh|Rectangle#half"><Setter Property="Fill" Value="#707070"/></Style>
         <Style Selector="^:pressed /template/ w|Border#box"><Setter Property="Background" Value="#D9ECFF"/><Setter Property="BorderBrush" Value="#3C77DD"/></Style>
-        <Style Selector="^:checked /template/ Path#mark"><Setter Property="Opacity" Value="1"/></Style>
-        <Style Selector="^:indeterminate /template/ Rectangle#half"><Setter Property="Opacity" Value="1"/></Style>
+        <Style Selector="^:checked /template/ wsh|Path#mark"><Setter Property="Opacity" Value="1"/></Style>
+        <Style Selector="^:indeterminate /template/ wsh|Rectangle#half"><Setter Property="Opacity" Value="1"/></Style>
     </ControlTheme>
 
     <!--  A list of a class made from it: the launcher's style is for the plain class only, so it looks as the system's.  -->
@@ -843,11 +844,11 @@
         <Setter Property="FocusAdorner" Value="{x:Null}"/>
         <Setter Property="Template">
             <ControlTemplate>
-                <w:Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Padding="1">
+                <w:Border c:El.Snaps="True" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Padding="1">
                     <ScrollViewer x:Name="PART_ScrollViewer" Padding="{TemplateBinding Padding}" Focusable="False"
                                   HorizontalScrollBarVisibility="{TemplateBinding (ScrollViewer.HorizontalScrollBarVisibility)}"
                                   VerticalScrollBarVisibility="{TemplateBinding (ScrollViewer.VerticalScrollBarVisibility)}">
-                        <ItemsPresenter x:Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}"/>
+                        <ItemsPresenter x:Name="PART_ItemsPresenter" c:El.Snaps="{TemplateBinding (c:El.Snaps)}" ItemsPanel="{TemplateBinding ItemsPanel}"/>
                     </ScrollViewer>
                 </w:Border>
             </ControlTemplate>
@@ -856,6 +857,7 @@
 
     <!--  A list row whose page gives it a style of its own that is not based on the launcher's.  -->
     <ControlTheme x:Key="System.ListBoxItem" TargetType="ListBoxItem">
+        <Setter Property="c:El.Snaps" Value="True"/>
         <Setter Property="Background" Value="Transparent"/>
         <Setter Property="BorderBrush" Value="Transparent"/>
         <Setter Property="BorderThickness" Value="1"/>
@@ -864,7 +866,7 @@
         <Setter Property="FocusAdorner" Value="{x:Null}"/>
         <Setter Property="Template">
             <ControlTemplate>
-                <w:Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                <w:Border x:Name="Bd" c:El.Snaps="True" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
                           Padding="{TemplateBinding Padding}">
                     <w:ContentPresenter x:Name="PART_ContentPresenter" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
                                       HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
@@ -881,8 +883,8 @@
         <Setter Property="FocusAdorner" Value="{x:Null}"/>
         <Setter Property="Template">
             <ControlTemplate>
-                <w:Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
-                    <ScrollViewer Padding="1" Focusable="False" HorizontalScrollBarVisibility="{TemplateBinding (ScrollViewer.HorizontalScrollBarVisibility)}"
+                <w:Border c:El.Snaps="True" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
+                    <ScrollViewer c:El.Snaps="{TemplateBinding (c:El.Snaps)}" Padding="1" Focusable="False" HorizontalScrollBarVisibility="{TemplateBinding (ScrollViewer.HorizontalScrollBarVisibility)}"
                                   VerticalScrollBarVisibility="{TemplateBinding (ScrollViewer.VerticalScrollBarVisibility)}">
                         <ItemsPresenter x:Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}"/>
                     </ScrollViewer>
@@ -898,15 +900,16 @@
         <Setter Property="ClickMode" Value="Press"/>
         <Setter Property="Template">
             <ControlTemplate>
-                <Border Background="Transparent" Padding="5">
-                    <Path x:Name="arrow" Data="M0,0 L0,6 L6,0 z" Fill="White" Stroke="#818181" RenderTransformOrigin="50%,50%" RenderTransform="rotate(135deg)"/>
-                </Border>
+                <w:Border Background="Transparent" Padding="5">
+                    <wsh:Path x:Name="arrow" Data="M0,0 L0,6 L6,0 z" Fill="White" Stroke="#818181" RenderTransformOrigin="3,3" RenderTransform="rotate(135deg)"/>
+                </w:Border>
             </ControlTemplate>
         </Setter>
-        <Style Selector="^:checked /template/ Path#arrow">
+        <Style Selector="^:checked /template/ wsh|Path#arrow">
             <Setter Property="RenderTransform" Value="rotate(180deg)"/><Setter Property="Fill" Value="#595959"/><Setter Property="Stroke" Value="#262626"/>
         </Style>
-        <Style Selector="^:pointerover /template/ Path#arrow"><Setter Property="Stroke" Value="#27C7F7"/><Setter Property="Fill" Value="#CCEEFB"/></Style>
+        <Style Selector="^:pointerover /template/ wsh|Path#arrow"><Setter Property="Stroke" Value="#27C7F7"/><Setter Property="Fill" Value="#CCEEFB"/></Style>
+        <Style Selector="^:checked:pointerover /template/ wsh|Path#arrow"><Setter Property="Stroke" Value="#1CC4F7"/><Setter Property="Fill" Value="#82DFFB"/></Style>
     </ControlTheme>
 
     <ControlTheme x:Key="{x:Type TreeViewItem}" TargetType="TreeViewItem">
@@ -917,8 +920,8 @@
             <ControlTemplate>
                 <w:Grid ColumnDefinitions="Auto,Auto,*" RowDefinitions="Auto,*">
                     <w:Panel MinWidth="19"><ToggleButton x:Name="Expander" Theme="{StaticResource TreeArrow}" IsChecked="{TemplateBinding IsExpanded, Mode=TwoWay}"/></w:Panel>
-                    <w:Border x:Name="Bd" Grid.Column="1" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
-                        <w:ContentPresenter x:Name="PART_HeaderPresenter" Content="{TemplateBinding Header}" ContentTemplate="{TemplateBinding HeaderTemplate}"/>
+                    <w:Border x:Name="Bd" c:El.Snaps="True" Grid.Column="1" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
+                        <w:ContentPresenter x:Name="PART_HeaderPresenter" c:El.Snaps="{TemplateBinding (c:El.Snaps)}" Content="{TemplateBinding Header}" ContentTemplate="{TemplateBinding HeaderTemplate}"/>
                     </w:Border>
                     <ItemsPresenter x:Name="PART_ItemsPresenter" Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" ItemsPanel="{TemplateBinding ItemsPanel}"
                                     IsVisible="{TemplateBinding IsExpanded}"/>
@@ -932,7 +935,7 @@
     <ControlTheme x:Key="{x:Type GridSplitter}" TargetType="GridSplitter">
         <Setter Property="FocusAdorner" Value="{x:Null}"/>
         <Setter Property="Template">
-            <ControlTemplate><Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"/></ControlTemplate>
+            <ControlTemplate><w:Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"/></ControlTemplate>
         </Setter>
     </ControlTheme>
 

@@ -127,7 +127,7 @@ public static class ResizableCard
             strokes.Children.Add(new LineGeometry(new Point(14, offset), new Point(offset, 14)));
         }
 
-        Avalonia.Controls.Shapes.Path glyph = new Avalonia.Controls.Shapes.Path
+        System.Windows.Shapes.Path glyph = new System.Windows.Shapes.Path
         {
             Data = strokes,
             StrokeThickness = 1.4,

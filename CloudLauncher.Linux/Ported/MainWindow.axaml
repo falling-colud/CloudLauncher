@@ -1,5 +1,5 @@
 <!-- Ported from CloudLauncher/MainWindow.xaml by tools/linux-port. Do not edit: change that file and run the tool. -->
-<ww:Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" xmlns:shell="using:System.Windows.Shell" xmlns:anim="using:CloudLauncher.Animations" xmlns:views="using:CloudLauncher.Views" xmlns:svc="using:CloudLauncher.Services" xmlns:slate="using:CloudLauncher.Controls" x:CompileBindings="False" x:Class="CloudLauncher.MainWindow" Title="CloudLauncher" Height="720" Width="1180" MinWidth="780" MinHeight="500" WindowStartupLocation="CenterScreen" Background="{DynamicResource Surface0Brush}" Foreground="{DynamicResource TextPrimaryBrush}" WindowStyle="None" AllowsTransparency="False">
+<ww:Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" xmlns:wsh="using:System.Windows.Shapes" xmlns:shell="using:System.Windows.Shell" xmlns:anim="using:CloudLauncher.Animations" xmlns:views="using:CloudLauncher.Views" xmlns:svc="using:CloudLauncher.Services" xmlns:slate="using:CloudLauncher.Controls" x:CompileBindings="False" x:Class="CloudLauncher.MainWindow" Title="CloudLauncher" Height="720" Width="1180" MinWidth="780" MinHeight="500" WindowStartupLocation="CenterScreen" Background="{DynamicResource Surface0Brush}" Foreground="{DynamicResource TextPrimaryBrush}" WindowStyle="None" AllowsTransparency="False">
 
     <shell:WindowChrome.WindowChrome>
         <shell:WindowChrome CaptionHeight="40" ResizeBorderThickness="6" UseAeroCaptionButtons="False" CornerRadius="0" GlassFrameThickness="0" />
@@ -38,8 +38,8 @@
       <w:Grid>
         
         <w:Grid x:Name="BackdropLayer" IsHitTestVisible="False" ClipToBounds="True">
-            <Rectangle Fill="{DynamicResource BackdropImageBrush}" />
-            <Rectangle Fill="{DynamicResource BackdropScrimBrush}" />
+            <wsh:Rectangle Fill="{DynamicResource BackdropImageBrush}" />
+            <wsh:Rectangle Fill="{DynamicResource BackdropScrimBrush}" />
         </w:Grid>
 
         <w:Grid x:Name="Part1">
@@ -153,7 +153,7 @@
                                     <ColumnDefinition Width="60" />
                                     <ColumnDefinition Width="*" />
                                 </w:Grid.ColumnDefinitions>
-                                <Path Grid.Column="0" Data="{StaticResource DiscordGlyph}" Stretch="Uniform" Width="{DynamicResource NavIconSize}" Height="{DynamicResource NavIconSize}" HorizontalAlignment="Center" VerticalAlignment="Center" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}" />
+                                <wsh:Path Grid.Column="0" Data="{StaticResource DiscordGlyph}" Stretch="Uniform" Width="{DynamicResource NavIconSize}" Height="{DynamicResource NavIconSize}" HorizontalAlignment="Center" VerticalAlignment="Center" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}" />
                                 <w:TextBlock x:Name="NavDiscordLabel" Grid.Column="1" Theme="{StaticResource NavLabel}" Text="Discord" />
                             </w:Grid>
                         </ToggleButton>
@@ -297,9 +297,9 @@
                             <w:Border x:Name="track" Background="{DynamicResource BorderBrush}" Width="1" HorizontalAlignment="Center">
                                 
                                 <w:StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-                                    <Ellipse Width="3" Height="3" Margin="0,2" Fill="{DynamicResource TextTertiaryBrush}" />
-                                    <Ellipse Width="3" Height="3" Margin="0,2" Fill="{DynamicResource TextTertiaryBrush}" />
-                                    <Ellipse Width="3" Height="3" Margin="0,2" Fill="{DynamicResource TextTertiaryBrush}" />
+                                    <wsh:Ellipse Width="3" Height="3" Margin="0,2" Fill="{DynamicResource TextTertiaryBrush}" />
+                                    <wsh:Ellipse Width="3" Height="3" Margin="0,2" Fill="{DynamicResource TextTertiaryBrush}" />
+                                    <wsh:Ellipse Width="3" Height="3" Margin="0,2" Fill="{DynamicResource TextTertiaryBrush}" />
                                 </w:StackPanel>
                             </w:Border>
                             

@@ -350,7 +350,7 @@ namespace System.Windows.Controls
         public Thickness BorderThickness { get => GetValue(BorderThicknessProperty); set => SetValue(BorderThicknessProperty, value); }
         public CornerRadius CornerRadius { get => GetValue(CornerRadiusProperty); set => SetValue(CornerRadiusProperty, value); }
 
-        /// <summary>The size it is drawn with: its edges on whole pixels.</summary>
+        /// <summary>The size it is drawn with; its edges are on whole pixels when it asks for that.</summary>
         public Size RenderSize => CloudLauncher.Wpf.Exact.DrawnSize(this);
 
         protected override Size MeasureOverride(Size availableSize) => LayoutHelper.MeasureChild(Child, availableSize, Padding, BorderThickness);
@@ -363,27 +363,34 @@ namespace System.Windows.Controls
         public override void Render(DrawingContext context)
         {
             var size = RenderSize;
-            if (size.Width <= 0 || size.Height <= 0) return;
-            Thickness t = BorderThickness;
+            var (w, h) = (size.Width, size.Height);
+            if (w <= 0 || h <= 0) return;
+            var t = BorderThickness;
             var r = CornerRadius;
-            var brush = BorderBrush;
-            var bordered = brush is not null && t != default;
-            if (t.IsUniform && r.IsUniform)
+            var (line, fill) = (BorderBrush, Background);
+            var ground = new Rect(t.Left, t.Top, Math.Max(0, w - t.Left - t.Right), Math.Max(0, h - t.Top - t.Bottom));
+            var room = ground.Width > 0 && ground.Height > 0;
+
+            // First the edge, then the ground inside it, as WPF does: where the two share a pixel, the order shows.
+            if (!r.IsUniform || line is not null && (line is not ISolidColorBrush plain || !t.IsUniform && (plain.Color.A < 255 || r.TopLeft > 0)))
             {
-                var half = t.Left / 2;
-                var pen = bordered ? new Pen(brush, t.Left) : null;
-                // The stroke sits inside the element: its middle line is half a border in.
-                context.DrawRectangle(Background, pen, new RoundedRect(new Rect(size).Deflate(half), bordered ? Math.Max(0, r.TopLeft - half) : r.TopLeft));
+                if (line is not null) context.DrawGeometry(line, null, CloudLauncher.Wpf.Shapes2D.Ring(new Rect(size), room ? ground : null, r, t));
+                if (room && fill is not null) context.DrawGeometry(fill, null, CloudLauncher.Wpf.Shapes2D.Ground(ground, r, t));
                 return;
             }
-            var outer = new RoundedRect(new Rect(size), r.TopLeft, r.TopRight, r.BottomRight, r.BottomLeft);
-            if (Background is { } fill) context.DrawRectangle(fill, null, outer);
-            if (!bordered) return;
-            var inside = new Rect(size).Deflate(t);
-            static double In(double radius, double by) => Math.Max(0, radius - by);
-            var inner = new RoundedRect(inside, new Vector(In(r.TopLeft, t.Left), In(r.TopLeft, t.Top)), new Vector(In(r.TopRight, t.Right), In(r.TopRight, t.Top)),
-                new Vector(In(r.BottomRight, t.Right), In(r.BottomRight, t.Bottom)), new Vector(In(r.BottomLeft, t.Left), In(r.BottomLeft, t.Bottom)));
-            context.DrawGeometry(brush, null, new CombinedGeometry(GeometryCombineMode.Exclude, Shapes2D.Rounded(outer), Shapes2D.Rounded(inner)));
+            if (line is not null && t != default)
+            {
+                if (t.IsUniform)
+                    context.DrawRectangle(null, new Pen(line, t.Left), CloudLauncher.Wpf.Shapes2D.Round(new Rect(size).Deflate(t.Left / 2), r.TopLeft));
+                else
+                {
+                    if (t.Left > 0) context.DrawLine(new Pen(line, t.Left), new Point(t.Left / 2, 0), new Point(t.Left / 2, h));
+                    if (t.Right > 0) context.DrawLine(new Pen(line, t.Right), new Point(w - t.Right / 2, 0), new Point(w - t.Right / 2, h));
+                    if (t.Top > 0) context.DrawLine(new Pen(line, t.Top), new Point(0, t.Top / 2), new Point(w, t.Top / 2));
+                    if (t.Bottom > 0) context.DrawLine(new Pen(line, t.Bottom), new Point(0, h - t.Bottom / 2), new Point(w, h - t.Bottom / 2));
+                }
+            }
+            if (room && fill is not null) context.DrawRectangle(fill, null, CloudLauncher.Wpf.Shapes2D.Round(ground, Math.Max(0, r.TopLeft - t.Left / 2)));
         }
     }
 
@@ -504,27 +511,64 @@ namespace CloudLauncher.Wpf
 
     internal static class Shapes2D
     {
-        /// <summary>A rounded rectangle as a shape: Avalonia has no geometry with four different corners.</summary>
-        public static Geometry Rounded(RoundedRect r)
+        /// <summary>A rectangle with round corners as WPF draws it: a corner is no larger than half the rectangle, each way for itself.</summary>
+        public static RoundedRect Round(Rect rect, double radius)
         {
-            var g = new StreamGeometry();
-            using var c = g.Open();
-            var b = r.Rect;
-            c.BeginFigure(new Point(b.X + r.RadiiTopLeft.X, b.Y), true);
-            c.LineTo(new Point(b.Right - r.RadiiTopRight.X, b.Y));
-            Corner(new Point(b.Right, b.Y + r.RadiiTopRight.Y), r.RadiiTopRight);
-            c.LineTo(new Point(b.Right, b.Bottom - r.RadiiBottomRight.Y));
-            Corner(new Point(b.Right - r.RadiiBottomRight.X, b.Bottom), r.RadiiBottomRight);
-            c.LineTo(new Point(b.X + r.RadiiBottomLeft.X, b.Bottom));
-            Corner(new Point(b.X, b.Bottom - r.RadiiBottomLeft.Y), r.RadiiBottomLeft);
-            c.LineTo(new Point(b.X, b.Y + r.RadiiTopLeft.Y));
-            Corner(new Point(b.X + r.RadiiTopLeft.X, b.Y), r.RadiiTopLeft);
-            c.EndFigure(true);
-            return g;
+            var corner = new Vector(Math.Min(radius, rect.Width / 2), Math.Min(radius, rect.Height / 2));
+            return new RoundedRect(rect, corner, corner, corner, corner);
+        }
 
-            void Corner(Point to, Vector radius)
+        /// <summary>A border's edge as one shape. WPF's corner radius is that of the edge's middle: its outer side is rounder, its inner one less.</summary>
+        public static Geometry Ring(Rect outer, Rect? inner, CornerRadius r, Thickness t)
+        {
+            static double Out(double radius, double by) => radius == 0 ? 0 : radius + by / 2;
+            var ring = new StreamGeometry();
+            using var c = ring.Open();
+            c.SetFillRule(FillRule.EvenOdd);
+            Outline(c, outer, new Vector(Out(r.TopLeft, t.Left), Out(r.TopLeft, t.Top)), new Vector(Out(r.TopRight, t.Right), Out(r.TopRight, t.Top)),
+                new Vector(Out(r.BottomRight, t.Right), Out(r.BottomRight, t.Bottom)), new Vector(Out(r.BottomLeft, t.Left), Out(r.BottomLeft, t.Bottom)));
+            if (inner is { } ground) Inside(c, ground, r, t);
+            return ring;
+        }
+
+        /// <summary>What a border's edge leaves for its ground.</summary>
+        public static Geometry Ground(Rect inner, CornerRadius r, Thickness t)
+        {
+            var ground = new StreamGeometry();
+            using var c = ground.Open();
+            Inside(c, inner, r, t);
+            return ground;
+        }
+
+        private static void Inside(StreamGeometryContext c, Rect inner, CornerRadius r, Thickness t)
+        {
+            static double In(double radius, double by) => Math.Max(0, radius - by / 2);
+            Outline(c, inner, new Vector(In(r.TopLeft, t.Left), In(r.TopLeft, t.Top)), new Vector(In(r.TopRight, t.Right), In(r.TopRight, t.Top)),
+                new Vector(In(r.BottomRight, t.Right), In(r.BottomRight, t.Bottom)), new Vector(In(r.BottomLeft, t.Left), In(r.BottomLeft, t.Bottom)));
+        }
+
+        /// <summary>Two corners that do not fit on one side share it by their size.</summary>
+        private static void Outline(StreamGeometryContext c, Rect b, Vector tl, Vector tr, Vector br, Vector bl)
+        {
+            static (double, double) Share(double a, double z, double room) => a + z <= room ? (a, room - z) : (a / (a + z) * room, a / (a + z) * room);
+            var (top0, top1) = Share(tl.X, tr.X, b.Width);
+            var (right0, right1) = Share(tr.Y, br.Y, b.Height);
+            var (bottom0, bottom1) = Share(bl.X, br.X, b.Width);
+            var (left0, left1) = Share(tl.Y, bl.Y, b.Height);
+            c.BeginFigure(new Point(b.X + top0, b.Y), true);
+            c.LineTo(new Point(b.X + top1, b.Y));
+            Corner(new Point(b.Right, b.Y + right0), b.Width - top1, right0);
+            c.LineTo(new Point(b.Right, b.Y + right1));
+            Corner(new Point(b.X + bottom1, b.Bottom), b.Width - bottom1, b.Height - right1);
+            c.LineTo(new Point(b.X + bottom0, b.Bottom));
+            Corner(new Point(b.X, b.Y + left1), bottom0, b.Height - left1);
+            c.LineTo(new Point(b.X, b.Y + left0));
+            Corner(new Point(b.X + top0, b.Y), top0, left0);
+            c.EndFigure(true);
+
+            void Corner(Point to, double x, double y)
             {
-                if (radius.X > 0 && radius.Y > 0) c.ArcTo(to, new Size(radius.X, radius.Y), 0, false, SweepDirection.Clockwise);
+                if (x > 0 && y > 0) c.ArcTo(to, new Size(x, y), 0, false, SweepDirection.Clockwise);
             }
         }
     }

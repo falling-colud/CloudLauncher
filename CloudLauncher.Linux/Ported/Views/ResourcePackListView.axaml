@@ -1,5 +1,5 @@
 <!-- Ported from CloudLauncher/Views/ResourcePackListView.xaml by tools/linux-port. Do not edit: change that file and run the tool. -->
-<w:UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" xmlns:slate="using:CloudLauncher.Controls" xmlns:local="using:CloudLauncher.Views" x:CompileBindings="False" x:Class="CloudLauncher.Views.ResourcePackListView" Background="Transparent">
+<w:UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" xmlns:wsh="using:System.Windows.Shapes" xmlns:slate="using:CloudLauncher.Controls" xmlns:local="using:CloudLauncher.Views" x:CompileBindings="False" x:Class="CloudLauncher.Views.ResourcePackListView" Background="Transparent">
     <w:UserControl.Resources>
         <local:BoolToVisibilityConverter x:Key="BoolVis" />
 
@@ -14,12 +14,12 @@
 <Setter Property="MinHeight" Value="0" />
 <Setter Property="Template"><ControlTemplate TargetType="ToggleButton">
                         <slate:SlateBorder x:Name="Track" Width="36" Height="20" CornerRadius="10" Background="{DynamicResource Surface3Brush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
-                            <Ellipse x:Name="Thumb" Width="14" Height="14" Fill="White" HorizontalAlignment="Left" Margin="3,0,0,0" />
+                            <wsh:Ellipse x:Name="Thumb" Width="14" Height="14" Fill="White" HorizontalAlignment="Left" Margin="3,0,0,0" />
                         </slate:SlateBorder>
                         
                     </ControlTemplate></Setter>
 <Style Selector="^:checked /template/ slate|SlateBorder#Track"><Setter Property="Background" Value="{DynamicResource AccentBrush}" /><Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" /></Style>
-<Style Selector="^:checked /template/ Ellipse#Thumb"><Setter Property="HorizontalAlignment" Value="Right" /><Setter Property="Margin" Value="0,0,3,0" /></Style>
+<Style Selector="^:checked /template/ wsh|Ellipse#Thumb"><Setter Property="HorizontalAlignment" Value="Right" /><Setter Property="Margin" Value="0,0,3,0" /></Style>
 <Style Selector="^:disabled"><Setter Property="Opacity" Value="0.45" /><Setter Property="Cursor" Value="Arrow" /></Style>
 </ControlTheme>
     </w:UserControl.Resources>

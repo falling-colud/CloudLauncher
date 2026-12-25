@@ -18,7 +18,7 @@ internal static class Aliases
         map["Panel"] = "Avalonia.Controls.Panel";
         map["UniformGrid"] = "System.Windows.Controls.Primitives.UniformGrid";
         Same("Avalonia.Controls.Primitives", "ToggleButton ScrollBarVisibility");
-        Same("Avalonia.Controls.Shapes", "Ellipse Rectangle Path Shape");
+        Same("System.Windows.Shapes", "Ellipse Rectangle Path Shape");
         Same("Avalonia.Media", "Color Colors SolidColorBrush FontFamily FontWeight FlowDirection TextAlignment TextTrimming TextWrapping Stretch "
             + "TranslateTransform ScaleTransform RotateTransform TransformGroup Transform LinearGradientBrush ImageBrush GradientStop TileMode Typeface FillRule AlignmentX AlignmentY "
             + "RectangleGeometry EllipseGeometry LineGeometry PathGeometry PathFigure BezierSegment QuadraticBezierSegment CombinedGeometry GeometryCombineMode PenLineJoin PenLineCap "

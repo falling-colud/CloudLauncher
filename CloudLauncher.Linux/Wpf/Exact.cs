@@ -21,6 +21,7 @@ namespace CloudLauncher.Wpf
             /// <summary>Where layout put the element in its parent, and where it was moved to.</summary>
             public Point Real, Shown = new(double.NaN, double.NaN);
             public Size Drawn;
+            public Vector Shift;
             /// <summary>Whether <see cref="Overflow"/> has cut it off.</summary>
             public bool Cut;
         }
@@ -42,8 +43,11 @@ namespace CloudLauncher.Wpf
             if (Watched.TryAdd(top, top)) top.LayoutUpdated += (_, _) => Settle(top);
         }
 
-        /// <summary>The size an element is drawn with: from its left edge's pixel to its right edge's.</summary>
+        /// <summary>The size an element is drawn with: one that is drawn on whole pixels reaches from its left edge's to its right edge's.</summary>
         public static Size DrawnSize(Visual visual) => Places.TryGetValue(visual, out var place) && place.Drawn != default ? place.Drawn : visual.Bounds.Size;
+
+        /// <summary>How far from its place an element with lines of its own to go by is drawn, so that it covers whole pixels.</summary>
+        public static Vector Shift(Visual visual) => Places.TryGetValue(visual, out var place) ? place.Shift : default;
 
         private static void Settle(TopLevel top)
         {
@@ -62,8 +66,8 @@ namespace CloudLauncher.Wpf
             if (bounds.Position != place.Shown) place.Real = bounds.Position;
             if (visual is Layoutable element) Overflow(element, bounds.Size, place);
             var at = real + place.Real * scale;
-            // A text finds its own line of pixels as it is drawn.
-            var to = visual is TextBlock or TextPresenter ? at : Whole(at);
+            var snaps = Snaps(visual);
+            var to = snaps ? Whole(at) : at;
             var moved = (to - shown) / scale;
             if (moved != bounds.Position) SetBounds(visual, new Rect(moved, bounds.Size));
             place.Shown = visual.Bounds.Position;
@@ -71,13 +75,23 @@ namespace CloudLauncher.Wpf
             if (visual is System.Windows.Controls.Border)
             {
                 var end = Whole(at + new Point(bounds.Width, bounds.Height) * inside);
-                var drawn = new Size(Math.Max(0, end.X - to.X) / inside, Math.Max(0, end.Y - to.Y) / inside);
-                if (drawn != place.Drawn) { place.Drawn = drawn; visual.InvalidateVisual(); }
+                var start = Whole(at);
+                var lines = !snaps && HasLines(visual);
+                var drawn = snaps || lines ? new Size(Math.Max(0, end.X - start.X) / inside, Math.Max(0, end.Y - start.Y) / inside) : default;
+                var shift = lines ? (start - at) / inside : default;
+                if (drawn != place.Drawn || shift != place.Shift) { (place.Drawn, place.Shift) = (drawn, shift); visual.InvalidateVisual(); }
             }
             // A drawing that is scaled to its place is not made of whole pixels.
             if (visual is Viewbox) return;
             foreach (var child in visual.GetVisualChildren()) Settle(child, at, to, inside);
         }
+
+        /// <summary>WPF draws on whole pixels what asks for it. All else is drawn where layout put it; a text finds its line of pixels by itself.</summary>
+        private static bool Snaps(Visual visual) => visual is StyledElement element and not (TextBlock or TextPresenter) && El.GetSnaps(element);
+
+        /// <summary>The pixel-cornered border brings lines of its own to go by: only what it draws is moved, not where it is cut off.</summary>
+        private static bool HasLines(Visual visual) => visual is CloudLauncher.Controls.SlateBorder { BorderThickness.IsUniform: true } slate
+            && slate.CornerRadius != default && CloudLauncher.Services.LookState.Current.IsSlate;
 
         /// <summary>An element that is larger than its place: WPF starts it at the left or top edge, where Avalonia centres it, and cuts off
         /// what does not fit.</summary>

@@ -1,8 +1,8 @@
 <!-- Ported from CloudLauncher/Views/ConfigCompareCard.xaml by tools/linux-port. Do not edit: change that file and run the tool. -->
-<w:UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" xmlns:slate="using:CloudLauncher.Controls" xmlns:anim="using:CloudLauncher.Animations" x:CompileBindings="False" x:Class="CloudLauncher.Views.ConfigCompareCard">
+<w:UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" xmlns:wsh="using:System.Windows.Shapes" xmlns:slate="using:CloudLauncher.Controls" xmlns:anim="using:CloudLauncher.Animations" x:CompileBindings="False" x:Class="CloudLauncher.Views.ConfigCompareCard">
     <w:UserControl.Resources>
         
-        <ControlTheme x:Key="DiffTint" TargetType="Rectangle">
+        <ControlTheme x:Key="DiffTint" TargetType="wsh:Rectangle">
 <Setter Property="Fill" Value="Transparent" />
 <Setter Property="Opacity" Value="0.18" />
 <Setter Property="c:Dt.B0" Value="{Binding KindName}" />
@@ -80,7 +80,7 @@
                         <ListBox.ItemTemplate>
                             <DataTemplate>
                                 <w:Grid>
-                                    <Rectangle Theme="{StaticResource DiffTint}" />
+                                    <wsh:Rectangle Theme="{StaticResource DiffTint}" />
                                     <w:DockPanel Margin="6,0">
                                         <w:TextBlock DockPanel.Dock="Left" Text="{Binding LeftNumberLabel}" FontFamily="avares://cloudlauncher/Assets/Fonts#CloudLauncher Console, DejaVu Sans Mono, Liberation Mono, Noto Sans Mono, $Default" FontSize="11" Width="42" TextAlignment="Right" Margin="0,0,8,0" Foreground="{c:Res TextTertiaryBrush}" />
                                         <w:TextBlock DockPanel.Dock="Left" Text="{Binding RightNumberLabel}" FontFamily="avares://cloudlauncher/Assets/Fonts#CloudLauncher Console, DejaVu Sans Mono, Liberation Mono, Noto Sans Mono, $Default" FontSize="11" Width="42" TextAlignment="Right" Margin="0,0,8,0" Foreground="{c:Res TextTertiaryBrush}" />

@@ -154,6 +154,9 @@ internal sealed class CsPort
                 case InvocationExpressionSyntax call when RegisterTyped(call, model) is { } typed:
                     edits.AddRange(typed);
                     break;
+                // What draws does not know there which element it draws.
+                case InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax { Name.Identifier.Text: "PushGuidelineSet" } } lines:
+                    edits.Add(new TextChange(new TextSpan(lines.ArgumentList.OpenParenToken.Span.End, 0), "this, ")); break;
                 case InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax on } when model.GetSymbolInfo(on).Symbol is IMethodSymbol method && IsWpf(method.ContainingType):
                     // WPF's points and rectangles change in place, Avalonia's hand back a new one.
                     if (method is { IsStatic: false, ReturnsVoid: true, ContainingType.IsValueType: true }) edits.Add(new TextChange(on.Name.Span, "Wpf" + method.Name));

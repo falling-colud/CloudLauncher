@@ -1,9 +1,10 @@
-// How letters are drawn. Two things make the same letters look different from Windows, and Avalonia has no setting for either:
+// How letters and cut edges are drawn. Two things make the same letters look different from Windows, and Avalonia has no setting for either:
 //   * it asks Skia for full hinting, which on Linux moves every stem onto whole pixel columns, so strokes grow thicker and the gaps between
 //     letters uneven. Windows fits letters from top to bottom only, which Skia calls slight hinting;
 //   * Skia makes light letters heavier and dark ones thinner, by the brightness of their colour. Windows draws both alike.
 // So the drawing of a run of letters is made here, and what the windows are drawn into is wrapped to paint it in a colour whose brightness
-// Skia cannot tell. Everything else goes on to Avalonia's own drawing unchanged.
+// Skia cannot tell. The wrapping also cuts off what stands over an edge as WPF does: an edge between two pixels fades, where Avalonia takes
+// the nearer one. Everything else goes on to Avalonia's own drawing unchanged.
 using System.Collections.Concurrent;
 using System.Runtime.CompilerServices;
 using Avalonia;
@@ -20,15 +21,14 @@ internal sealed class Letters(IPlatformRenderInterface inner) : IPlatformRenderI
 {
     public static void Install()
     {
-        if (OperatingSystem.IsWindows()) return;
         if (AvaloniaLocator.Current.GetService<IPlatformRenderInterface>() is { } drawing and not Letters)
             AvaloniaLocator.CurrentMutable.Bind<IPlatformRenderInterface>().ToConstant(new Letters(drawing));
     }
 
     // ── the letters ──────────────────────────────────────────────────────────
     private const int Slot = (int)SKFontEdging.Antialias;
-    /// <summary>False once an Avalonia with other insides was met: then letters are drawn its way.</summary>
-    private static bool _works = true;
+    /// <summary>False once an Avalonia with other insides was met: then letters are drawn its way. On Windows Skia draws them well by itself.</summary>
+    private static bool _works = !OperatingSystem.IsWindows();
 
     public IGlyphRunImpl CreateGlyphRun(IGlyphTypeface glyphTypeface, double fontRenderingEmSize, IReadOnlyList<GlyphInfo> glyphInfos, Point baselineOrigin)
     {
@@ -145,11 +145,39 @@ internal sealed class Letters(IPlatformRenderInterface inner) : IPlatformRenderI
         public void Clear(Color color) => inner.Clear(color);
         public void DrawLine(IPen? pen, Point p1, Point p2) => inner.DrawLine(pen, p1, p2);
         public void DrawGeometry(IBrush? brush, IPen? pen, IGeometryImpl geometry) => inner.DrawGeometry(brush, pen, geometry);
-        public void DrawRectangle(IBrush? brush, IPen? pen, RoundedRect rect, BoxShadows boxShadows = default) => inner.DrawRectangle(brush, pen, rect, boxShadows);
+        public void DrawRectangle(IBrush? brush, IPen? pen, RoundedRect rect, BoxShadows boxShadows = default)
+        {
+            if (pen is null && !rect.IsRounded && boxShadows.Count == 0)
+            {
+                Straight(rect.Rect, out var edges);
+                rect = new RoundedRect(edges);
+            }
+            inner.DrawRectangle(brush, pen, rect, boxShadows);
+        }
         public void DrawRectangle(IExperimentalAcrylicMaterial material, RoundedRect rect) => (inner as IDrawingContextWithAcrylicLikeSupport)?.DrawRectangle(material, rect);
         public void DrawRegion(IBrush? brush, IPen? pen, IPlatformRenderInterfaceRegion region) => inner.DrawRegion(brush, pen, region);
         public void DrawEllipse(IBrush? brush, IPen? pen, Rect rect) => inner.DrawEllipse(brush, pen, rect);
-        public void PushClip(Rect clip) => inner.PushClip(clip);
+        public void PushClip(Rect clip)
+        {
+            // A clip with corners, round or not, is the one Skia draws soft.
+            if (Straight(clip, out var edges)) inner.PushClip(edges);
+            else inner.PushClip(new RoundedRect(edges));
+        }
+
+        /// <summary>WPF divides a pixel into eighths each way and takes the ones that start inside a shape. That is how strong an edge between
+        /// two pixels is drawn.</summary>
+        /// <returns>Whether all edges are whole pixels.</returns>
+        private bool Straight(Rect rect, out Rect edges)
+        {
+            edges = rect;
+            var at = inner.Transform;
+            if (at.M12 != 0 || at.M21 != 0 || at.M11 <= 0 || at.M22 <= 0 || !double.IsFinite(rect.Width + rect.Height)) return false;
+            double x = Eighth(rect.X * at.M11 + at.M31), y = Eighth(rect.Y * at.M22 + at.M32), r = Eighth(rect.Right * at.M11 + at.M31), b = Eighth(rect.Bottom * at.M22 + at.M32);
+            edges = new Rect(new Point((x - at.M31) / at.M11, (y - at.M32) / at.M22), new Point((r - at.M31) / at.M11, (b - at.M32) / at.M22));
+            return x == Math.Floor(x) && y == Math.Floor(y) && r == Math.Floor(r) && b == Math.Floor(b);
+
+            static double Eighth(double edge) => Math.Ceiling(Math.Round(edge * 128) / 16) / 8;
+        }
         public void PushClip(RoundedRect clip) => inner.PushClip(clip);
         public void PushClip(IPlatformRenderInterfaceRegion region) => inner.PushClip(region);
         public void PopClip() => inner.PopClip();

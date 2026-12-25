@@ -16,7 +16,7 @@ using DependencyObject = Avalonia.AvaloniaObject;
 using Dock = Avalonia.Controls.Dock;
 using DockPanel = System.Windows.Controls.DockPanel;
 using DrawingContext = Avalonia.Media.DrawingContext;
-using Ellipse = Avalonia.Controls.Shapes.Ellipse;
+using Ellipse = System.Windows.Shapes.Ellipse;
 using FontFamily = Avalonia.Media.FontFamily;
 using FrameworkElement = Avalonia.Controls.Control;
 using Geometry = Avalonia.Media.Geometry;
@@ -38,12 +38,12 @@ using PenLineCap = Avalonia.Media.PenLineCap;
 using Point = Avalonia.Point;
 using QuadraticBezierSegment = Avalonia.Media.QuadraticBezierSegment;
 using Rect = Avalonia.Rect;
-using Rectangle = Avalonia.Controls.Shapes.Rectangle;
+using Rectangle = System.Windows.Shapes.Rectangle;
 using RoutedEventArgs = Avalonia.Interactivity.RoutedEventArgs;
 using RowDefinition = Avalonia.Controls.RowDefinition;
 using ScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility;
 using Separator = Avalonia.Controls.Separator;
-using Shape = Avalonia.Controls.Shapes.Shape;
+using Shape = System.Windows.Shapes.Shape;
 using Size = Avalonia.Size;
 using SizeChangedInfo = Avalonia.Controls.SizeChangedEventArgs;
 using SolidColorBrush = Avalonia.Media.SolidColorBrush;
@@ -168,7 +168,7 @@ public partial class ModPlanView : UserControl
     /// <summary>The links' click target: one invisible path that takes the shape of whichever link is
     /// under the pointer. A wide invisible path per link was a fifth of a big board's frame time, even
     /// at opacity 0.</summary>
-    private Avalonia.Controls.Shapes.Path? _linkHover;
+    private System.Windows.Shapes.Path? _linkHover;
     private PlanEdge? _hoverEdge;
 
     /// <summary>How near a link counts as on it: the 12 px the old per-link targets were.</summary>
@@ -220,14 +220,14 @@ public partial class ModPlanView : UserControl
     private PlanNode? _linkFrom;
     private PlanAnchor? _linkFromAnchor;   // the outline point the drag began on; null when it began on the dot
     private bool _linkPressedInside;       // an outline press that never drags is just a click on that card
-    private Avalonia.Controls.Shapes.Path? _linkPreview;
+    private System.Windows.Shapes.Path? _linkPreview;
     private Point _linkDownAt;
 
     // arrow tool: click the card an arrow starts from, then the card it points to
     private bool _arrowTool;        // toolbar toggle; stays on so a whole map can be connected in one go
     private PlanNode? _arrowFrom;   // start card picked, waiting for the target click
     private PlanAnchor? _arrowFromAnchor;
-    private Avalonia.Controls.Shapes.Path? _arrowPreview;
+    private System.Windows.Shapes.Path? _arrowPreview;
 
     // outline points: near a card's outline, an arrow end pins to the exact spot under the pointer
     private Ellipse? _anchorMarker;
@@ -2985,7 +2985,7 @@ public partial class ModPlanView : UserControl
                         : "Drag to resize the width - height follows the contents"
                     : NoteFolded(node) ? "Drag to resize the width - unfold the note to change its height" : "Drag to resize"
             },
-            Child = new Avalonia.Controls.Shapes.Path
+            Child = new System.Windows.Shapes.Path
             {
                 Data = Geometry.Parse("M 11,3 L 11,11 L 3,11"),
                 Stroke = Res("TextTertiaryBrush"),
@@ -3544,9 +3544,9 @@ public partial class ModPlanView : UserControl
         return (q + normal * 3, normal);
     }
 
-    private Avalonia.Controls.Shapes.Path CreateLinkPreview()
+    private System.Windows.Shapes.Path CreateLinkPreview()
     {
-        Avalonia.Controls.Shapes.Path preview = new Avalonia.Controls.Shapes.Path
+        System.Windows.Shapes.Path preview = new System.Windows.Shapes.Path
         {
             Stroke = Res("AccentBrush"),
             StrokeThickness = 2,
@@ -3866,9 +3866,9 @@ public partial class ModPlanView : UserControl
 
     /// <summary>The shared click target for links (see <see cref="_linkHover"/>). Empty until the pointer
     /// is on a link.</summary>
-    private Avalonia.Controls.Shapes.Path CreateLinkHover()
+    private System.Windows.Shapes.Path CreateLinkHover()
     {
-        Avalonia.Controls.Shapes.Path hit = new Avalonia.Controls.Shapes.Path
+        System.Windows.Shapes.Path hit = new System.Windows.Shapes.Path
         {
             Stroke = Brushes.Black, StrokeThickness = LinkHitPen.Thickness, Cursor = Cursors.Hand, Opacity = 0,
             ToolTip = new ToolTip { Content = "Click to label  ·  right-click to restyle, reverse or remove" }
