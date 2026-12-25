@@ -23,6 +23,9 @@ public static class FakeWorld
 
     public static readonly DateTimeOffset Now = DateTimeOffset.UtcNow;
 
+    /// <summary>Set by the tour: hosted things have versions, teams their members.</summary>
+    public static bool Rich;
+
     public sealed record Instance(Guid Id, string Name, Guid Owner, PackVisibility Visibility, bool IsShared,
         string Mc, LoaderKind Loader, string LoaderVersion, PackPermissions MyPermissions, bool InMyLibrary,
         TimeSpan Age, string Summary,
@@ -122,6 +125,46 @@ public static class FakeWorld
     static ContentBundleSummary BundleSummary(Hosted h) => new(h.Id, h.Kind, Slug(h.Name), h.Name, h.Summary, h.Owner, Name(h.Owner),
         h.Visibility, null, BundleTargets.DefaultFor(h.Kind), "1.21.1", "neoforge", 40 * h.Versions,
         Now - h.Age - TimeSpan.FromDays(60), Now - h.Age, h.MyPermissions, h.Versions);
+
+    static List<T> VersionsOf<T>(Hosted h, Func<Guid, string, string?, string, long, string, DateTimeOffset, T> make) => !Rich ? [] :
+        Enumerable.Range(0, h.Versions).Select(i => h.Versions - i).Select(v => make(G(1000 + v), $"1.{v}.0",
+            v % 3 == 0 ? null : $"- Lanterns no longer fall through ropes\n- **New** in 1.{v}: trapdoors", v == h.Versions ? "beta" : "release",
+            48_213L * v, Slug(h.Name) + $"-1.{v}.0", Now - h.Age - TimeSpan.FromDays(6 * (h.Versions - v)))).ToList();
+
+    static TeamDetail TeamOf(Guid id)
+    {
+        Guid[] who = id == FridayCrew ? [Tobi, Mara, Jun, Sol] : [Ivy, Mara];
+        return new TeamDetail(id, TeamName(id), who[0], Name(who[0]), who.Select(u => new UserSummary(u, Name(u), true)).ToList(), Now - TimeSpan.FromDays(200),
+            who.Select((u, i) => new TeamMemberEntry(u, Name(u), true, Now - TimeSpan.FromDays(200 - 30 * i), i == 0, i == 0 ? TeamRole.Owner : u == Mara && id == BuildTeam ? TeamRole.Admin : TeamRole.Member)).ToList(),
+            1, 0, 1, 0, 1, id == BuildTeam ? TeamRole.Admin : TeamRole.Member, []);
+    }
+
+    static CloudStorageBreakdown Storage() => new(1_310_720_000, 5_368_709_120,
+    [
+        new(CloudStorageKinds.Pack, Hearthstone, "Hearthstone Valley", 612_000_000, 118_000_000, 214),
+        new(CloudStorageKinds.World, G(310), "Valley Survival", 402_000_000, 0, 12),
+        new(CloudStorageKinds.Pack, Skyline, "Skyline Engineering", 96_000_000, 118_000_000, 187),
+        new(CloudStorageKinds.ResourcePack, G(320), "Soft Ores", 41_000_000, 0, 5),
+        new(CloudStorageKinds.Mod, G(301), "Quiet Ambience", 9_400_000, 0, 7),
+        new(CloudStorageKinds.Mod, G(302), "Old Test Mod", 0, 0, 0),
+    ]);
+
+    static ActivityFeedPage Feed()
+    {
+        ActivityFeedEntry One(int n, ActivityKind kind, ActivitySubjectType type, Guid id, string name, Guid who, Guid? to, Guid? team, string? detail, TimeSpan ago) =>
+            new(G(950 + n), kind, type, id, name, who, Name(who), to, to is { } t ? Name(t) : null, team, team is { } x ? TeamName(x) : null, detail, Now - ago);
+        ActivityFeedEntry[] all =
+        [
+            One(1, ActivityKind.InviteSent, ActivitySubjectType.Pack, Hearthstone, "Hearthstone Valley", Mara, Sol, null, "can view and download", TimeSpan.FromHours(5)),
+            One(2, ActivityKind.VersionPublished, ActivitySubjectType.Mod, G(300), "Lantern Tweaks", Mara, null, null, "1.4.0", TimeSpan.FromHours(9)),
+            One(3, ActivityKind.Uploaded, ActivitySubjectType.Pack, DeepDark, "Deep Dark Expedition", Jun, null, null, null, TimeSpan.FromHours(20)),
+            One(4, ActivityKind.Shared, ActivitySubjectType.World, G(310), "Valley Survival", Mara, null, FridayCrew, "can view and download", TimeSpan.FromDays(2)),
+            One(5, ActivityKind.PermissionsChanged, ActivitySubjectType.Pack, Hearthstone, "Hearthstone Valley", Mara, Jun, null, "can upload", TimeSpan.FromDays(3)),
+            One(6, ActivityKind.VisibilityChanged, ActivitySubjectType.ResourcePack, G(320), "Soft Ores", Mara, null, null, "Public", TimeSpan.FromDays(5)),
+            One(7, ActivityKind.MemberAdded, ActivitySubjectType.Team, FridayCrew, "Friday Crew", Tobi, Mara, FridayCrew, "Member", TimeSpan.FromDays(30)),
+        ];
+        return new ActivityFeedPage(all, 0, 50, all.Length);
+    }
 
     static List<PackCollaboratorEntry> Collabs(Hosted h) =>
         h.Collaborators.Select(c => new PackCollaboratorEntry(c.User, Name(c.User), c.P)).ToList();
@@ -242,6 +285,20 @@ public static class FakeWorld
                 };
             case "invitations": return MyInvites();
             case "teams/invitations": return new List<TeamInvitationEntry>();
+            case "launcher/releases" when Rich:
+            case "launcher/linux/releases" when Rich:
+                return new List<LauncherReleaseInfo>
+                {
+                    new("0.9.3", "CloudLauncher-0.9.3.zip", 48_000_000, new string('0', 64), "## Better lists\n\n- Folders for **instances**\n- Fixed the search box losing its text\n- `Ctrl+F` works on every page\n\n### Smaller things\n\n1. Faster start\n2. Less memory", Now - TimeSpan.FromDays(12)),
+                    new("0.9.2", "CloudLauncher-0.9.2.zip", 47_000_000, new string('0', 64), "- Fixed a crash when a mod had no icon", Now - TimeSpan.FromDays(20)),
+                    new("0.9.1", "CloudLauncher-0.9.1.zip", 47_000_000, new string('0', 64), null, Now - TimeSpan.FromDays(31)),
+                };
+            case "auth/options" when Rich: return new AuthOptionsResponse(true, "2026-10-01");
+            case "auth/me/usage" when Rich: return new UserStorageUsage(1_310_720_000, 5_368_709_120);
+            case "auth/me/usage/breakdown" when Rich: return Storage();
+            case "activity/me" when Rich: return Feed();
+            case "settings/default-rules" when Rich:
+                return new DefaultRulesResponse([new("mods/**", PackRuleAction.Shared), new("config/**", PackRuleAction.Shared), new("saves/**", PackRuleAction.Local), new("logs/**", PackRuleAction.Ignored)]);
             case "packs/browse":
             {
                 var items = source switch
@@ -281,23 +338,46 @@ public static class FakeWorld
         {
             switch (parts[0])
             {
+                case "teams" when Rich: return TeamOf(id);
                 case "packs" when Instances.FirstOrDefault(i => i.Id == id) is { } inst: return Detail(inst);
                 case "mods" when HostedItems.FirstOrDefault(h => h.Id == id && h.Family == Fam.Mod) is { } m:
                     return new HostedModDetail(m.Id, Slug(m.Name), m.Name, m.Summary, m.Summary, m.Owner, Name(m.Owner), m.Visibility,
-                        null, "1.21.1", "neoforge", Now - m.Age - TimeSpan.FromDays(60), Now - m.Age, m.MyPermissions, [], Collabs(m), Teams(m));
+                        null, "1.21.1", "neoforge", Now - m.Age - TimeSpan.FromDays(60), Now - m.Age, m.MyPermissions,
+                        VersionsOf(m, (id, v, log, channel, size, file, at) => new HostedModVersionInfo(id, v, log, channel, "blob", size, file + ".jar", "1.21.1", "neoforge", at)), Collabs(m), Teams(m));
                 case "worlds" when HostedItems.FirstOrDefault(h => h.Id == id && h.Family == Fam.World) is { } w:
                     return new SharedWorldDetail(w.Id, Slug(w.Name), w.Name, w.Summary, w.Summary, w.Owner, Name(w.Owner), w.Visibility,
-                        null, "1.21.1", Now - w.Age - TimeSpan.FromDays(60), Now - w.Age, w.MyPermissions, [], Collabs(w), Teams(w));
+                        null, "1.21.1", Now - w.Age - TimeSpan.FromDays(60), Now - w.Age, w.MyPermissions,
+                        VersionsOf(w, (id, v, log, _, size, file, at) => new SharedWorldVersionInfo(id, v, log, "blob", size, file + ".zip", "1.21.1", at)), Collabs(w), Teams(w));
                 case "resourcepacks" when HostedItems.FirstOrDefault(h => h.Id == id && h.Family == Fam.Rp) is { } r:
                     return new HostedResourcePackDetail(r.Id, Slug(r.Name), r.Name, r.Summary, r.Summary, r.Owner, Name(r.Owner), r.Visibility,
-                        null, "1.21.1", Now - r.Age - TimeSpan.FromDays(60), Now - r.Age, r.MyPermissions, [], Collabs(r), Teams(r));
+                        null, "1.21.1", Now - r.Age - TimeSpan.FromDays(60), Now - r.Age, r.MyPermissions,
+                        VersionsOf(r, (id, v, log, channel, size, file, at) => new HostedResourcePackVersionInfo(id, v, log, channel, "blob", size, file + ".zip", "1.21.1", at)), Collabs(r), Teams(r));
                 case "bundles" when HostedItems.FirstOrDefault(h => h.Id == id && h.Family == Fam.Bundle) is { } b:
                     return new ContentBundleDetail(b.Id, b.Kind, Slug(b.Name), b.Name, b.Summary, b.Summary, b.Owner, Name(b.Owner),
                         b.Visibility, null, BundleTargets.DefaultFor(b.Kind), "1.21.1", "neoforge", 40 * b.Versions,
-                        Now - b.Age - TimeSpan.FromDays(60), Now - b.Age, b.MyPermissions, [], Collabs(b), Teams(b),
+                        Now - b.Age - TimeSpan.FromDays(60), Now - b.Age, b.MyPermissions,
+                        VersionsOf(b, (id, v, log, channel, size, file, at) => new ContentBundleVersionInfo(id, v, log, channel, "blob", size, file + ".zip", "1.21.1", "neoforge", at)), Collabs(b), Teams(b),
                         b.ShareLink && b.Owner == Mara ? "tok-link-shaders" : null);
             }
         }
+        if (Rich && parts.Length == 3 && parts[0] == "teams" && Guid.TryParse(parts[1], out var team))
+        {
+            if (parts[2] == "invitations")
+                return new List<TeamInvitationEntry> { new(G(930), team, TeamName(team), null, null, Ivy, "ivy", TeamRole.Member, null, Now - TimeSpan.FromDays(2), Now + TimeSpan.FromDays(5), null, null, true) };
+            if (parts[2] == "shared")
+                return new TeamSharedContent(team, TeamName(team), team == BuildTeam ? TeamRole.Admin : TeamRole.Member,
+                [
+                    new(TeamSharedKind.Pack, FridaySmp, "Friday Night SMP", null, "The server pack for Friday nights.", Tobi, "tobi", null, PackPermissions.ReadOnly, Now - TimeSpan.FromDays(1)),
+                    new(TeamSharedKind.World, G(311), "Skyblock Start", "skyblock-start", "Tobi's skyblock island, before anyone touched it.", Tobi, "tobi", null, PackPermissions.ReadOnly, Now - TimeSpan.FromDays(4)),
+                    new(TeamSharedKind.Bundle, G(331), "Crew Scripts", "crew-scripts", "KubeJS recipes for the Friday pack.", Tobi, "tobi", null, PackPermissions.Contributor, Now - TimeSpan.FromHours(26), BundleKind.KubeJsBundle),
+                ]);
+        }
+        if (Rich && parts is ["packs", _, "sync", "manifest"] && Guid.TryParse(parts[1], out var synced))
+            return new PackManifest(synced, 12, Now - TimeSpan.FromHours(3),
+            [
+                new("mods/lanternpaths-neoforge-1.21.1-1.5.0.jar", new string('a', 64), 49_152), new("mods/copperrails-neoforge-1.21.1-1.4.0.jar", new string('b', 64), 122_880),
+                new("config/copperrails.json", new string('c', 64), 96), new("config/festival.toml", new string('d', 64), 312),
+            ]);
         if (parts.Length == 3 && parts[0] == "packs" && parts[2] == "discord" && Guid.TryParse(parts[1], out var linkedPack))
         {
             lock (DiscordLinks)

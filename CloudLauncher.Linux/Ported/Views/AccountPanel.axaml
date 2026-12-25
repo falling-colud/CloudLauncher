@@ -1,0 +1,118 @@
+<!-- Ported from CloudLauncher/Views/AccountPanel.xaml by tools/linux-port. Do not edit: change that file and run the tool. -->
+<w:Page xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" xmlns:slate="using:CloudLauncher.Controls" xmlns:anim="using:CloudLauncher.Animations" x:CompileBindings="False" x:Class="CloudLauncher.Views.AccountPanel" Title="Account" Background="{DynamicResource PageBackgroundBrush}">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" anim:Animate.SmoothScroll="True">
+        <w:StackPanel Margin="18">
+
+            
+            <slate:SlateBorder Theme="{StaticResource Card}" Margin="0,0,0,16">
+                <w:StackPanel>
+                    <w:DockPanel>
+                        <slate:SlateBorder DockPanel.Dock="Left" Width="56" Height="56" CornerRadius="28" Background="{DynamicResource AccentSoftBrush}" VerticalAlignment="Top" Margin="0,0,16,0">
+                            <w:TextBlock x:Name="ProfileInitial" Text="?" FontSize="24" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource AccentTextBrush}" />
+                        </slate:SlateBorder>
+
+                        
+                        <Button DockPanel.Dock="Right" x:Name="RefreshButton" Theme="{StaticResource IconButton}" Content="" FontFamily="{DynamicResource IconFont}" FontSize="13" VerticalAlignment="Top" c:On.Click="OnRefreshClicked" ToolTip.Tip="Re-read your profile and storage use from the server" />
+
+                        <w:StackPanel VerticalAlignment="Center">
+                            <w:DockPanel>
+                                <slate:SlateBorder DockPanel.Dock="Right" Theme="{StaticResource Pill}" x:Name="VerifiedPill" VerticalAlignment="Center" Margin="10,0,0,0" c:El.Visibility="Collapsed">
+                                    <w:TextBlock x:Name="VerifiedPillText" Theme="{StaticResource PillText}" />
+                                </slate:SlateBorder>
+                                <w:TextBlock x:Name="UsernameLabel" Theme="{StaticResource H2}" Text="Signed out" TextTrimming="CharacterEllipsis" />
+                            </w:DockPanel>
+
+                            <w:TextBlock x:Name="ServerLabel" Theme="{StaticResource Caption}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis" ToolTip.Tip="The CloudLauncher server this launcher talks to" />
+
+                            
+                            <w:TextBlock x:Name="EmailLabel" Theme="{StaticResource Caption}" Margin="0,2,0,0" c:El.Visibility="Collapsed" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextSecondaryBrush}" ToolTip.Tip="The address this account was registered with" />
+
+                            <w:DockPanel Margin="0,8,0,0">
+                                <Button DockPanel.Dock="Right" x:Name="CopyIdButton" Theme="{StaticResource IconButton}" Content="" FontFamily="{DynamicResource IconFont}" FontSize="12" c:On.Click="OnCopyUserId" HorizontalAlignment="Left" Margin="6,0,0,0" ToolTip.Tip="Copy your user ID - paste it when reporting a problem" />
+                                <w:TextBlock x:Name="UserIdLabel" FontFamily="{DynamicResource MonoFont}" FontSize="11" VerticalAlignment="Center" HorizontalAlignment="Left" Foreground="{DynamicResource TextSecondaryBrush}" />
+                            </w:DockPanel>
+
+                            <Button x:Name="ResendVerificationButton" Theme="{StaticResource LinkButton}" Content="Resend verification email" HorizontalAlignment="Left" Margin="0,6,0,0" c:El.Visibility="Collapsed" c:On.Click="OnResendVerification" ToolTip.Tip="Sends the confirmation link again to the address you registered with" />
+                        </w:StackPanel>
+                    </w:DockPanel>
+
+                    
+                    <w:StackPanel x:Name="StorageSection" Margin="0,16,0,0" c:El.Visibility="Collapsed">
+                        <w:Border Height="1" Background="{DynamicResource BorderSubtleBrush}" Margin="0,0,0,14" />
+                        <w:DockPanel Margin="0,0,0,6">
+                            <w:TextBlock DockPanel.Dock="Right" x:Name="StorageLabel" Theme="{StaticResource Caption}" VerticalAlignment="Center" />
+                            <w:TextBlock Text="Server storage" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        </w:DockPanel>
+                        <ProgressBar x:Name="StorageBar" Height="6" Minimum="0" Maximum="100" Background="{DynamicResource Surface3Brush}" Foreground="{DynamicResource AccentTextBrush}" BorderThickness="0" />
+                        <w:TextBlock x:Name="StorageHint" Theme="{StaticResource Caption}" Margin="0,6,0,0" TextWrapping="Wrap" Foreground="{DynamicResource TextTertiaryBrush}" />
+                    </w:StackPanel>
+                </w:StackPanel>
+            </slate:SlateBorder>
+
+            
+            <slate:SlateBorder Theme="{StaticResource Card}" Margin="0,0,0,16">
+                <w:StackPanel>
+                    <w:TextBlock Theme="{StaticResource H3}" Text="Minecraft account" Margin="0,0,0,4" />
+                    <w:TextBlock Theme="{StaticResource Muted}" Text="Required to launch Minecraft. A Microsoft account joins any server. An offline account only joins offline-mode servers." TextWrapping="Wrap" Margin="0,0,0,12" />
+                    <w:DockPanel>
+                        <Button DockPanel.Dock="Right" Content="Manage" Theme="{StaticResource AccentButton}" c:On.Click="OnManageMcAccount" ToolTip.Tip="Add, switch between or remove Minecraft accounts" />
+                        <w:StackPanel VerticalAlignment="Center">
+                            <w:TextBlock x:Name="McAccountLine" Text="(loading)" Foreground="{DynamicResource TextPrimaryBrush}" />
+                            <w:TextBlock x:Name="McAccountKind" Theme="{StaticResource Caption}" Text="" />
+                        </w:StackPanel>
+                    </w:DockPanel>
+                </w:StackPanel>
+            </slate:SlateBorder>
+
+            
+            <slate:SlateBorder Theme="{StaticResource Card}" Margin="0,0,0,16">
+                <w:StackPanel>
+                    <w:TextBlock Theme="{StaticResource H3}" Text="Account" Margin="0,0,0,8" />
+
+                    <w:DockPanel Margin="0,0,0,14">
+                        <Button DockPanel.Dock="Right" x:Name="ChangeUsernameButton" Content="Change username..." c:On.Click="OnChangeUsername" VerticalAlignment="Center" ToolTip.Tip="Pick a new name to sign in with and to be found by" />
+                        <w:TextBlock Theme="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,0,12,0" VerticalAlignment="Center" Text="Your username is how you sign in and how people find you to share." />
+                    </w:DockPanel>
+
+                    <w:DockPanel Margin="0,0,0,14">
+                        <Button DockPanel.Dock="Right" x:Name="ChangePasswordButton" Content="Change password..." c:On.Click="OnChangePassword" VerticalAlignment="Center" ToolTip.Tip="You stay signed in here; every other device is signed out" />
+                        <w:TextBlock Theme="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,0,12,0" VerticalAlignment="Center" Text="Changing your password signs out every other device." />
+                    </w:DockPanel>
+
+                    <w:Border Height="1" Background="{DynamicResource BorderSubtleBrush}" Margin="0,0,0,14" />
+
+                    <w:DockPanel Margin="0,0,0,10">
+                        <Button DockPanel.Dock="Right" x:Name="SignOutButton" Content="Sign out" Theme="{StaticResource DangerButton}" c:On.Click="OnSignOut" VerticalAlignment="Center" ToolTip.Tip="Ends this session on the server and forgets the tokens on this PC" />
+                        <w:TextBlock Theme="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,0,12,0" VerticalAlignment="Center" Text="Sign out of CloudLauncher on this device." />
+                    </w:DockPanel>
+
+                    <w:DockPanel>
+                        <Button DockPanel.Dock="Right" x:Name="SignOutEverywhereButton" Content="Sign out everywhere" Theme="{StaticResource DangerButton}" c:On.Click="OnSignOutEverywhere" VerticalAlignment="Center" ToolTip.Tip="Use this if a machine you signed in on was lost or shared" />
+                        <w:TextBlock Theme="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,0,12,0" VerticalAlignment="Center" Text="Sign out on every device, including this one. Anything still signed in has to sign in again." />
+                    </w:DockPanel>
+                </w:StackPanel>
+            </slate:SlateBorder>
+
+            
+            <slate:SlateBorder Theme="{StaticResource Card}" Margin="0,0,0,16">
+                <w:StackPanel>
+                    <w:TextBlock Theme="{StaticResource H3}" Text="Your data" Margin="0,0,0,8" />
+
+                    <w:DockPanel Margin="0,0,0,14">
+                        <Button DockPanel.Dock="Right" x:Name="DownloadDataButton" Content="Download my data..." c:On.Click="OnDownloadData" VerticalAlignment="Center" ToolTip.Tip="Saves what the server holds about your account as a JSON file" />
+                        <w:TextBlock Theme="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,0,12,0" VerticalAlignment="Center" Text="Get a copy of everything the server holds about your account." />
+                    </w:DockPanel>
+
+                    <w:Border Height="1" Background="{DynamicResource BorderSubtleBrush}" Margin="0,0,0,14" />
+
+                    <w:DockPanel>
+                        <Button DockPanel.Dock="Right" x:Name="DeleteAccountButton" Content="Delete account..." Theme="{StaticResource DangerButton}" c:On.Click="OnDeleteAccount" VerticalAlignment="Center" ToolTip.Tip="Asks for confirmation first" />
+                        <w:TextBlock Theme="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,0,12,0" VerticalAlignment="Center" Text="Delete your account and everything it owns on the server. This cannot be undone." />
+                    </w:DockPanel>
+                </w:StackPanel>
+            </slate:SlateBorder>
+
+            <w:TextBlock x:Name="StatusLabel" Theme="{StaticResource Caption}" TextWrapping="Wrap" Foreground="{DynamicResource TextSecondaryBrush}" />
+        </w:StackPanel>
+    </ScrollViewer>
+</w:Page>

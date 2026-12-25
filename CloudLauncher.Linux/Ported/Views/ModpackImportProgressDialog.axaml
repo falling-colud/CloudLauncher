@@ -1,0 +1,48 @@
+<!-- Ported from CloudLauncher/Views/ModpackImportProgressDialog.xaml by tools/linux-port. Do not edit: change that file and run the tool. -->
+<ww:Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" xmlns:slate="using:CloudLauncher.Controls" x:CompileBindings="False" x:Class="CloudLauncher.Views.ModpackImportProgressDialog" Title="Importing modpack" Height="400" Width="560" WindowStartupLocation="CenterOwner" ResizeMode="NoResize" Background="{DynamicResource Surface1Brush}" Foreground="{DynamicResource TextPrimaryBrush}">
+    <w:Grid Margin="22">
+        <w:Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </w:Grid.RowDefinitions>
+
+        <w:TextBlock Grid.Row="0" Theme="{StaticResource H2}" Text="Import modpack" Margin="0,0,0,8" />
+        <w:DockPanel Grid.Row="1" Margin="0,0,0,12">
+            <w:TextBlock DockPanel.Dock="Left" Text="Instance name" VerticalAlignment="Center" Width="100" Foreground="{DynamicResource TextSecondaryBrush}" />
+            <TextBox x:Name="NameBox" />
+        </w:DockPanel>
+        <w:StackPanel Grid.Row="2" Margin="0,0,0,12">
+            <w:Grid Margin="0,0,0,6">
+                <w:Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </w:Grid.ColumnDefinitions>
+                <w:TextBlock x:Name="OverallProgressLabel" Theme="{StaticResource Caption}" Text="Ready to import" TextTrimming="CharacterEllipsis" Margin="0,0,12,0" />
+                <w:TextBlock x:Name="OverallProgressPercent" Grid.Column="1" Theme="{StaticResource Caption}" Foreground="{DynamicResource AccentTextBrush}" />
+            </w:Grid>
+            <ProgressBar x:Name="Progress" Height="6" IsIndeterminate="True" />
+            <w:Grid x:Name="CurrentProgressHeader" Margin="0,8,0,6" c:El.Visibility="Collapsed">
+                <w:Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </w:Grid.ColumnDefinitions>
+                <w:TextBlock x:Name="CurrentProgressLabel" Theme="{StaticResource Caption}" Foreground="{DynamicResource TextTertiaryBrush}" TextTrimming="CharacterEllipsis" Margin="0,0,12,0" />
+                <w:TextBlock x:Name="CurrentProgressPercent" Grid.Column="1" Theme="{StaticResource Caption}" />
+            </w:Grid>
+            <ProgressBar x:Name="CurrentProgress" Height="4" c:El.Visibility="Collapsed" />
+        </w:StackPanel>
+
+        <slate:SlateBorder Grid.Row="3" Background="{DynamicResource Surface0Brush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6">
+            <TextBox x:Name="LogBox" IsReadOnly="True" AcceptsReturn="True" Background="Transparent" BorderThickness="0" TextWrapping="Wrap" ScrollViewer.VerticalScrollBarVisibility="Auto" Foreground="{DynamicResource TextSecondaryBrush}" FontFamily="{DynamicResource MonoFont}" FontSize="11" />
+        </slate:SlateBorder>
+
+        <w:DockPanel Grid.Row="4" Margin="0,12,0,0">
+            <Button DockPanel.Dock="Right" Content="Close" c:On.Click="OnClose" IsCancel="True" />
+            <Button DockPanel.Dock="Right" x:Name="ImportButton" Content="Import" Theme="{StaticResource AccentButton}" c:On.Click="OnImport" IsDefault="True" />
+            <w:TextBlock x:Name="StatusLabel" Theme="{StaticResource Caption}" VerticalAlignment="Center" />
+        </w:DockPanel>
+    </w:Grid>
+</ww:Window>

@@ -138,8 +138,7 @@ public static class ListsScenario
     {
         // Enter on a highlighted item, the keyboard twin of a click: MenuItem decides by its role whether
         // that opens a submenu or runs the item as a command.
-        static void Enter(MenuItem item) => item.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice,
-            PresentationSource.FromVisual(item), 0, System.Windows.Input.Key.Enter) { RoutedEvent = Keyboard.KeyDownEvent });
+        static void Enter(MenuItem item) => item.RaiseEvent(Program.KeyArgs(item, System.Windows.Input.Key.Enter));
 
         // The old shape first: a menu item with no children, as the Instances page had it.
         var oldMenu = new ContextMenu();

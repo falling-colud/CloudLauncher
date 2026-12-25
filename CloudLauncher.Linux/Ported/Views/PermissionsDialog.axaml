@@ -1,0 +1,123 @@
+<!-- Ported from CloudLauncher/Views/PermissionsDialog.xaml by tools/linux-port. Do not edit: change that file and run the tool. -->
+<ww:Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" xmlns:slate="using:CloudLauncher.Controls" xmlns:local="using:CloudLauncher.Views" x:CompileBindings="False" x:Class="CloudLauncher.Views.PermissionsDialog" Title="Permissions" Height="660" Width="760" MinHeight="480" MinWidth="620" WindowStartupLocation="CenterOwner" c:On.Closing="OnWindowClosing" Background="{DynamicResource Surface1Brush}" Foreground="{DynamicResource TextPrimaryBrush}">
+    <w:Grid>
+        <w:Grid Margin="22">
+            <w:Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </w:Grid.RowDefinitions>
+
+            <w:StackPanel Grid.Row="0" Margin="0,0,0,8">
+                <w:TextBlock Theme="{StaticResource H2}" Text="Permissions" />
+                <w:TextBlock Theme="{StaticResource Muted}" TextWrapping="Wrap" Text="Control who can see, download from, or upload to this item. Every change is saved as you make it." />
+                
+                <slate:SlateBorder x:Name="OfflineNote" Margin="0,8,0,0" CornerRadius="8" Padding="12,9" Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource WarningBrush}" BorderThickness="1" c:El.Visibility="Collapsed">
+                    <w:DockPanel>
+                        <w:TextBlock DockPanel.Dock="Left" Text="" FontFamily="{DynamicResource IconFont}" FontSize="13" Margin="0,0,9,0" VerticalAlignment="Top" Foreground="{DynamicResource WarningBrush}" />
+                        <w:TextBlock x:Name="OfflineNoteText" Theme="{StaticResource Caption}" TextWrapping="Wrap" />
+                    </w:DockPanel>
+                </slate:SlateBorder>
+            </w:StackPanel>
+
+            <w:Grid Grid.Row="1" Margin="0,8,0,0">
+                <w:Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </w:Grid.RowDefinitions>
+                <w:TextBlock Grid.Row="0" Theme="{StaticResource H3}" Text="Collaborators" Margin="0,0,0,6" />
+                <slate:SlateBorder Grid.Row="1" Theme="{StaticResource Card}" Padding="0">
+                    <w:Grid>
+                        <w:DataGrid x:Name="CollaboratorsGrid" AutoGenerateColumns="False" CanUserAddRows="False" HeadersVisibility="Column" RowHeaderWidth="0" BorderThickness="0" Background="Transparent">
+                            <w:DataGrid.Columns>
+                                <w:DataGridTextColumn Header="Username" Binding="{Binding Username}" Width="*" IsReadOnly="True" />
+                                <w:DataGridCheckBoxColumn Header="View" Binding="{Binding View, UpdateSourceTrigger=PropertyChanged}" />
+                                <w:DataGridCheckBoxColumn Header="Download" Binding="{Binding Download, UpdateSourceTrigger=PropertyChanged}" />
+                                <w:DataGridCheckBoxColumn Header="Upload" Binding="{Binding UploadShared, UpdateSourceTrigger=PropertyChanged}" />
+                                <w:DataGridCheckBoxColumn Header="Manage" Binding="{Binding ManageCollaborators, UpdateSourceTrigger=PropertyChanged}" />
+                                
+                                <w:DataGridTemplateColumn>
+                                    <w:DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Button Content="Remove" Theme="{StaticResource DangerButton}" Padding="6,2" MinWidth="0" MinHeight="0" FontSize="11" HorizontalAlignment="Right" ToolTip.Tip="Revokes this person's access completely" c:On.Click="OnRemoveCollaborator" />
+                                        </DataTemplate>
+                                    </w:DataGridTemplateColumn.CellTemplate>
+                                </w:DataGridTemplateColumn>
+                            </w:DataGrid.Columns>
+                        </w:DataGrid>
+                        <w:TextBlock x:Name="CollaboratorsEmptyLabel" Theme="{StaticResource Muted}" Text="Nobody else has been given access yet." HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False" />
+                    </w:Grid>
+                </slate:SlateBorder>
+                <w:StackPanel Grid.Row="2" Margin="0,8,0,0">
+                    <w:DockPanel>
+                        <Button x:Name="AddCollaboratorButton" DockPanel.Dock="Right" Content="Add" Theme="{StaticResource AccentButton}" c:On.Click="OnAddCollaborator" ToolTip.Tip="Grants this person the access chosen on the left" />
+                        <ComboBox DockPanel.Dock="Right" x:Name="NewCollaboratorPermissionBox" Width="210" Margin="8,0,8,0" c:El.DisplayMember="Label" ItemsSource="{x:Static local:PermissionsDialog.PermissionChoices}" ToolTip.Tip="What the new collaborator may do. You can change it afterwards with the tick boxes." />
+                        <w:TextBlock Text="Add by username" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <TextBox x:Name="NewCollaboratorBox" MaxWidth="220" HorizontalAlignment="Left" c:On.KeyDown="OnNewCollaboratorKeyDown" c:On.TextChanged="OnNewCollaboratorTextChanged" ToolTip.Tip="Start typing - matching accounts appear underneath" />
+                    </w:DockPanel>
+                    
+                    <ItemsControl x:Name="SuggestionList" Margin="0,6,0,0" c:El.Visibility="Collapsed">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate><w:WrapPanel /></ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Content="{Binding Username}" Padding="10,3" FontSize="11" Margin="0,0,6,6" c:On.Click="OnPickSuggestion" ToolTip.Tip="Put this name in the box" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </w:StackPanel>
+            </w:Grid>
+
+            <w:TextBlock Grid.Row="2" Theme="{StaticResource H3}" Text="Teams" Margin="0,18,0,6" />
+
+            <w:Grid Grid.Row="3">
+                <w:Grid.RowDefinitions>
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </w:Grid.RowDefinitions>
+                <slate:SlateBorder Grid.Row="0" Theme="{StaticResource Card}" Padding="0">
+                    <w:Grid>
+                        <w:DataGrid x:Name="TeamsGrid" AutoGenerateColumns="False" CanUserAddRows="False" HeadersVisibility="Column" RowHeaderWidth="0" BorderThickness="0" Background="Transparent">
+                            <w:DataGrid.Columns>
+                                <w:DataGridTextColumn Header="Team" Binding="{Binding TeamName}" Width="*" IsReadOnly="True" />
+                                
+                                <w:DataGridTextColumn Header="Members" Binding="{Binding MembersLabel}" IsReadOnly="True" />
+                                <w:DataGridCheckBoxColumn Header="View" Binding="{Binding View, UpdateSourceTrigger=PropertyChanged}" />
+                                <w:DataGridCheckBoxColumn Header="Download" Binding="{Binding Download, UpdateSourceTrigger=PropertyChanged}" />
+                                <w:DataGridCheckBoxColumn Header="Upload" Binding="{Binding UploadShared, UpdateSourceTrigger=PropertyChanged}" />
+                                <w:DataGridCheckBoxColumn Header="Manage" Binding="{Binding ManageCollaborators, UpdateSourceTrigger=PropertyChanged}" />
+                                <w:DataGridTemplateColumn>
+                                    <w:DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Button Content="Remove" Theme="{StaticResource DangerButton}" Padding="6,2" MinWidth="0" MinHeight="0" FontSize="11" HorizontalAlignment="Right" ToolTip.Tip="Revokes access for every member of this team" c:On.Click="OnRemoveTeam" />
+                                        </DataTemplate>
+                                    </w:DataGridTemplateColumn.CellTemplate>
+                                </w:DataGridTemplateColumn>
+                            </w:DataGrid.Columns>
+                        </w:DataGrid>
+                        <w:TextBlock x:Name="TeamsEmptyLabel" Theme="{StaticResource Muted}" Text="No team has been given access yet." HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False" />
+                    </w:Grid>
+                </slate:SlateBorder>
+                <w:DockPanel Grid.Row="1" Margin="0,8,0,0">
+                    <Button x:Name="AddTeamButton" DockPanel.Dock="Right" Content="Add" Theme="{StaticResource AccentButton}" c:On.Click="OnAddTeam" ToolTip.Tip="Grants every member of the chosen team this access" />
+                    <ComboBox DockPanel.Dock="Right" x:Name="NewTeamPermissionBox" Width="210" Margin="8,0,8,0" c:El.DisplayMember="Label" ItemsSource="{x:Static local:PermissionsDialog.PermissionChoices}" ToolTip.Tip="What the team's members may do. You can change it afterwards with the tick boxes." />
+                    <w:TextBlock Text="Grant team access" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    <ComboBox x:Name="AvailableTeamsBox" MaxWidth="260" HorizontalAlignment="Left" c:El.DisplayMember="Name" SelectedValueBinding="{Binding Id}" />
+                </w:DockPanel>
+            </w:Grid>
+
+            <w:DockPanel Grid.Row="4" Margin="0,16,0,0">
+                <Button DockPanel.Dock="Right" Content="Close" c:On.Click="OnClose" IsCancel="True" />
+                <Button DockPanel.Dock="Right" x:Name="RetryButton" Content="Retry unsaved changes" Theme="{StaticResource AccentButton}" Margin="0,0,8,0" c:On.Click="OnRetry" c:El.Visibility="Collapsed" ToolTip.Tip="Re-sends the rows whose last change the server refused" />
+                <w:TextBlock x:Name="StatusLabel" Theme="{StaticResource Caption}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0" Foreground="{DynamicResource TextSecondaryBrush}" />
+            </w:DockPanel>
+        </w:Grid>
+
+        
+        <w:Grid x:Name="DialogLayer" c:El.Visibility="Collapsed" />
+    </w:Grid>
+</ww:Window>

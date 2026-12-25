@@ -1,0 +1,380 @@
+<!-- Ported from CloudLauncher/Views/SharingPeoplePanel.xaml by tools/linux-port. Do not edit: change that file and run the tool. -->
+<w:UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" xmlns:slate="using:CloudLauncher.Controls" xmlns:v="using:CloudLauncher.Views" xmlns:anim="using:CloudLauncher.Animations" x:CompileBindings="False" x:Class="CloudLauncher.Views.SharingPeoplePanel" c:On.SizeChanged="OnPanelSizeChanged">
+    
+    <w:UserControl.Resources>
+        
+        <ControlTheme x:Key="RowPill" TargetType="w:Border" BasedOn="{StaticResource Pill}">
+<Setter Property="VerticalAlignment" Value="Center" />
+<Setter Property="Margin" Value="8,0,0,0" />
+</ControlTheme>
+        
+        <ControlTheme x:Key="RowAction" TargetType="Button" BasedOn="{StaticResource SubtleButton}">
+<Setter Property="Padding" Value="9,3" />
+<Setter Property="MinHeight" Value="0" />
+<Setter Property="MinWidth" Value="0" />
+<Setter Property="FontSize" Value="11" />
+<Setter Property="Margin" Value="6,0,0,0" />
+<Setter Property="VerticalAlignment" Value="Center" />
+<Setter Property="ToolTip.ShowOnDisabled" Value="True" />
+</ControlTheme>
+        <ControlTheme x:Key="RowDangerAction" TargetType="Button" BasedOn="{StaticResource DangerButton}">
+<Setter Property="Padding" Value="9,3" />
+<Setter Property="MinHeight" Value="0" />
+<Setter Property="MinWidth" Value="0" />
+<Setter Property="FontSize" Value="11" />
+<Setter Property="Margin" Value="6,0,0,0" />
+<Setter Property="VerticalAlignment" Value="Center" />
+<Setter Property="ToolTip.ShowOnDisabled" Value="True" />
+</ControlTheme>
+    </w:UserControl.Resources>
+
+    <w:Grid>
+        <w:Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </w:Grid.RowDefinitions>
+
+        
+        
+        <slate:SlateBorder x:Name="MyInvitesCard" Grid.Row="0" Theme="{StaticResource Card}" Margin="0,0,0,12" c:El.Visibility="Collapsed">
+            <w:StackPanel>
+                <w:DockPanel Margin="0,0,0,8">
+                    <w:TextBlock DockPanel.Dock="Left" Text="" FontFamily="{DynamicResource IconFont}" FontSize="14" Foreground="{DynamicResource AccentTextBrush}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                    <w:TextBlock x:Name="MyInvitesHeadline" Theme="{StaticResource H3}" VerticalAlignment="Center" />
+                </w:DockPanel>
+                <ItemsControl x:Name="MyInvitesList">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <w:DockPanel Margin="0,4">
+                                <w:StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Button Theme="{StaticResource RowAction}" Content="Join" c:On.Click="OnAcceptMyInvite" ToolTip.Tip="{Binding JoinTip}" />
+                                    <Button Theme="{StaticResource RowAction}" Content="Decline" c:On.Click="OnDeclineMyInvite" ToolTip.Tip="{Binding DeclineTip}" />
+                                </w:StackPanel>
+                                <w:StackPanel>
+                                    <w:TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                    <w:TextBlock Text="{Binding Detail}" Theme="{StaticResource Caption}" TextWrapping="Wrap" />
+                                </w:StackPanel>
+                            </w:DockPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </w:StackPanel>
+        </slate:SlateBorder>
+
+        
+        
+        <slate:SlateBorder x:Name="StaleBanner" Grid.Row="1" Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource WarningBrush}" BorderThickness="1" CornerRadius="8" Padding="12,9" Margin="0,0,0,12" c:El.Visibility="Collapsed">
+            <w:DockPanel>
+                <Button x:Name="StaleRetryButton" DockPanel.Dock="Right" Content="Retry" Theme="{StaticResource LinkButton}" c:On.Click="OnRefresh" VerticalAlignment="Center" Margin="12,0,0,0" ToolTip.Tip="Ask the server for your teams again" />
+                <w:TextBlock DockPanel.Dock="Left" Text="" FontFamily="{DynamicResource IconFont}" FontSize="14" Foreground="{DynamicResource WarningBrush}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                <w:TextBlock x:Name="StaleText" Theme="{StaticResource Caption}" TextWrapping="Wrap" VerticalAlignment="Center" />
+            </w:DockPanel>
+        </slate:SlateBorder>
+
+        
+        <w:Grid Grid.Row="2" Margin="0,0,0,10">
+            <w:Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </w:Grid.ColumnDefinitions>
+
+            <w:StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                
+                <Button x:Name="NewTeamButton" Theme="{StaticResource HeaderActionButton}" c:On.Click="OnNewTeam" ToolTip.Tip="Create a team. The name only has to be unique among your own teams.">
+                    <w:StackPanel Orientation="Horizontal">
+                        <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="12" Margin="0,0,6,0" VerticalAlignment="Center" />
+                        <w:TextBlock Text="New team" VerticalAlignment="Center" />
+                    </w:StackPanel>
+                </Button>
+                <Button x:Name="JoinButton" Theme="{StaticResource HeaderActionButton}" c:On.Click="OnJoinWithCode" ToolTip.Tip="Join a team somebody sent you an invite code for">
+                    <w:StackPanel Orientation="Horizontal">
+                        <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="12" Margin="0,0,6,0" VerticalAlignment="Center" />
+                        <w:TextBlock Text="Join with a code" VerticalAlignment="Center" />
+                    </w:StackPanel>
+                </Button>
+                <w:TextBlock x:Name="CountLabel" Theme="{StaticResource Caption}" VerticalAlignment="Center" Margin="4,0,0,0" />
+            </w:StackPanel>
+
+            <w:StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button x:Name="SortButton" Theme="{StaticResource ToolbarIconButton}" Content="" FontFamily="{DynamicResource IconFont}" c:On.Click="OnSortMenu" ToolTip.Tip="How the team list is ordered">
+                    <Button.ContextMenu>
+                        <w:ContextMenu>
+                            <MenuItem x:Name="SortByName" Header="Name" ToggleType="CheckBox" IsChecked="True" c:On.Click="OnSortPicked" />
+                            <MenuItem x:Name="SortByMembers" Header="Members" ToggleType="CheckBox" c:On.Click="OnSortPicked" />
+                            <MenuItem x:Name="SortByShared" Header="Shared items" ToggleType="CheckBox" c:On.Click="OnSortPicked" />
+                            <MenuItem x:Name="SortByRole" Header="Teams I own first" ToggleType="CheckBox" c:On.Click="OnSortPicked" />
+                        </w:ContextMenu>
+                    </Button.ContextMenu>
+                </Button>
+                <v:CompactSearchBox x:Name="SearchBox" ExpandedWidth="220" Margin="0,0,8,0" Placeholder="Filter teams" SearchToolTip="Filter your teams by name or owner (Ctrl+F)" />
+                <Button x:Name="RefreshButton" Theme="{StaticResource ToolbarIconButton}" Margin="0" Content="" FontFamily="{DynamicResource IconFont}" c:On.Click="OnRefresh" ToolTip.Tip="Refresh your teams (F5)" />
+            </w:StackPanel>
+        </w:Grid>
+
+        
+        
+        <w:Grid x:Name="ContentGrid" Grid.Row="3">
+            <w:Grid.ColumnDefinitions>
+                <ColumnDefinition Width="340" />
+                <ColumnDefinition Width="*" />
+            </w:Grid.ColumnDefinitions>
+            <w:Grid.RowDefinitions>
+                <RowDefinition Height="*" />
+                <RowDefinition Height="0" />
+            </w:Grid.RowDefinitions>
+
+            <slate:SlateBorder x:Name="ListPane" Grid.Column="0" Grid.Row="0" Grid.RowSpan="2" Theme="{StaticResource Card}" Padding="0" Margin="0,0,12,0">
+                <w:Grid>
+                    <ListBox x:Name="TeamsList" Background="Transparent" BorderThickness="0" Padding="6" c:On.SelectionChanged="OnTeamSelected" anim:Animate.EntranceStagger="True">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <w:Border Background="Transparent" Padding="6,5" anim:Animate.HoverLift="True" ToolTip.Tip="{Binding RowTooltip}">
+                                    <w:Border.ContextMenu>
+                                        
+                                        <w:ContextMenu>
+                                            <MenuItem Header="Rename..." c:On.Click="OnCtxRename" c:El.Visibility="{Binding RenameVisibility}">
+                                                <MenuItem.Icon>
+                                                    <w:TextBlock Text="" FontFamily="{c:Res IconFont}" FontSize="12" />
+                                                </MenuItem.Icon>
+                                            </MenuItem>
+                                            <MenuItem Header="Transfer ownership..." c:On.Click="OnCtxTransfer" c:El.Visibility="{Binding TransferVisibility}">
+                                                <MenuItem.Icon>
+                                                    <w:TextBlock Text="" FontFamily="{c:Res IconFont}" FontSize="12" />
+                                                </MenuItem.Icon>
+                                            </MenuItem>
+                                            <MenuItem Header="Invite people..." c:On.Click="OnCtxInvite" c:El.Visibility="{Binding InviteVisibility}">
+                                                <MenuItem.Icon>
+                                                    <w:TextBlock Text="" FontFamily="{c:Res IconFont}" FontSize="12" />
+                                                </MenuItem.Icon>
+                                            </MenuItem>
+                                            <Separator />
+                                            <MenuItem Header="Copy team ID" c:On.Click="OnCtxCopyTeamId">
+                                                <MenuItem.Icon>
+                                                    <w:TextBlock Text="" FontFamily="{c:Res IconFont}" FontSize="12" />
+                                                </MenuItem.Icon>
+                                            </MenuItem>
+                                            <Separator />
+                                            <MenuItem Header="Leave team" c:On.Click="OnCtxLeave" c:El.Visibility="{Binding LeaveVisibility}">
+                                                <MenuItem.Icon>
+                                                    <w:TextBlock Text="" FontFamily="{c:Res IconFont}" FontSize="12" />
+                                                </MenuItem.Icon>
+                                            </MenuItem>
+                                            <MenuItem Header="Delete team..." c:On.Click="OnCtxDelete" c:El.Visibility="{Binding DeleteVisibility}">
+                                                <MenuItem.Icon>
+                                                    <w:TextBlock Text="" FontFamily="{c:Res IconFont}" FontSize="12" />
+                                                </MenuItem.Icon>
+                                            </MenuItem>
+                                        </w:ContextMenu>
+                                    </w:Border.ContextMenu>
+                                    <w:DockPanel>
+                                        
+                                        <slate:SlateBorder DockPanel.Dock="Left" Width="4" CornerRadius="2" Background="{Binding ColourBrush}" Margin="0,1,10,1" />
+                                        <w:Border DockPanel.Dock="Right" Theme="{StaticResource RowPill}">
+                                            <w:TextBlock Text="{Binding RoleLabel}" Theme="{StaticResource PillText}" />
+                                        </w:Border>
+                                        <w:StackPanel>
+                                            <w:TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                            <w:TextBlock Text="{Binding SubLabel}" Theme="{StaticResource Caption}" TextTrimming="CharacterEllipsis" />
+                                        </w:StackPanel>
+                                    </w:DockPanel>
+                                </w:Border>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+
+                    
+                    <v:PageStateView x:Name="TeamsStateHost" />
+                </w:Grid>
+            </slate:SlateBorder>
+
+            <w:Grid x:Name="DetailPane" Grid.Column="1" Grid.Row="0" Grid.RowSpan="2">
+                <ScrollViewer x:Name="DetailScroll" VerticalScrollBarVisibility="Auto" anim:Animate.SmoothScroll="True">
+                    <w:StackPanel x:Name="DetailStack" c:El.Visibility="Collapsed">
+
+                        
+                        <slate:SlateBorder Theme="{StaticResource Card}" Margin="0,0,0,12">
+                            <w:StackPanel>
+                                <w:DockPanel>
+                                    <slate:SlateBorder DockPanel.Dock="Left" x:Name="DetailColour" Width="6" Height="30" CornerRadius="3" Margin="0,0,10,0" VerticalAlignment="Center" />
+                                    <w:Border DockPanel.Dock="Right" Theme="{StaticResource RowPill}">
+                                        <w:TextBlock x:Name="DetailRolePill" Theme="{StaticResource PillText}" />
+                                    </w:Border>
+                                    <w:StackPanel VerticalAlignment="Center">
+                                        <w:TextBlock x:Name="DetailName" Theme="{StaticResource H3}" TextTrimming="CharacterEllipsis" />
+                                        <w:TextBlock x:Name="DetailSub" Theme="{StaticResource Caption}" TextWrapping="Wrap" />
+                                    </w:StackPanel>
+                                </w:DockPanel>
+
+                                
+                                <w:WrapPanel Margin="0,12,0,0">
+                                    <Button x:Name="InviteButton" Theme="{StaticResource HeaderActionButton}" c:On.Click="OnInvite" Margin="0,0,8,6" ToolTip.Tip="Invite somebody by username, or mint a code anybody can use">
+                                        <w:StackPanel Orientation="Horizontal">
+                                            <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="12" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                            <w:TextBlock Text="Invite people" VerticalAlignment="Center" />
+                                        </w:StackPanel>
+                                    </Button>
+                                    <Button x:Name="TransferButton" Theme="{StaticResource HeaderActionButton}" c:On.Click="OnTransfer" Margin="0,0,8,6" ToolTip.Tip="Hand the team to another member. You stay on it as an admin.">
+                                        <w:StackPanel Orientation="Horizontal">
+                                            <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="12" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                            <w:TextBlock Text="Transfer ownership..." VerticalAlignment="Center" />
+                                        </w:StackPanel>
+                                    </Button>
+                                    <Button x:Name="RenameButton" Theme="{StaticResource HeaderActionButton}" c:On.Click="OnRename" Margin="0,0,8,6" ToolTip.Tip="Rename the team (F2). Only has to be unique among your own.">
+                                        <w:StackPanel Orientation="Horizontal">
+                                            <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="12" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                            <w:TextBlock Text="Rename..." VerticalAlignment="Center" />
+                                        </w:StackPanel>
+                                    </Button>
+                                    <Button x:Name="LeaveButton" Theme="{StaticResource HeaderActionButton}" c:On.Click="OnLeave" Margin="0,0,8,6" ToolTip.Tip="Take yourself off this team. You lose whatever it shares with you.">
+                                        <w:StackPanel Orientation="Horizontal">
+                                            <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="12" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                            <w:TextBlock Text="Leave team" VerticalAlignment="Center" />
+                                        </w:StackPanel>
+                                    </Button>
+                                    <Button x:Name="DeleteButton" Theme="{StaticResource DangerButton}" Content="Delete team..." c:On.Click="OnDelete" Padding="12,6" Margin="0,0,8,6" ToolTip.Tip="Delete the team. Everything shared with it loses that access." />
+                                    <Button x:Name="CopyIdButton" Theme="{StaticResource ToolbarIconButton}" Content="" FontFamily="{DynamicResource IconFont}" Margin="0,0,0,6" c:On.Click="OnCopyTeamId" ToolTip.Tip="Copy this team's ID - works offline" />
+                                </w:WrapPanel>
+                            </w:StackPanel>
+                        </slate:SlateBorder>
+
+                        
+                        <slate:SlateBorder Theme="{StaticResource Card}" Margin="0,0,0,12">
+                            <w:StackPanel>
+                                <w:DockPanel Margin="0,0,0,6">
+                                    <w:TextBlock x:Name="MembersCount" DockPanel.Dock="Right" Theme="{StaticResource Caption}" VerticalAlignment="Center" />
+                                    <w:TextBlock Text="Members" Theme="{StaticResource H3}" />
+                                </w:DockPanel>
+                                <ItemsControl x:Name="MembersList">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <w:DockPanel Margin="0,3" ToolTip.Tip="{Binding RowTooltip}">
+                                                <Button DockPanel.Dock="Right" Theme="{StaticResource ToolbarIconButton}" Margin="6,0,0,0" Content="" FontFamily="{c:Res IconFont}" c:El.Visibility="{Binding MenuVisibility}" c:On.Click="OnMemberMenu" ToolTip.Tip="What you can do with this member">
+                                                    <Button.ContextMenu>
+                                                        <w:ContextMenu>
+                                                            <MenuItem Header="Make an admin" c:On.Click="OnMakeAdmin" c:El.Visibility="{Binding MakeAdminVisibility}" />
+                                                            <MenuItem Header="Make an ordinary member" c:On.Click="OnMakeMember" c:El.Visibility="{Binding MakeMemberVisibility}" />
+                                                            <MenuItem Header="Hand the team over..." c:On.Click="OnMakeOwner" c:El.Visibility="{Binding MakeOwnerVisibility}">
+                                                                <MenuItem.Icon>
+                                                                    <w:TextBlock Text="" FontFamily="{c:Res IconFont}" FontSize="12" />
+                                                                </MenuItem.Icon>
+                                                            </MenuItem>
+                                                            <Separator />
+                                                            <MenuItem Header="Copy user ID" c:On.Click="OnCopyUserId">
+                                                                <MenuItem.Icon>
+                                                                    <w:TextBlock Text="" FontFamily="{c:Res IconFont}" FontSize="12" />
+                                                                </MenuItem.Icon>
+                                                            </MenuItem>
+                                                        </w:ContextMenu>
+                                                    </Button.ContextMenu>
+                                                </Button>
+                                                <Button DockPanel.Dock="Right" Theme="{StaticResource RowDangerAction}" Content="Remove" c:On.Click="OnRemoveMember" c:El.Visibility="{Binding RemoveVisibility}" IsEnabled="{Binding ActionsEnabled}" ToolTip.Tip="{Binding RemoveTip}" />
+                                                <Button DockPanel.Dock="Right" Theme="{StaticResource RowDangerAction}" Content="Leave team" c:On.Click="OnLeave" c:El.Visibility="{Binding LeaveVisibility}" IsEnabled="{Binding ActionsEnabled}" ToolTip.Tip="{Binding LeaveTip}" />
+                                                <w:Border DockPanel.Dock="Right" Theme="{StaticResource RowPill}">
+                                                    <w:TextBlock Text="{Binding RoleLabel}" Theme="{StaticResource PillText}" />
+                                                </w:Border>
+                                                <w:TextBlock DockPanel.Dock="Right" Text="{Binding JoinedLabel}" Theme="{StaticResource Caption}" VerticalAlignment="Center" Margin="8,0,0,0" />
+                                                <w:StackPanel Orientation="Horizontal">
+                                                    <slate:SlateBorder Width="26" Height="26" CornerRadius="13" Background="{c:Res AccentSoftBrush}" VerticalAlignment="Center" Margin="0,0,10,0">
+                                                        <w:TextBlock Text="" FontFamily="{c:Res IconFont}" FontSize="12" Foreground="{c:Res AccentTextBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                    </slate:SlateBorder>
+                                                    <w:TextBlock Text="{Binding Username}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                                    <w:TextBlock Text="you" Theme="{StaticResource Caption}" VerticalAlignment="Center" Margin="6,0,0,0" c:El.Visibility="{Binding YouVisibility}" />
+                                                    <w:TextBlock Text="unverified email" Theme="{StaticResource Caption}" VerticalAlignment="Center" Margin="6,0,0,0" Foreground="{c:Res TextTertiaryBrush}" c:El.Visibility="{Binding UnverifiedVisibility}" />
+                                                </w:StackPanel>
+                                            </w:DockPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <w:TextBlock x:Name="MembersNote" Theme="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,4,0,0" c:El.Visibility="Collapsed" />
+                            </w:StackPanel>
+                        </slate:SlateBorder>
+
+                        
+                        <slate:SlateBorder x:Name="InvitesCard" Theme="{StaticResource Card}" Margin="0,0,0,12" c:El.Visibility="Collapsed">
+                            <w:StackPanel>
+                                <w:DockPanel Margin="0,0,0,6">
+                                    <Button DockPanel.Dock="Right" x:Name="NewLinkButton" Theme="{StaticResource RowAction}" Margin="0" Content="New invite code" c:On.Click="OnMintLink" ToolTip.Tip="Mint a code anybody can use to join, until you revoke it" />
+                                    <w:TextBlock Text="Invitations" Theme="{StaticResource H3}" />
+                                </w:DockPanel>
+                                <ItemsControl x:Name="InvitesList">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <w:DockPanel Margin="0,3" ToolTip.Tip="{Binding RowTooltip}">
+                                                <w:StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                                    
+                                                    <Button Theme="{StaticResource RowAction}" Content="Copy code" c:On.Click="OnCopyInviteCode" c:El.Visibility="{Binding CopyVisibility}" ToolTip.Tip="Copy the code so you can send it however you like" />
+                                                    <Button Theme="{StaticResource RowAction}" Content="Send again" c:On.Click="OnResendInvite" c:El.Visibility="{Binding ResendVisibility}" IsEnabled="{Binding ActionsEnabled}" ToolTip.Tip="{Binding ResendTip}" />
+                                                    <Button Theme="{StaticResource RowDangerAction}" Content="Revoke" c:On.Click="OnRevokeInvite" c:El.Visibility="{Binding RevokeVisibility}" IsEnabled="{Binding ActionsEnabled}" ToolTip.Tip="{Binding RevokeTip}" />
+                                                </w:StackPanel>
+                                                <w:Border DockPanel.Dock="Right" Theme="{StaticResource RowPill}">
+                                                    <w:TextBlock Text="{Binding StateLabel}" Theme="{StaticResource PillText}" />
+                                                </w:Border>
+                                                <w:StackPanel>
+                                                    <w:TextBlock Text="{Binding Who}" TextTrimming="CharacterEllipsis" />
+                                                    <w:TextBlock Text="{Binding Detail}" Theme="{StaticResource Caption}" TextWrapping="Wrap" />
+                                                </w:StackPanel>
+                                            </w:DockPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <w:TextBlock x:Name="InvitesNote" Theme="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,4,0,0" c:El.Visibility="Collapsed" />
+                            </w:StackPanel>
+                        </slate:SlateBorder>
+
+                        
+                        
+                        <slate:SlateBorder x:Name="SharedCard" Theme="{StaticResource Card}" Margin="0,0,0,12">
+                            <w:StackPanel>
+                                <w:DockPanel Margin="0,0,0,6">
+                                    <w:TextBlock x:Name="SharedCount" DockPanel.Dock="Right" Theme="{StaticResource Caption}" VerticalAlignment="Center" />
+                                    <w:TextBlock Text="Shared with this team" Theme="{StaticResource H3}" />
+                                </w:DockPanel>
+                                <ItemsControl x:Name="SharedList">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <w:DockPanel Margin="0,3" ToolTip.Tip="{Binding RowTooltip}">
+                                                <Button DockPanel.Dock="Right" Theme="{StaticResource RowDangerAction}" Content="Unshare" c:On.Click="OnUnshare" c:El.Visibility="{Binding UnshareVisibility}" IsEnabled="{Binding ActionsEnabled}" ToolTip.Tip="{Binding UnshareTip}" />
+                                                <w:Border DockPanel.Dock="Right" Theme="{StaticResource RowPill}">
+                                                    <w:TextBlock Text="{Binding PermissionLabel}" Theme="{StaticResource PillText}" />
+                                                </w:Border>
+                                                <slate:SlateBorder DockPanel.Dock="Left" Theme="{StaticResource Pill}" VerticalAlignment="Center" Margin="0,0,10,0">
+                                                    <w:TextBlock Text="{Binding KindLabel}" Theme="{StaticResource PillText}" />
+                                                </slate:SlateBorder>
+                                                <w:StackPanel>
+                                                    <w:TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                                    <w:TextBlock Text="{Binding Detail}" Theme="{StaticResource Caption}" TextTrimming="CharacterEllipsis" />
+                                                </w:StackPanel>
+                                            </w:DockPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <w:TextBlock x:Name="SharedNote" Theme="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,4,0,0" c:El.Visibility="Collapsed" />
+                            </w:StackPanel>
+                        </slate:SlateBorder>
+                    </w:StackPanel>
+                </ScrollViewer>
+
+                
+                <w:StackPanel x:Name="NoSelectionPanel" Theme="{StaticResource PageStatePanel}">
+                    <w:TextBlock Theme="{StaticResource PageStateGlyph}" Text="" />
+                    <w:TextBlock Theme="{StaticResource PageStateTitle}" Text="Pick a team" />
+                    <w:TextBlock Theme="{StaticResource PageStateBody}" Text="Choose a team to see who is on it, who has been invited, and everything it can reach." />
+                </w:StackPanel>
+            </w:Grid>
+        </w:Grid>
+
+        
+        <w:Grid Grid.Row="4" Margin="0,10,0,0">
+            <w:Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </w:Grid.ColumnDefinitions>
+            <w:TextBlock x:Name="StatusLabel" Theme="{StaticResource Caption}" TextWrapping="Wrap" VerticalAlignment="Center" />
+            <ProgressBar x:Name="BusyBar" Grid.Column="1" Width="140" Height="4" IsIndeterminate="True" c:El.Visibility="Collapsed" VerticalAlignment="Center" Margin="12,0,0,0" />
+        </w:Grid>
+    </w:Grid>
+</w:UserControl>

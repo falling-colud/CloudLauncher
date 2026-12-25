@@ -1,0 +1,55 @@
+<!-- Ported from CloudLauncher/Views/MinecraftAccountDialog.xaml by tools/linux-port. Do not edit: change that file and run the tool. -->
+<ww:Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" xmlns:slate="using:CloudLauncher.Controls" xmlns:svc="using:CloudLauncher.Services" x:CompileBindings="False" x:Class="CloudLauncher.Views.MinecraftAccountDialog" Title="Minecraft account" SizeToContent="Height" Width="480" WindowStartupLocation="CenterOwner" ResizeMode="NoResize" Background="{DynamicResource Surface1Brush}" Foreground="{DynamicResource TextPrimaryBrush}">
+    <w:Grid Margin="22">
+        <w:Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </w:Grid.RowDefinitions>
+
+        <w:StackPanel Grid.Row="0" Margin="0,0,0,16">
+            <w:TextBlock Theme="{StaticResource H2}" Text="Minecraft account" />
+            <w:TextBlock x:Name="CurrentAccountLabel" Theme="{StaticResource Muted}" Margin="0,4,0,0" />
+        </w:StackPanel>
+
+        <slate:SlateBorder Grid.Row="1" Theme="{StaticResource Card}" Margin="0,0,0,12">
+            <w:StackPanel>
+                <w:DockPanel>
+                    <slate:SlateBorder DockPanel.Dock="Left" Width="36" Height="36" CornerRadius="8" Background="{DynamicResource AccentSoftBrush}" Margin="0,0,12,0">
+                        <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource AccentTextBrush}" />
+                    </slate:SlateBorder>
+                    <w:StackPanel VerticalAlignment="Center">
+                        <w:TextBlock Text="Microsoft account" FontWeight="SemiBold" />
+                        <w:TextBlock Theme="{StaticResource Caption}" Text="Required to play on online-mode servers." />
+                    </w:StackPanel>
+                </w:DockPanel>
+                <Button x:Name="MicrosoftButton" Content="Sign in with Microsoft" Theme="{StaticResource AccentButton}" HorizontalAlignment="Left" c:On.Click="OnMicrosoftSignIn" Margin="0,12,0,0" />
+            </w:StackPanel>
+        </slate:SlateBorder>
+
+        <slate:SlateBorder Grid.Row="2" Theme="{StaticResource Card}">
+            <w:StackPanel>
+                <w:DockPanel>
+                    <slate:SlateBorder DockPanel.Dock="Left" Width="36" Height="36" CornerRadius="8" Background="{DynamicResource Surface4Brush}" Margin="0,0,12,0">
+                        <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    </slate:SlateBorder>
+                    <w:StackPanel VerticalAlignment="Center">
+                        <w:TextBlock Text="Offline play" FontWeight="SemiBold" />
+                        <w:TextBlock Theme="{StaticResource Caption}" Text="Pick any username. Only joins offline-mode servers." />
+                    </w:StackPanel>
+                </w:DockPanel>
+                <w:DockPanel Margin="0,12,0,0">
+                    <Button DockPanel.Dock="Right" Content="Use offline" c:On.Click="OnOffline" />
+                    <TextBox x:Name="OfflineNameBox" Margin="0,0,8,0" />
+                </w:DockPanel>
+            </w:StackPanel>
+        </slate:SlateBorder>
+
+        <w:DockPanel Grid.Row="3" Margin="0,16,0,0">
+            <Button DockPanel.Dock="Right" Content="Close" c:On.Click="OnClose" IsCancel="True" />
+            <Button DockPanel.Dock="Right" x:Name="SignOutButton" Theme="{StaticResource DangerButton}" Content="Sign out" c:On.Click="OnSignOut" />
+            <w:TextBlock x:Name="StatusLabel" Theme="{StaticResource Caption}" VerticalAlignment="Center" />
+        </w:DockPanel>
+    </w:Grid>
+</ww:Window>

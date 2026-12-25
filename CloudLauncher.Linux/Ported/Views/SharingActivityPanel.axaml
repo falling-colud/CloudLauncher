@@ -1,0 +1,81 @@
+<!-- Ported from CloudLauncher/Views/SharingActivityPanel.xaml by tools/linux-port. Do not edit: change that file and run the tool. -->
+<w:UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" xmlns:slate="using:CloudLauncher.Controls" xmlns:v="using:CloudLauncher.Views" xmlns:anim="using:CloudLauncher.Animations" x:CompileBindings="False" x:Class="CloudLauncher.Views.SharingActivityPanel" Background="Transparent">
+    <w:UserControl.DataTemplates><DataTemplate DataType="{x:Type v:ActivityDayHeader}">
+            <w:TextBlock Text="{Binding Heading}" Theme="{StaticResource H3}" Foreground="{c:Res TextSecondaryBrush}" Margin="0,14,0,6" />
+        </DataTemplate><DataTemplate DataType="{x:Type v:ActivityRowView}">
+            <w:Grid Margin="0,4">
+                <w:Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </w:Grid.ColumnDefinitions>
+
+                <w:TextBlock Grid.Column="0" Text="{Binding Glyph}" FontFamily="{c:Res IconFont}" FontSize="12" Margin="0,1,10,0" VerticalAlignment="Top" Foreground="{c:Res TextTertiaryBrush}" />
+
+                
+                <w:WrapPanel Grid.Column="1" Orientation="Horizontal">
+                    <w:TextBlock Text="{Binding Before}" VerticalAlignment="Center" />
+                    
+                    <Button Theme="{StaticResource LinkButton}" Content="{Binding SubjectName}" FontWeight="SemiBold" c:On.Click="OnSubjectClick" c:El.Visibility="{Binding SubjectVisibility}" IsEnabled="{Binding CanOpenSubject}" ToolTip.Tip="{Binding SubjectHint}" ToolTip.ShowOnDisabled="True" VerticalAlignment="Center" />
+                    <w:TextBlock Text="{Binding After}" VerticalAlignment="Center" />
+                </w:WrapPanel>
+
+                <w:TextBlock Grid.Column="2" Text="{Binding When}" Theme="{StaticResource Caption}" VerticalAlignment="Center" Margin="12,0,0,0" ToolTip.Tip="{Binding ExactTime}" />
+            </w:Grid>
+        </DataTemplate></w:UserControl.DataTemplates>
+
+    <w:Grid Margin="0,12,0,0">
+        <w:Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </w:Grid.RowDefinitions>
+
+        
+        <w:DockPanel Grid.Row="0" Margin="0,0,0,10">
+            <w:StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button x:Name="RefreshButton" Theme="{StaticResource ToolbarIconButton}" Margin="0" Content="" FontFamily="{DynamicResource IconFont}" c:On.Click="OnRefresh" ToolTip.Tip="Reload the feed (F5)" />
+            </w:StackPanel>
+            <w:StackPanel VerticalAlignment="Center">
+                <w:TextBlock x:Name="TitleLabel" Text="What has been happening" Theme="{StaticResource H3}" />
+                <w:TextBlock x:Name="SubLabel" Theme="{StaticResource PageSubtitle}" />
+            </w:StackPanel>
+        </w:DockPanel>
+
+        
+        <w:Grid Grid.Row="1" Margin="0,0,0,10">
+            <w:Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </w:Grid.ColumnDefinitions>
+            <Button x:Name="BackToMineButton" Grid.Column="0" Padding="12,5" c:El.Visibility="Collapsed" c:On.Click="OnBackToMine" Content="Back to everything" />
+            <v:CompactSearchBox x:Name="SearchBox" Grid.Column="2" HorizontalAlignment="Right" Placeholder="Filter this feed..." SearchToolTip="Filter the feed (Ctrl+F)" />
+        </w:Grid>
+
+        
+        <w:Grid Grid.Row="2">
+            <slate:SlateBorder Theme="{StaticResource Card}" Padding="18,4,18,14">
+                <ScrollViewer x:Name="FeedScroller" VerticalScrollBarVisibility="Auto" anim:Animate.SmoothScroll="True">
+                    <w:StackPanel>
+                        <ItemsControl x:Name="FeedList" />
+                        <Button x:Name="LoadMoreButton" Content="Show older" Margin="0,14,0,0" Padding="14,5" HorizontalAlignment="Center" c:El.Visibility="Collapsed" c:On.Click="OnLoadMore" ToolTip.ShowOnDisabled="True" />
+                    </w:StackPanel>
+                </ScrollViewer>
+            </slate:SlateBorder>
+            <v:PageStateView x:Name="PageStateHost" />
+        </w:Grid>
+
+        
+        <w:Border Grid.Row="3" Theme="{StaticResource PageStatusBar}" Margin="0,10,0,0">
+            <w:DockPanel>
+                <w:StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <ProgressBar x:Name="BusyBar" Width="140" Height="4" IsIndeterminate="True" c:El.Visibility="Collapsed" VerticalAlignment="Center" />
+                    <Button x:Name="BusyCancelButton" Content="Cancel" Padding="10,3" FontSize="11" Margin="10,0,0,0" c:El.Visibility="Collapsed" VerticalAlignment="Center" />
+                </w:StackPanel>
+                <w:TextBlock x:Name="StatusLabel" Theme="{StaticResource Caption}" VerticalAlignment="Center" />
+            </w:DockPanel>
+        </w:Border>
+    </w:Grid>
+</w:UserControl>

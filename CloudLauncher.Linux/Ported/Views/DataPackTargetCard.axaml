@@ -1,0 +1,64 @@
+<!-- Ported from CloudLauncher/Views/DataPackTargetCard.xaml by tools/linux-port. Do not edit: change that file and run the tool. -->
+<w:UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" xmlns:slate="using:CloudLauncher.Controls" xmlns:anim="using:CloudLauncher.Animations" x:CompileBindings="False" x:Class="CloudLauncher.Views.DataPackTargetCard">
+    <slate:SlateBorder Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1" CornerRadius="12" Padding="24" Width="560" MaxHeight="640">
+        <slate:SlateBorder.Effect>
+            <DropShadowDirectionEffect Color="#000000" Opacity="0.55" BlurRadius="28" ShadowDepth="6" />
+        </slate:SlateBorder.Effect>
+        <w:DockPanel>
+            <w:StackPanel DockPanel.Dock="Top">
+                <w:TextBlock x:Name="TitleText" Theme="{StaticResource H2}" TextWrapping="Wrap" Text="Install data pack" />
+                <w:TextBlock x:Name="FileText" Theme="{StaticResource Caption}" Margin="0,4,0,0" TextTrimming="CharacterEllipsis" />
+                <w:TextBlock Theme="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,10,0,0" Text="A data pack belongs to a world. Pick the instance, then tick the worlds that get it." />
+
+                <w:TextBlock Text="Instance" Theme="{StaticResource Caption}" Margin="0,14,0,4" Foreground="{DynamicResource TextSecondaryBrush}" />
+                <ComboBox x:Name="InstanceBox" c:El.DisplayMember="Name" c:On.SelectionChanged="OnInstanceChanged" />
+                <w:TextBlock x:Name="VersionWarning" Theme="{StaticResource Caption}" Margin="0,6,0,0" TextWrapping="Wrap" Foreground="{DynamicResource WarningBrush}" c:El.Visibility="Collapsed" />
+            </w:StackPanel>
+
+            <w:StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+                <Button Content="Cancel" Theme="{StaticResource SubtleButton}" Margin="0,0,8,0" c:On.Click="OnCancel" />
+                <Button x:Name="InstallButton" Content="Install" Theme="{StaticResource AccentButton}" c:On.Click="OnInstall" IsEnabled="False" />
+            </w:StackPanel>
+
+            <w:StackPanel DockPanel.Dock="Bottom">
+                <w:TextBlock x:Name="SummaryText" Theme="{StaticResource Caption}" Margin="0,10,0,0" TextWrapping="Wrap" />
+            </w:StackPanel>
+
+            <w:StackPanel Margin="0,14,0,0">
+                
+                <slate:SlateBorder x:Name="GlobalCard" Background="{DynamicResource Surface1Brush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,0,10" c:El.Visibility="Collapsed">
+                    <w:StackPanel>
+                        <CheckBox x:Name="GlobalBox" Content="Every world, new ones too" c:On.Checked="OnTickChanged" c:On.Unchecked="OnTickChanged" />
+                        <w:TextBlock x:Name="GlobalNote" Theme="{StaticResource Caption}" TextWrapping="Wrap" Margin="24,4,0,0" />
+                    </w:StackPanel>
+                </slate:SlateBorder>
+                <w:TextBlock x:Name="NoGlobalNote" Theme="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,0,0,10" c:El.Visibility="Collapsed" Text="Without a mod like Paxi, Global Packs or Open Loader in this instance, a data pack only goes into the worlds you tick here - worlds you make later won't have it." />
+
+                <w:DockPanel Margin="0,0,0,6">
+                    <w:StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                        <Button Content="All" Theme="{StaticResource LinkButton}" c:On.Click="OnSelectAll" Margin="0,0,10,0" />
+                        <Button Content="None" Theme="{StaticResource LinkButton}" c:On.Click="OnSelectNone" />
+                    </w:StackPanel>
+                    <w:TextBlock Text="Worlds" Theme="{StaticResource H3}" />
+                </w:DockPanel>
+                <slate:SlateBorder Background="{DynamicResource Surface1Brush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="8" Padding="10,6">
+                    <w:Grid MinHeight="60">
+                        <ScrollViewer MaxHeight="240" VerticalScrollBarVisibility="Auto" anim:Animate.SmoothScroll="True">
+                            <ItemsControl x:Name="WorldList">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <w:StackPanel Margin="0,4">
+                                            <CheckBox IsChecked="{Binding IsChecked}" Content="{Binding Name}" c:On.Checked="OnTickChanged" c:On.Unchecked="OnTickChanged" />
+                                            <w:TextBlock Text="{Binding Meta}" Theme="{StaticResource Caption}" Margin="24,2,0,0" TextTrimming="CharacterEllipsis" />
+                                        </w:StackPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                        <w:TextBlock x:Name="WorldsEmptyText" Theme="{StaticResource Caption}" TextWrapping="Wrap" TextAlignment="Center" VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="420" c:El.Visibility="Collapsed" />
+                    </w:Grid>
+                </slate:SlateBorder>
+            </w:StackPanel>
+        </w:DockPanel>
+    </slate:SlateBorder>
+</w:UserControl>

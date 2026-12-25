@@ -1,0 +1,41 @@
+<!-- Ported from CloudLauncher/Views/PageStateView.xaml by tools/linux-port. Do not edit: change that file and run the tool. -->
+<w:UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" x:CompileBindings="False" x:Class="CloudLauncher.Views.PageStateView">
+    
+    <w:Grid x:Name="Root" IsHitTestVisible="False">
+
+        
+        <ProgressBar x:Name="TopBar" Theme="{StaticResource PageStateBusyBar}" c:El.Visibility="Collapsed" />
+
+        
+        <w:StackPanel x:Name="BusyPanel" Theme="{StaticResource PageStatePanel}" c:El.Visibility="Collapsed">
+            <ProgressBar x:Name="BusySpinner" Width="160" Height="4" IsIndeterminate="True" HorizontalAlignment="Center" />
+            <w:TextBlock x:Name="BusyLine" Theme="{StaticResource PageStateBody}" Margin="0,14,0,0" />
+            <w:TextBlock x:Name="BusyDetail" Theme="{StaticResource Caption}" Margin="0,5,0,0" TextAlignment="Center" TextWrapping="Wrap" c:El.Visibility="Collapsed" />
+            <Button x:Name="BusyCancelButton" Content="Cancel" HorizontalAlignment="Center" Margin="0,14,0,0" Padding="14,5" c:El.Visibility="Collapsed" c:On.Click="OnCancelClick" />
+        </w:StackPanel>
+
+        
+        <w:StackPanel x:Name="EmptyPanel" Theme="{StaticResource PageStatePanel}" c:El.Visibility="Collapsed">
+            <w:TextBlock x:Name="EmptyGlyph" Theme="{StaticResource PageStateGlyph}" Text="" />
+            <w:TextBlock x:Name="EmptyTitle" Theme="{StaticResource PageStateTitle}" />
+            <w:TextBlock x:Name="EmptyBody" Theme="{StaticResource PageStateBody}" />
+            <Button x:Name="EmptyActionButton" Theme="{StaticResource AccentButton}" HorizontalAlignment="Center" Margin="0,16,0,0" c:El.Visibility="Collapsed" c:On.Click="OnEmptyActionClick" />
+        </w:StackPanel>
+
+        
+        <w:StackPanel x:Name="ErrorPanel" Theme="{StaticResource PageStatePanel}" c:El.Visibility="Collapsed">
+            <w:TextBlock Theme="{StaticResource PageStateGlyph}" Text="" Foreground="{DynamicResource WarningBrush}" />
+            <w:TextBlock x:Name="ErrorTitle" Theme="{StaticResource PageStateTitle}" />
+            <w:TextBlock x:Name="ErrorBody" Theme="{StaticResource PageStateBody}" />
+            <Button x:Name="ErrorRetryButton" Content="Retry" Theme="{StaticResource AccentButton}" HorizontalAlignment="Center" Margin="0,16,0,0" c:On.Click="OnRetryClick" />
+        </w:StackPanel>
+
+        
+        <w:StackPanel x:Name="OfflinePanel" Theme="{StaticResource PageStatePanel}" c:El.Visibility="Collapsed">
+            <w:TextBlock Theme="{StaticResource PageStateGlyph}" Text="" />
+            <w:TextBlock x:Name="OfflineTitle" Theme="{StaticResource PageStateTitle}" Text="You are offline" />
+            <w:TextBlock x:Name="OfflineBody" Theme="{StaticResource PageStateBody}" />
+            <Button x:Name="OfflineRetryButton" Content="Try again" Theme="{StaticResource AccentButton}" HorizontalAlignment="Center" Margin="0,16,0,0" c:On.Click="OnRetryClick" />
+        </w:StackPanel>
+    </w:Grid>
+</w:UserControl>

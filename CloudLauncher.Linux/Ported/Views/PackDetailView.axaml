@@ -1,0 +1,874 @@
+<!-- Ported from CloudLauncher/Views/PackDetailView.xaml by tools/linux-port. Do not edit: change that file and run the tool. -->
+<w:Page xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" xmlns:slate="using:CloudLauncher.Controls" xmlns:local="using:CloudLauncher.Views" xmlns:anim="using:CloudLauncher.Animations" x:CompileBindings="False" x:Class="CloudLauncher.Views.PackDetailView" Title="Instance" Background="{DynamicResource PageBackgroundBrush}">
+    <w:Grid>
+        <w:Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </w:Grid.RowDefinitions>
+
+        
+        <slate:SlateBorder Grid.Row="0" ZIndex="1" Theme="{StaticResource ElevatedCard}" Margin="24,18,24,16" Padding="24">
+            <w:DockPanel LastChildFill="True">
+                <slate:SlateBorder Width="72" Height="72" DockPanel.Dock="Left" Margin="0,0,18,0" Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="12" ClipToBounds="True" VerticalAlignment="Top">
+                    <w:Grid>
+                        <w:TextBlock x:Name="HeroIconFallback" Theme="{StaticResource H1}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        <w:Image x:Name="HeroIconImage" Stretch="UniformToFill" />
+                        
+                        <Button x:Name="HeroIconEditButton" c:On.Click="OnChangeImage" c:El.Visibility="Collapsed" Cursor="Hand" ToolTip.Tip="Change image" Background="Transparent" BorderThickness="0" Padding="0">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <w:Border x:Name="HoverScrim" Background="#A6000000">
+                                        <w:Border.Theme><ControlTheme TargetType="w:Border">
+<Setter Property="Transitions"><Transitions><DoubleTransition Property="Opacity" Duration="0:0:0.12" /></Transitions></Setter>
+<Setter Property="Opacity" Value="0" />
+<Setter Property="c:Dt.B0" Value="{Binding IsPointerOver, RelativeSource={RelativeSource AncestorType=Button}}" />
+<Setter Property="c:Dt.V0" Value="True" />
+<Style Selector="^:d0"><Setter Property="Opacity" Value="1" /></Style>
+</ControlTheme></w:Border.Theme>
+                                        <w:StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                            <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="18" Foreground="White" HorizontalAlignment="Center" />
+                                            <w:TextBlock Text="Change" FontSize="10" Foreground="White" HorizontalAlignment="Center" Margin="0,2,0,0" />
+                                        </w:StackPanel>
+                                    </w:Border>
+                                </ControlTemplate>
+                            </Button.Template>
+                            <Button.ContextMenu>
+                                <w:ContextMenu>
+                                    <MenuItem Header="Change image..." c:On.Click="OnChangeImage" />
+                                    <MenuItem x:Name="RemoveImageMenuItem" Header="Remove image" c:On.Click="OnRemoveImage" />
+                                </w:ContextMenu>
+                            </Button.ContextMenu>
+                        </Button>
+                    </w:Grid>
+                </slate:SlateBorder>
+                <w:StackPanel>
+                <w:DockPanel Margin="0,0,0,6">
+                    <ItemsControl x:Name="HeroTags" DockPanel.Dock="Right" VerticalAlignment="Center">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <w:StackPanel Orientation="Horizontal" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <slate:SlateBorder Theme="{StaticResource Pill}" Background="{Binding Background}" Margin="0,0,8,0">
+                                    <w:TextBlock Text="{Binding Text}" Theme="{StaticResource PillText}" Foreground="{Binding Foreground}" />
+                                </slate:SlateBorder>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Button x:Name="RenameInstanceButton" DockPanel.Dock="Right" Theme="{StaticResource IconButton}" c:On.Click="OnRenameInstance" Content="" FontFamily="{DynamicResource IconFont}" FontSize="13" ToolTip.Tip="Rename instance" c:El.Visibility="Collapsed" Margin="8,0,0,0" />
+                    <w:TextBlock x:Name="PackNameLabel" Theme="{StaticResource H1}" TextTrimming="CharacterEllipsis" />
+                </w:DockPanel>
+                <w:TextBlock x:Name="PackVersionLabel" Theme="{StaticResource Body}" Foreground="{DynamicResource AccentTextBrush}" FontWeight="SemiBold" />
+                <w:TextBlock x:Name="PackMetaLabel" Theme="{StaticResource Muted}" Margin="0,4,0,0" />
+                <w:TextBlock x:Name="PackStatsLabel" Theme="{StaticResource Caption}" Margin="0,4,0,0" />
+                <w:TextBlock x:Name="PackSummaryLabel" Theme="{StaticResource Body}" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,12,0,0" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+                
+                <w:Grid x:Name="ProgressArea" Margin="0,18,0,0" c:El.Visibility="Collapsed">
+                    <w:Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </w:Grid.RowDefinitions>
+                    <w:Grid Grid.Row="0" Margin="0,0,0,6">
+                        <w:Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </w:Grid.ColumnDefinitions>
+                        <w:TextBlock x:Name="ProgressLabel" Text="Working..." Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" TextTrimming="CharacterEllipsis" Margin="0,0,12,0" />
+                        <w:TextBlock x:Name="ProgressPercent" Grid.Column="1" Text="" Foreground="{DynamicResource AccentTextBrush}" FontWeight="SemiBold" FontSize="12" />
+                    </w:Grid>
+                    <ProgressBar x:Name="DetailProgressBar" Grid.Row="1" Theme="{StaticResource DetailProgressBar}" Maximum="100" Value="0" />
+                    <w:Grid x:Name="CurrentProgressHeader" Grid.Row="2" Margin="0,8,0,6" c:El.Visibility="Collapsed">
+                        <w:Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </w:Grid.ColumnDefinitions>
+                        <w:TextBlock x:Name="CurrentProgressLabel" Foreground="{DynamicResource TextTertiaryBrush}" FontSize="11" TextTrimming="CharacterEllipsis" Margin="0,0,12,0" />
+                        <w:TextBlock x:Name="CurrentProgressPercent" Grid.Column="1" Text="" Foreground="{DynamicResource TextSecondaryBrush}" FontWeight="SemiBold" FontSize="11" />
+                    </w:Grid>
+                    <ProgressBar x:Name="DetailCurrentProgressBar" Grid.Row="3" Height="4" Maximum="100" Value="0" c:El.Visibility="Collapsed" />
+                </w:Grid>
+
+                
+                
+                
+                <w:Grid x:Name="HeroActionsGrid" Margin="0,12,0,0">
+                    <w:Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </w:Grid.ColumnDefinitions>
+                    <w:Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </w:Grid.RowDefinitions>
+                
+                <w:WrapPanel x:Name="HeroPlayRow" Grid.Column="0" Grid.Row="0" VerticalAlignment="Top">
+                    
+                    <Button x:Name="PauseJobButton" Theme="{StaticResource PlayButton}" c:On.Click="OnPauseJob" MinWidth="160" Margin="0,0,10,10" c:El.Visibility="Collapsed">
+                        <w:StackPanel Orientation="Horizontal">
+                            <w:TextBlock x:Name="PauseJobIcon" Text="" FontFamily="{DynamicResource IconFont}" FontSize="14" Margin="0,0,10,0" VerticalAlignment="Center" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                            <w:TextBlock x:Name="PauseJobText" Text="Pause" VerticalAlignment="Center" FontWeight="SemiBold" FontSize="15" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                        </w:StackPanel>
+                    </Button>
+                    <Button x:Name="StopJobButton" Theme="{StaticResource DangerButton}" c:On.Click="OnStopJob" Margin="0,0,10,10" c:El.Visibility="Collapsed" ToolTip.Tip="Stop the transfer and remove the files it downloaded">
+                        <w:StackPanel Orientation="Horizontal">
+                            <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="13" Margin="0,0,8,0" VerticalAlignment="Center" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                            <w:TextBlock x:Name="StopJobText" Text="Stop" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                        </w:StackPanel>
+                    </Button>
+                    <Button x:Name="LaunchButton" Theme="{StaticResource PlayButton}" c:On.Click="OnLaunch" MinWidth="160" Margin="0,0,10,10">
+                        <w:StackPanel Orientation="Horizontal">
+                            <w:TextBlock x:Name="LaunchButtonIcon" Text="" FontFamily="{DynamicResource IconFont}" FontSize="14" Margin="0,0,10,0" VerticalAlignment="Center" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                            <w:TextBlock x:Name="LaunchButtonText" Text="Play" VerticalAlignment="Center" FontWeight="SemiBold" FontSize="15" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                        </w:StackPanel>
+                    </Button>
+                    <Button x:Name="UpdateButton" c:On.Click="OnDownload" ToolTip.Tip="Download the latest version from CloudLauncher" c:El.Visibility="Collapsed" Margin="0,0,10,10">
+                        <w:StackPanel Orientation="Horizontal">
+                            <w:TextBlock x:Name="UpdateButtonGlyph" Text="" FontFamily="{DynamicResource IconFont}" FontSize="13" Margin="0,0,8,0" VerticalAlignment="Center" Foreground="{DynamicResource AccentTextBrush}" />
+                            <w:TextBlock x:Name="UpdateButtonText" Text="Update available" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="{DynamicResource AccentTextBrush}" />
+                        </w:StackPanel>
+                    </Button>
+                    
+                    <Button x:Name="ManualDownloadsChip" c:On.Click="OnOpenManualDownloads" c:El.Visibility="Collapsed" Margin="0,0,10,10" ToolTip.Tip="Files this pack needs that only CurseForge's website can download. Click to get them.">
+                        <w:StackPanel Orientation="Horizontal">
+                            <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="13" Foreground="{DynamicResource WarningBrush}" Margin="0,0,8,0" VerticalAlignment="Center" />
+                            <w:TextBlock x:Name="ManualDownloadsChipText" Text="Files to download by hand" VerticalAlignment="Center" />
+                        </w:StackPanel>
+                    </Button>
+                    
+                    <Button x:Name="ServerStatusChip" c:On.Click="OnOpenServerHosting" c:El.Visibility="Collapsed" Margin="0,0,10,10" ToolTip.Tip="Open this instance's server console">
+                        <w:StackPanel Orientation="Horizontal">
+                            <w:TextBlock x:Name="ServerStatusChipGlyph" Text="" FontFamily="{DynamicResource IconFont}" FontSize="13" Foreground="{DynamicResource SuccessBrush}" Margin="0,0,8,0" VerticalAlignment="Center" />
+                            <w:TextBlock x:Name="ServerStatusChipText" Text="Server running" VerticalAlignment="Center" />
+                        </w:StackPanel>
+                    </Button>
+                    
+                    <Button x:Name="OverviewModHubButton" Theme="{StaticResource AccentButton}" c:On.Click="OnOpenModHub" Margin="0,0,10,10" ToolTip.Tip="Mods, categories, the planning board and bulk updates for this instance">
+                        <w:StackPanel Orientation="Horizontal">
+                            <w:TextBlock x:Name="OverviewModHubGlyph" Text="" FontFamily="{DynamicResource IconFont}" FontSize="13" Margin="0,0,6,0" VerticalAlignment="Center" />
+                            <w:TextBlock x:Name="OverviewModHubText" Text="Manage modpack" VerticalAlignment="Center" />
+                        </w:StackPanel>
+                    </Button>
+                </w:WrapPanel>
+
+                
+                <w:StackPanel x:Name="FileActionsStack" Grid.Column="1" Grid.Row="0" Grid.RowSpan="3" VerticalAlignment="Top" HorizontalAlignment="Right" Margin="16,0,0,0">
+                    
+                    <Button x:Name="ExportPackButton" c:On.Click="OnExportPack" Margin="0,0,0,6" MinHeight="30" Padding="12,5" HorizontalContentAlignment="Center" ToolTip.ShowOnDisabled="True" ToolTip.Tip="Save this instance as a CurseForge .zip or Modrinth .mrpack that other launchers can install">
+                        <w:StackPanel Orientation="Horizontal">
+                            <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="13" Margin="0,0,8,0" VerticalAlignment="Center" />
+                            <w:TextBlock Text="Export" VerticalAlignment="Center" />
+                        </w:StackPanel>
+                    </Button>
+                    <Button x:Name="OpenFolderButton" c:On.Click="OnOpenPackFolder" Margin="0,0,0,6" MinHeight="30" Padding="12,5" HorizontalContentAlignment="Center" ToolTip.Tip="Open this instance's game folder in the file manager (mods, config, saves, kubejs...)">
+                        <w:StackPanel Orientation="Horizontal">
+                            <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="13" Margin="0,0,8,0" VerticalAlignment="Center" />
+                            <w:TextBlock Text="Open folder" VerticalAlignment="Center" />
+                        </w:StackPanel>
+                    </Button>
+                    <Button x:Name="EditFilesButton" c:On.Click="OnEditPackFiles" Margin="0,0,0,10" MinHeight="30" Padding="12,5" HorizontalContentAlignment="Center" ToolTip.Tip="Browse, edit, share and clean up this instance's files">
+                        <w:StackPanel Orientation="Horizontal">
+                            <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="13" Margin="0,0,8,0" VerticalAlignment="Center" />
+                            <w:TextBlock Text="Manage files" VerticalAlignment="Center" />
+                        </w:StackPanel>
+                    </Button>
+                </w:StackPanel>
+                </w:Grid>
+                </w:StackPanel>
+            </w:DockPanel>
+        </slate:SlateBorder>
+
+        
+        <TabControl x:Name="DetailTabs" Grid.Row="1" Margin="24,0,24,0" Padding="0,12,0,0" Background="Transparent" BorderThickness="0" c:On.SelectionChanged="OnDetailTabChanged">
+            <TabControl.Resources>
+                <ControlTheme x:Key="{x:Type TabItem}" TargetType="TabItem" BasedOn="{StaticResource {x:Type TabItem}}">
+<Setter Property="Padding" Value="20,7" />
+</ControlTheme>
+            </TabControl.Resources>
+
+            
+            <TabItem Header="Overview">
+                <w:Grid Margin="2,0,2,0">
+                    <w:Grid.RowDefinitions>
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </w:Grid.RowDefinitions>
+
+                    <w:Grid Grid.Row="0">
+                        <w:Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </w:Grid.RowDefinitions>
+
+                        <w:StackPanel x:Name="OverviewSummarySection" Grid.Row="0">
+                            <w:DockPanel Margin="0,0,0,8">
+                                <w:StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                    <w:TextBlock x:Name="OverviewSaveStatusLabel" Theme="{StaticResource Caption}" VerticalAlignment="Center" Margin="0,0,12,0" />
+                                    <w:TextBlock x:Name="OverviewSummaryCountLabel" Theme="{StaticResource Caption}" VerticalAlignment="Center" />
+                                </w:StackPanel>
+                                <w:TextBlock Text="Summary" Theme="{StaticResource H3}" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
+                            </w:DockPanel>
+                            <TextBox x:Name="OverviewSummaryBox" MaxLength="2048" MaxHeight="96" AcceptsReturn="True" TextWrapping="Wrap" ScrollViewer.VerticalScrollBarVisibility="Auto" Background="Transparent" BorderThickness="0" Padding="0" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,12" c:On.TextChanged="OnOverviewSummaryChanged" c:On.LostFocus="OnOverviewSummaryLostFocus">
+                                <TextBox.Theme><ControlTheme TargetType="TextBox">
+<Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+<Setter Property="CaretBrush" Value="{DynamicResource AccentBrush}" />
+<Setter Property="SelectionBrush" Value="{DynamicResource TextSelectionBrush}" />
+<Setter Property="FontFamily" Value="{DynamicResource UiFont}" />
+<Setter Property="FocusAdorner" Value="{x:Null}" />
+<Setter Property="Template"><ControlTemplate TargetType="TextBox">
+                                                    <ScrollViewer Background="Transparent" Focusable="False" x:Name="PART_ScrollViewer" Padding="{TemplateBinding Padding}" HorizontalScrollBarVisibility="{TemplateBinding (ScrollViewer.HorizontalScrollBarVisibility)}" VerticalScrollBarVisibility="{TemplateBinding (ScrollViewer.VerticalScrollBarVisibility)}"><c:TextLines x:Name="PART_TextPresenter" Margin="2,0" CaretIndex="{TemplateBinding CaretIndex}" SelectionStart="{TemplateBinding SelectionStart}" SelectionEnd="{TemplateBinding SelectionEnd}" TextAlignment="{TemplateBinding TextAlignment}" TextWrapping="{TemplateBinding TextWrapping}" LineHeight="{TemplateBinding LineHeight}" LetterSpacing="{TemplateBinding LetterSpacing}" PasswordChar="{TemplateBinding PasswordChar}" RevealPassword="{TemplateBinding RevealPassword}" SelectionBrush="{TemplateBinding SelectionBrush, Converter={x:Static c:Half.Text}}" SelectionForegroundBrush="{TemplateBinding SelectionForegroundBrush}" CaretBrush="{TemplateBinding CaretBrush}" Text="{TemplateBinding Text, Mode=TwoWay}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" /></ScrollViewer>
+                                                </ControlTemplate></Setter>
+<Setter Property="ContextFlyout" Value="{DynamicResource TextMenu}" />
+</ControlTheme></TextBox.Theme>
+                            </TextBox>
+                        </w:StackPanel>
+
+                        <w:Border x:Name="OverviewSummaryDivider" Grid.Row="1" Height="1" Background="{DynamicResource BorderBrush}" />
+
+                        <w:Grid Grid.Row="2" Margin="0,12,0,0">
+                            <w:Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </w:Grid.RowDefinitions>
+
+                            <w:DockPanel x:Name="OverviewDescriptionHeader" Grid.Row="0" Margin="0,0,0,12">
+                                <w:StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Button x:Name="ImportDescriptionButton" Theme="{StaticResource IconButton}" c:On.Click="OnImportDescription" Content="" FontFamily="{DynamicResource IconFont}" FontSize="14" ToolTip.Tip="Import description from a file (Markdown or HTML, including commands)" />
+                                    <Button x:Name="ExportDescriptionButton" Theme="{StaticResource IconButton}" c:On.Click="OnExportDescription" Content="" FontFamily="{DynamicResource IconFont}" FontSize="14" ToolTip.Tip="Export description to a file (Markdown, including commands)" />
+                                </w:StackPanel>
+                                <w:TextBlock Text="Description" Theme="{StaticResource H3}" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
+                            </w:DockPanel>
+
+                            <slate:SlateBorder Grid.Row="1" CornerRadius="12" ClipToBounds="True" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
+                                <w:Border x:Name="OverviewDescriptionHost" ClipToBounds="True" Background="{DynamicResource Surface0Brush}" c:El.Visibility="Visible">
+                                    <local:RichDescriptionEditor x:Name="OverviewDescriptionEditor" />
+                                </w:Border>
+                            </slate:SlateBorder>
+                        </w:Grid>
+                    </w:Grid>
+
+                    <w:DockPanel Grid.Row="1" Margin="0,12,0,8">
+                        <w:TextBlock x:Name="OverviewCharacterCountLabel" DockPanel.Dock="Right" Theme="{StaticResource Caption}" HorizontalAlignment="Right" />
+                    </w:DockPanel>
+                </w:Grid>
+            </TabItem>
+
+            
+            <TabItem Header="Mods">
+                <local:ModListView x:Name="ModListCtrl" />
+            </TabItem>
+
+            
+            <TabItem Header="Resources">
+                <local:ResourcePackListView x:Name="ResourcePackListCtrl" />
+            </TabItem>
+
+            
+            <TabItem Header="Shaders">
+                <local:ShaderPackListView x:Name="ShaderPackListCtrl" />
+            </TabItem>
+
+            
+            <TabItem Header="Screenshots">
+                <w:Grid Margin="0,0,0,0">
+                    <w:Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </w:Grid.RowDefinitions>
+
+                    <slate:SlateBorder Grid.Row="0" Theme="{StaticResource Card}" Padding="14,10" Margin="0,0,0,12">
+                        <w:DockPanel>
+                            <w:StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                <Button c:On.Click="OnOpenPackScreenshotsFolder" Margin="0,0,8,0">
+                                    <w:StackPanel Orientation="Horizontal">
+                                        <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="12" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                        <w:TextBlock Text="Open folder" VerticalAlignment="Center" />
+                                    </w:StackPanel>
+                                </Button>
+                                <Button c:On.Click="OnRefreshPackScreenshots" Theme="{StaticResource IconButton}" Content="" FontFamily="{DynamicResource IconFont}" FontSize="13" ToolTip.Tip="Refresh screenshots" />
+                            </w:StackPanel>
+                            <w:StackPanel Margin="0,0,14,0">
+                                <w:TextBlock Text="Screenshots" FontWeight="SemiBold" />
+                                <w:TextBlock x:Name="PackScreenshotCountLabel" Theme="{StaticResource Caption}" Text="Minecraft screenshots from this instance." />
+                            </w:StackPanel>
+                        </w:DockPanel>
+                    </slate:SlateBorder>
+
+                    <w:Grid Grid.Row="1">
+                        <w:TextBlock x:Name="PackScreenshotsEmptyText" Theme="{StaticResource Muted}" Text="No screenshots yet. Press F2 in Minecraft to capture one." HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" />
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" anim:Animate.SmoothScroll="True">
+                            <ItemsControl x:Name="PackScreenshotList" anim:Animate.EntranceStagger="True">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <w:WrapPanel />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <slate:SlateBorder Width="230" Margin="0,0,12,12" Theme="{StaticResource Card}" Padding="8" Cursor="Hand" ToolTip.Tip="{Binding ToolTipText}" anim:Animate.HoverLift="True" c:On.MouseLeftButtonUp="OnOpenPackScreenshot">
+                                            <slate:SlateBorder.ContextMenu>
+                                                <w:ContextMenu>
+                                                    <MenuItem Header="Open" c:On.Click="OnScreenshotOpen">
+                                                        <MenuItem.Icon>
+                                                            <w:TextBlock Text="" FontFamily="{c:Res IconFont}" FontSize="12" />
+                                                        </MenuItem.Icon>
+                                                    </MenuItem>
+                                                    <MenuItem Header="Copy image" c:On.Click="OnScreenshotCopyImage" ToolTip.Tip="Put the picture itself on the clipboard, ready to paste into Discord">
+                                                        <MenuItem.Icon>
+                                                            <w:TextBlock Text="" FontFamily="{c:Res IconFont}" FontSize="12" />
+                                                        </MenuItem.Icon>
+                                                    </MenuItem>
+                                                    <MenuItem Header="Copy file path" c:On.Click="OnScreenshotCopyPath" />
+                                                    <Separator />
+                                                    <MenuItem Header="Reveal in the file manager" c:On.Click="OnScreenshotReveal">
+                                                        <MenuItem.Icon>
+                                                            <w:TextBlock Text="" FontFamily="{c:Res IconFont}" FontSize="12" />
+                                                        </MenuItem.Icon>
+                                                    </MenuItem>
+                                                    <MenuItem Header="Set as instance image" c:On.Click="OnScreenshotSetAsIcon" IsEnabled="{Binding CanSetAsIcon}" ToolTip.Tip="Use this screenshot as the instance's cover art">
+                                                        <MenuItem.Icon>
+                                                            <w:TextBlock Text="" FontFamily="{c:Res IconFont}" FontSize="12" />
+                                                        </MenuItem.Icon>
+                                                    </MenuItem>
+                                                    <MenuItem Header="Rename..." c:On.Click="OnScreenshotRename">
+                                                        <MenuItem.Icon>
+                                                            <w:TextBlock Text="" FontFamily="{c:Res IconFont}" FontSize="12" />
+                                                        </MenuItem.Icon>
+                                                    </MenuItem>
+                                                    <Separator />
+                                                    <MenuItem Header="Delete..." c:On.Click="OnScreenshotDelete" Foreground="{c:Res DangerBrush}">
+                                                        <MenuItem.Icon>
+                                                            <w:TextBlock Text="" FontFamily="{c:Res IconFont}" FontSize="12" Foreground="{c:Res DangerBrush}" />
+                                                        </MenuItem.Icon>
+                                                    </MenuItem>
+                                                </w:ContextMenu>
+                                            </slate:SlateBorder.ContextMenu>
+                                            <w:StackPanel>
+                                                <slate:SlateBorder Height="124" Background="{c:Res Surface0Brush}" BorderBrush="{c:Res BorderBrush}" BorderThickness="1" CornerRadius="6" ClipToBounds="True">
+                                                    
+                                                    <w:Image Source="{Binding Thumbnail, Converter={x:Static wmi:AnyPicture.Instance}}" Stretch="UniformToFill" RenderOptions.BitmapInterpolationMode="HighQuality" />
+                                                </slate:SlateBorder>
+                                                <w:TextBlock Text="{Binding Title}" Theme="{StaticResource Caption}" FontWeight="SemiBold" Margin="0,6,0,0" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" />
+                                                <w:TextBlock Text="{Binding MetaLabel}" Theme="{StaticResource Caption}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis" />
+                                            </w:StackPanel>
+                                        </slate:SlateBorder>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </w:Grid>
+                </w:Grid>
+            </TabItem>
+
+            
+            <TabItem x:Name="WorldsTab" Header="Worlds">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <w:StackPanel Margin="0,0,0,0">
+                        <w:DockPanel Margin="0,0,0,12">
+                            <w:TextBlock Theme="{StaticResource Muted}" TextWrapping="Wrap" MaxWidth="640" HorizontalAlignment="Left" Text="Saves inside this instance's game/saves folder. Use the compatibility editor to let other instances launch them." />
+                        </w:DockPanel>
+                        <ItemsControl x:Name="WorldsList">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <slate:SlateBorder Theme="{StaticResource Card}" Padding="16,12" Margin="0,0,0,8">
+                                        <w:DockPanel>
+                                            <w:StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Button Theme="{StaticResource IconButton}" Content="" FontFamily="{c:Res IconFont}" FontSize="13" ToolTip.Tip="Open save folder" Tag="{Binding Source.FolderPath}" c:On.Click="OnWorldOpenFolder" />
+                                                <Button Content="Compatibility..." Padding="14,6" Margin="8,0,0,0" Tag="{Binding Source.Key}" c:On.Click="OnWorldEditCompatibility" />
+                                            </w:StackPanel>
+                                            <w:StackPanel>
+                                                <w:DockPanel>
+                                                    <slate:SlateBorder DockPanel.Dock="Right" Theme="{StaticResource Pill}" Margin="10,0,0,0">
+                                                        <w:TextBlock Text="{Binding CompatibilityLabel}" Theme="{StaticResource PillText}" />
+                                                    </slate:SlateBorder>
+                                                    <w:TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold" Foreground="{c:Res TextPrimaryBrush}" />
+                                                </w:DockPanel>
+                                                <w:TextBlock Text="{Binding MetaLabel}" Theme="{StaticResource Caption}" Margin="0,4,0,0" />
+                                            </w:StackPanel>
+                                        </w:DockPanel>
+                                    </slate:SlateBorder>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <w:TextBlock x:Name="WorldsEmptyLabel" Theme="{StaticResource Caption}" Text="No saves yet. Launch the instance and create a world." HorizontalAlignment="Center" Margin="0,24,0,12" c:El.Visibility="Collapsed" />
+                        <w:TextBlock x:Name="WorldCountLabel" Theme="{StaticResource Caption}" HorizontalAlignment="Right" Margin="0,4,0,0" />
+                    </w:StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            
+            <TabItem x:Name="FilesTab" Header="Files">
+                <w:DockPanel Margin="0,0,0,0">
+                    
+                    <slate:SlateBorder DockPanel.Dock="Top" Theme="{StaticResource Card}" Padding="18,14" Margin="0,0,0,12">
+                        <w:DockPanel>
+                            <Button x:Name="OpenFileManagementButton" DockPanel.Dock="Right" Theme="{StaticResource AccentButton}" c:On.Click="OnOpenFileManagement" VerticalAlignment="Center" Margin="12,0,0,0">
+                                <w:StackPanel Orientation="Horizontal">
+                                    <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="13" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                    <w:TextBlock Text="File Management" VerticalAlignment="Center" FontWeight="SemiBold" />
+                                </w:StackPanel>
+                            </Button>
+                            <w:StackPanel VerticalAlignment="Center">
+                                <w:TextBlock Theme="{StaticResource H3}" Text="This instance's files" />
+                                <w:TextBlock x:Name="PackRootHint" Theme="{StaticResource Caption}" Margin="0,4,0,0" FontFamily="{DynamicResource MonoFont}" TextTrimming="CharacterEllipsis" />
+                                <w:TextBlock x:Name="FileSummaryLabel" Theme="{StaticResource Caption}" Margin="0,3,0,0" TextTrimming="CharacterEllipsis" />
+                            </w:StackPanel>
+                        </w:DockPanel>
+                    </slate:SlateBorder>
+
+                    
+                    <slate:SlateBorder DockPanel.Dock="Bottom" Theme="{StaticResource Card}" Padding="14,10" Margin="0,14,0,0">
+                        <w:DockPanel>
+                            <w:StackPanel Orientation="Horizontal">
+                                <Button x:Name="EditRulesButton" c:On.Click="OnEditRules" ToolTip.Tip="Configure auto-routing rules" Margin="0,0,8,0">
+                                    <w:StackPanel Orientation="Horizontal">
+                                        <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="12" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                        <w:TextBlock Text="Rules..." VerticalAlignment="Center" />
+                                    </w:StackPanel>
+                                </Button>
+                                <Button x:Name="ApplyRulesButton" Content="Apply rules" c:On.Click="OnApplyRules" ToolTip.Tip="Move files matching rules" />
+                            </w:StackPanel>
+                            <w:StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right">
+                                <Button c:On.Click="OnRefreshFiles" Theme="{StaticResource IconButton}" Content="" FontFamily="{DynamicResource IconFont}" FontSize="13" ToolTip.Tip="Refresh file lists" Margin="0,0,6,0" />
+                                <Button x:Name="UploadButton" Theme="{StaticResource AccentButton}" c:On.Click="OnUpload">
+                                    <w:StackPanel Orientation="Horizontal">
+                                        <w:TextBlock x:Name="UploadButtonGlyph" Text="" FontFamily="{DynamicResource IconFont}" FontSize="12" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                        <w:TextBlock x:Name="UploadButtonText" Text="Upload to CloudLauncher" VerticalAlignment="Center" FontWeight="SemiBold" />
+                                    </w:StackPanel>
+                                </Button>
+                            </w:StackPanel>
+                        </w:DockPanel>
+                    </slate:SlateBorder>
+
+                    
+                    <w:Grid>
+                        <w:Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="14" />
+                            <ColumnDefinition Width="*" />
+                        </w:Grid.ColumnDefinitions>
+
+                        
+                        <slate:SlateBorder Grid.Column="0" Theme="{StaticResource Card}" Padding="0">
+                            <w:DockPanel>
+                                <slate:SlateBorder DockPanel.Dock="Top" Background="{DynamicResource Surface3Brush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,0,1" Padding="14,10" CornerRadius="10,10,0,0">
+                                    <w:DockPanel>
+                                        <slate:SlateBorder DockPanel.Dock="Left" Width="28" Height="28" Background="{DynamicResource AccentSoftBrush}" CornerRadius="6" Margin="0,0,12,0">
+                                            <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="14" Foreground="{DynamicResource AccentTextBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        </slate:SlateBorder>
+                                        <Button x:Name="OpenServerButton" DockPanel.Dock="Right" Theme="{StaticResource IconButton}" c:On.Click="OnOpenServerOverride" ToolTip.Tip="Open server-override folder in the file manager" Padding="5,4">
+                                            <w:StackPanel Orientation="Horizontal">
+                                                <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="12" VerticalAlignment="Center" />
+                                                <w:TextBlock Text="S" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="1,0,0,0" />
+                                            </w:StackPanel>
+                                        </Button>
+                                        <Button x:Name="OpenLocalButton" DockPanel.Dock="Right" Theme="{StaticResource IconButton}" Content="" FontFamily="{DynamicResource IconFont}" FontSize="13" c:On.Click="OnOpenGame" ToolTip.Tip="Open game folder in the file manager" />
+                                        <w:StackPanel VerticalAlignment="Center">
+                                            <w:TextBlock Text="Game" FontWeight="SemiBold" FontSize="13" />
+                                            <w:TextBlock Text="Live instance files" Theme="{StaticResource Caption}" />
+                                        </w:StackPanel>
+                                    </w:DockPanel>
+                                </slate:SlateBorder>
+                                <local:FolderView x:Name="GameView" Margin="6">
+                                    
+                                    <local:FolderView.ContextMenu>
+                                        <w:ContextMenu>
+                                            <MenuItem Header="Edit file" c:On.Click="OnEditSelectedGameFile">
+                                                <MenuItem.Icon>
+                                                    <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="12" />
+                                                </MenuItem.Icon>
+                                            </MenuItem>
+                                            <MenuItem Header="Copy to shared" c:On.Click="OnMoveGameToShared" Tag="sharing" />
+                                            <Separator />
+                                            <MenuItem Header="Add rule: &gt; shared" c:On.Click="OnQuickRuleShared" Tag="sharing" />
+                                            <MenuItem Header="Add rule: ignored" c:On.Click="OnQuickRuleIgnored" Tag="sharing" />
+                                            <MenuItem Header="Add rule for parent folder" c:On.Click="OnQuickRuleFolder" Tag="sharing" />
+                                            <Separator />
+                                            <MenuItem Header="New folder..." c:On.Click="OnGameNewFolder">
+                                                <MenuItem.Icon>
+                                                    <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="12" />
+                                                </MenuItem.Icon>
+                                            </MenuItem>
+                                            <MenuItem Header="Rename..." c:El.InputGestureText="F2" c:On.Click="OnGameRename" />
+                                            <MenuItem Header="Copy full path" c:On.Click="OnGameCopyPath" />
+                                            <MenuItem Header="Reveal in the file manager" c:On.Click="OnRevealGame">
+                                                <MenuItem.Icon>
+                                                    <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="12" />
+                                                </MenuItem.Icon>
+                                            </MenuItem>
+                                            <Separator />
+                                            <MenuItem Header="Delete..." c:El.InputGestureText="Del" c:On.Click="OnGameDelete" Foreground="{DynamicResource DangerBrush}">
+                                                <MenuItem.Icon>
+                                                    <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="12" Foreground="{DynamicResource DangerBrush}" />
+                                                </MenuItem.Icon>
+                                            </MenuItem>
+                                        </w:ContextMenu>
+                                    </local:FolderView.ContextMenu>
+                                </local:FolderView>
+                            </w:DockPanel>
+                        </slate:SlateBorder>
+
+                        
+                        <slate:SlateBorder Grid.Column="2" Theme="{StaticResource Card}" Padding="0">
+                            <w:DockPanel>
+                                <slate:SlateBorder DockPanel.Dock="Top" Background="{DynamicResource Surface3Brush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,0,1" Padding="14,10" CornerRadius="10,10,0,0">
+                                    <w:DockPanel>
+                                        <slate:SlateBorder DockPanel.Dock="Left" Width="28" Height="28" Background="{DynamicResource AccentSoftBrush}" CornerRadius="6" Margin="0,0,12,0">
+                                            <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="14" Foreground="{DynamicResource AccentTextBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        </slate:SlateBorder>
+                                        <Button x:Name="OpenSharedButton" DockPanel.Dock="Right" Theme="{StaticResource IconButton}" Content="" FontFamily="{DynamicResource IconFont}" FontSize="13" c:On.Click="OnOpenShared" ToolTip.Tip="Open shared folder in the file manager" />
+                                        <w:StackPanel VerticalAlignment="Center">
+                                            <w:TextBlock Text="Shared" FontWeight="SemiBold" FontSize="13" />
+                                            <w:TextBlock Text="Synced with CloudLauncher" Theme="{StaticResource Caption}" />
+                                        </w:StackPanel>
+                                    </w:DockPanel>
+                                </slate:SlateBorder>
+                                <local:FolderView x:Name="SharedView" Margin="6">
+                                    <local:FolderView.ContextMenu>
+                                        <w:ContextMenu>
+                                            <MenuItem Header="Remove from shared" c:On.Click="OnMoveSharedToGame" Tag="sharing" ToolTip.Tip="Stop uploading this file. It stays on this PC." />
+                                            <MenuItem Header="Edit file" c:On.Click="OnEditSelectedSharedFile">
+                                                <MenuItem.Icon>
+                                                    <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="12" />
+                                                </MenuItem.Icon>
+                                            </MenuItem>
+                                            <Separator />
+                                            <MenuItem Header="Rename..." c:El.InputGestureText="F2" c:On.Click="OnSharedRename" />
+                                            <MenuItem Header="Copy full path" c:On.Click="OnSharedCopyPath" />
+                                            <MenuItem Header="Reveal in the file manager" c:On.Click="OnRevealShared">
+                                                <MenuItem.Icon>
+                                                    <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="12" />
+                                                </MenuItem.Icon>
+                                            </MenuItem>
+                                            <Separator />
+                                            <MenuItem Header="Delete from disk..." c:El.InputGestureText="Del" c:On.Click="OnSharedDelete" Foreground="{DynamicResource DangerBrush}" ToolTip.Tip="Deletes the file itself, not just its shared rule">
+                                                <MenuItem.Icon>
+                                                    <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="12" Foreground="{DynamicResource DangerBrush}" />
+                                                </MenuItem.Icon>
+                                            </MenuItem>
+                                        </w:ContextMenu>
+                                    </local:FolderView.ContextMenu>
+                                </local:FolderView>
+                            </w:DockPanel>
+                        </slate:SlateBorder>
+                    </w:Grid>
+                </w:DockPanel>
+            </TabItem>
+
+            
+            <TabItem x:Name="OptionsTab" Header="Options">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <w:StackPanel Margin="0,0,0,0" MaxWidth="640" HorizontalAlignment="Left">
+                        <slate:SlateBorder x:Name="LoaderCard" Theme="{StaticResource Card}" Margin="0,0,0,14" Padding="22,18">
+                            <w:StackPanel>
+                                <w:TextBlock Theme="{StaticResource H3}" Text="Mod loader" Margin="0,0,0,4" />
+                                <w:TextBlock Theme="{StaticResource Muted}" Text="Switch this instance to a different loader build. The new build is downloaded the next time you launch - your mods, worlds and configs stay where they are, but mods made for the old build may stop loading." TextWrapping="Wrap" Margin="0,0,0,16" />
+                                <w:DockPanel Margin="0,0,0,10">
+                                    <w:TextBlock DockPanel.Dock="Left" Text="Minecraft" Width="120" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                    <w:TextBlock x:Name="LoaderMcVersionLabel" VerticalAlignment="Center" FontWeight="SemiBold" />
+                                </w:DockPanel>
+                                <w:DockPanel Margin="0,0,0,10">
+                                    <w:TextBlock DockPanel.Dock="Left" Text="Loader" Width="120" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                    <ComboBox x:Name="PackLoaderBox" Width="220" HorizontalAlignment="Left" c:On.SelectionChanged="OnPackLoaderChanged">
+                                        <ComboBoxItem Content="None (vanilla)" Tag="None" />
+                                        <ComboBoxItem Content="Fabric" Tag="Fabric" />
+                                        <ComboBoxItem Content="Forge" Tag="Forge" />
+                                        <ComboBoxItem Content="NeoForge" Tag="NeoForge" />
+                                    </ComboBox>
+                                </w:DockPanel>
+                                <w:DockPanel x:Name="PackLoaderVersionRow" Margin="0,0,0,14">
+                                    <w:TextBlock DockPanel.Dock="Left" Text="Version" Width="120" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                    <ComboBox x:Name="PackLoaderVersionBox" Width="220" HorizontalAlignment="Left" c:On.SelectionChanged="OnPackLoaderVersionChanged" />
+                                </w:DockPanel>
+                                <w:DockPanel>
+                                    <Button x:Name="ApplyLoaderButton" DockPanel.Dock="Left" Content="Apply loader change" c:On.Click="OnApplyLoaderChange" Theme="{StaticResource AccentButton}" IsEnabled="False" />
+                                    <w:TextBlock x:Name="LoaderStatusLabel" Theme="{StaticResource Caption}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="12,0,0,0" />
+                                </w:DockPanel>
+                            </w:StackPanel>
+                        </slate:SlateBorder>
+
+                        <slate:SlateBorder Theme="{StaticResource Card}" Margin="0,0,0,14" Padding="22,18">
+                            <w:StackPanel>
+                                <w:TextBlock Theme="{StaticResource H3}" Text="Memory" Margin="0,0,0,4" />
+                                <w:TextBlock Theme="{StaticResource Muted}" Text="Maximum RAM allocated to Minecraft when launching this instance." TextWrapping="Wrap" Margin="0,0,0,16" />
+                                <w:DockPanel>
+                                    <w:TextBlock x:Name="RamValueLabel" DockPanel.Dock="Right" Text="4096 MB" MinWidth="96" TextAlignment="Right" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="{DynamicResource AccentTextBrush}" />
+                                    <Slider x:Name="RamSlider" Minimum="1024" Maximum="32768" TickFrequency="512" IsSnapToTickEnabled="True" Value="4096" c:On.ValueChanged="OnRamChanged" c:On.LostMouseCapture="OnRamCommit" c:On.KeyUp="OnRamKeyUp" VerticalAlignment="Center" Margin="0,0,16,0" />
+                                </w:DockPanel>
+                                <w:TextBlock Theme="{StaticResource Muted}" Text="Extra JVM arguments (advanced) - added on top of the stock flags, e.g. -D system properties. Applied on the next launch." TextWrapping="Wrap" Margin="0,16,0,6" />
+                                <TextBox x:Name="JvmArgsBox" FontFamily="avares://cloudlauncher/Assets/Fonts#CloudLauncher Console, DejaVu Sans Mono, Liberation Mono, Noto Sans Mono, $Default" c:On.LostFocus="OnJvmArgsCommit" c:On.KeyUp="OnJvmArgsKeyUp" />
+                            </w:StackPanel>
+                        </slate:SlateBorder>
+
+                        <slate:SlateBorder Theme="{StaticResource Card}" Margin="0,0,0,14" Padding="22,18">
+                            <w:StackPanel>
+                                <w:TextBlock Theme="{StaticResource H3}" Text="Java" Margin="0,0,0,4" />
+                                <w:TextBlock Theme="{StaticResource Muted}" Text="Which Java runs this instance (and its server). Automatic picks the version this Minecraft release needs and downloads it if it is missing; choose a specific installation only when a mod asks for another one." TextWrapping="Wrap" Margin="0,0,0,14" />
+                                <w:DockPanel>
+                                    <w:TextBlock DockPanel.Dock="Left" Text="Runtime" Width="120" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                    <ComboBox x:Name="JavaBox" c:El.DisplayMember="Label" c:On.SelectionChanged="OnJavaChanged" />
+                                </w:DockPanel>
+                                <w:TextBlock x:Name="JavaHint" Theme="{StaticResource Caption}" Margin="0,10,0,0" TextWrapping="Wrap" />
+                            </w:StackPanel>
+                        </slate:SlateBorder>
+
+                        <slate:SlateBorder x:Name="AutoUpdateCard" Theme="{StaticResource Card}" Margin="0,0,0,14" Padding="22,18">
+                            <w:StackPanel>
+                                <w:TextBlock Theme="{StaticResource H3}" Text="Auto-update" Margin="0,0,0,4" />
+                                <w:TextBlock Theme="{StaticResource Muted}" Text="Pull the latest shared files from CloudLauncher every time before you launch." TextWrapping="Wrap" Margin="0,0,0,14" />
+                                <CheckBox x:Name="AutoUpdateBox" Content="Auto-update before launch" c:On.Click="OnAutoUpdateToggled" />
+                            </w:StackPanel>
+                        </slate:SlateBorder>
+
+                        
+                        <ContentControl x:Name="LocalInstanceHost" Focusable="False" IsTabStop="False" c:El.Visibility="Collapsed" />
+
+                        <w:StackPanel x:Name="SharingOptionsPanel">
+                            <slate:SlateBorder Theme="{StaticResource Card}" Margin="0,0,0,14" Padding="22,18">
+                                <w:StackPanel>
+                                    <w:TextBlock Theme="{StaticResource H3}" Text="Who can see this instance" Margin="0,0,0,4" />
+                                    <w:TextBlock Theme="{StaticResource Muted}" Text="Private hides it from everyone but you and the people you invite. Team shows it to your teammates. Public lists it for everyone on this server in Browse; they can download it once it is published below." TextWrapping="Wrap" Margin="0,0,0,16" />
+                                    <w:DockPanel>
+                                        <w:TextBlock DockPanel.Dock="Left" Text="Visibility" Width="120" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                        <ComboBox x:Name="VisibilityBox" Width="220" c:On.SelectionChanged="OnVisibilityChanged" HorizontalAlignment="Left">
+                                            <ComboBoxItem Content="Private" />
+                                            <ComboBoxItem Content="Team" />
+                                            <ComboBoxItem Content="Public" />
+                                        </ComboBox>
+                                    </w:DockPanel>
+                                </w:StackPanel>
+                            </slate:SlateBorder>
+
+                            
+                            <slate:SlateBorder Theme="{StaticResource Card}" Margin="0,0,0,14" Padding="22,18">
+                                <w:StackPanel>
+                                    <w:TextBlock Theme="{StaticResource H3}" Text="Cloud sync" Margin="0,0,0,4" />
+                                    <w:TextBlock Theme="{StaticResource Muted}" Text="Publishing puts this instance on CloudLauncher, so the files you mark shared travel between you and your collaborators. It does not make it public: that is 'Who can see this instance', above. This is not a Minecraft server - running one from this instance lives in File Management &gt; Hosting." TextWrapping="Wrap" Margin="0,0,0,16" />
+                                    <CheckBox x:Name="IsSharedBox" Content="Publish this instance to CloudLauncher" c:On.Click="OnIsSharedToggled" />
+                                </w:StackPanel>
+                            </slate:SlateBorder>
+
+                            <slate:SlateBorder Theme="{StaticResource Card}" Margin="0,0,0,14" Padding="22,18">
+                                <w:StackPanel>
+                                    <w:TextBlock Theme="{StaticResource H3}" Text="Collaborators" Margin="0,0,0,4" />
+                                    <w:TextBlock Theme="{StaticResource Muted}" Text="Grant individual users or whole teams permission to view, download, or upload files." TextWrapping="Wrap" Margin="0,0,0,16" />
+                                    <Button Content="Manage collaborators..." c:On.Click="OnEditPermissions" HorizontalAlignment="Left" Theme="{StaticResource AccentButton}" />
+                                </w:StackPanel>
+                            </slate:SlateBorder>
+                        </w:StackPanel>
+
+                        <slate:SlateBorder Theme="{StaticResource Card}" Margin="0,0,0,14" Padding="22,18">
+                            <w:StackPanel>
+                                <w:TextBlock Theme="{StaticResource H3}" Text="Minecraft window" Margin="0,0,0,4" />
+                                <w:TextBlock Theme="{StaticResource Muted}" Text="Override launcher defaults for this instance's custom Minecraft window." TextWrapping="Wrap" Margin="0,0,0,16" />
+                                <w:DockPanel Margin="0,0,0,10">
+                                    <w:TextBlock DockPanel.Dock="Left" Text="Launcher chrome" Width="150" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                    <ComboBox x:Name="PackPageCollapsedBox" Width="250" c:On.SelectionChanged="OnPackPageCollapsedChanged">
+                                        <ComboBoxItem Content="Use launcher default" />
+                                        <ComboBoxItem Content="Start visible" />
+                                        <ComboBoxItem Content="Start hidden" />
+                                    </ComboBox>
+                                </w:DockPanel>
+                                <w:DockPanel>
+                                    <w:TextBlock DockPanel.Dock="Left" Text="Borderless fullscreen" Width="150" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                    <ComboBox x:Name="BorderlessFullscreenBox" Width="250" c:On.SelectionChanged="OnBorderlessFullscreenChanged">
+                                        <ComboBoxItem Content="Use launcher default" />
+                                        <ComboBoxItem Content="Start windowed" />
+                                        <ComboBoxItem Content="Start fullscreen" />
+                                    </ComboBox>
+                                </w:DockPanel>
+                            </w:StackPanel>
+                        </slate:SlateBorder>
+
+                        <slate:SlateBorder x:Name="AutoApplyRow" Theme="{StaticResource Card}" Padding="22,18">
+                            <w:StackPanel>
+                                <w:TextBlock Theme="{StaticResource H3}" Text="Auto-apply rules" Margin="0,0,0,4" />
+                                <w:TextBlock Theme="{StaticResource Muted}" Text="Re-run file routing rules every 30 seconds while this instance is open." TextWrapping="Wrap" Margin="0,0,0,14" />
+                                <w:DockPanel>
+                                    <CheckBox x:Name="AutoApplyBox" Content="Run file rules every 30s" c:On.Checked="OnAutoApplyToggled" c:On.Unchecked="OnAutoApplyToggled" />
+                                    <w:TextBlock x:Name="AutoApplyLabel" DockPanel.Dock="Right" Theme="{StaticResource Caption}" VerticalAlignment="Center" MinWidth="160" TextAlignment="Right" />
+                                </w:DockPanel>
+                            </w:StackPanel>
+                        </slate:SlateBorder>
+                    </w:StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            
+            <TabItem Header="Logs">
+                <w:DockPanel Margin="0,0,0,0">
+                    <slate:SlateBorder DockPanel.Dock="Top" Theme="{StaticResource Card}" Padding="14,10" Margin="0,0,0,12">
+                        
+                        <w:Grid x:Name="LogHeaderGrid" c:On.SizeChanged="OnLogHeaderSizeChanged">
+                            <w:Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </w:Grid.RowDefinitions>
+                            <w:DockPanel Grid.Row="0">
+                                <w:StackPanel x:Name="LogTitleBlock" DockPanel.Dock="Left" VerticalAlignment="Center" Margin="0,0,14,0">
+                                    <w:TextBlock Text="Logs" FontWeight="SemiBold" />
+                                    <w:TextBlock x:Name="LogsCountLabel" Theme="{StaticResource Caption}" />
+                                </w:StackPanel>
+                                
+                                <w:WrapPanel x:Name="LogActions" DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,-3,0,-3">
+                                    <Button x:Name="CopyLogButton" c:On.Click="OnCopyLog" Margin="0,3,8,3" ToolTip.Tip="Copy what is shown - with a filter on, that is the filtered lines only">
+                                        <w:StackPanel Orientation="Horizontal">
+                                            <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="12" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                            <w:TextBlock x:Name="CopyLogLabel" Text="Copy" VerticalAlignment="Center" />
+                                        </w:StackPanel>
+                                    </Button>
+                                    <Button x:Name="SaveLogButton" c:On.Click="OnSaveLogAs" Margin="0,3,8,3" ToolTip.Tip="Save this log to a file you can attach to a bug report">
+                                        <w:StackPanel Orientation="Horizontal">
+                                            <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="12" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                            <w:TextBlock x:Name="SaveLogLabel" Text="Save as..." VerticalAlignment="Center" />
+                                        </w:StackPanel>
+                                    </Button>
+                                    <Button c:On.Click="OnOpenLogsFolder" Margin="0,3,8,3" ToolTip.Tip="Open the folder the game writes its logs to">
+                                        <w:StackPanel Orientation="Horizontal">
+                                            <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="12" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                            <w:TextBlock x:Name="OpenLogsFolderLabel" Text="Open folder" VerticalAlignment="Center" />
+                                        </w:StackPanel>
+                                    </Button>
+                                    <Button c:On.Click="OnRefreshLogs" Theme="{StaticResource IconButton}" Margin="0,3,0,3" Content="" FontFamily="{DynamicResource IconFont}" FontSize="13" ToolTip.Tip="Refresh logs (F5)" />
+                                </w:WrapPanel>
+                                
+                                <w:Border x:Name="LogFilterWideSlot" VerticalAlignment="Center" Margin="0,0,12,0">
+                                    
+                                    <w:Grid x:Name="LogFilterRow" VerticalAlignment="Center">
+                                        <w:Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="100*" MinWidth="140" MaxWidth="340" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </w:Grid.ColumnDefinitions>
+                                        <w:Grid Grid.Column="0">
+                                            <TextBox x:Name="LogFilterBox" Padding="26,3,7,3" VerticalContentAlignment="Center" c:On.TextChanged="OnLogFilterChanged" c:On.KeyDown="OnLogFilterKeyDown" ToolTip.Tip="Show only lines containing this text. Esc clears it." />
+                                            <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="11" Foreground="{DynamicResource TextTertiaryBrush}" VerticalAlignment="Center" Margin="9,0,0,0" IsHitTestVisible="False" />
+                                            <w:TextBlock Text="Find in this log..." Margin="26,0,0,0" Foreground="{DynamicResource TextTertiaryBrush}" VerticalAlignment="Center" IsHitTestVisible="False">
+                                                <w:TextBlock.Theme><ControlTheme TargetType="TextBlock">
+<Setter Property="c:El.Visibility" Value="Collapsed" />
+<Setter Property="c:Dt.B0" Value="{Binding Text, ElementName=LogFilterBox}" />
+<Setter Property="c:Dt.V0" Value="" />
+<Style Selector="^:d0"><Setter Property="c:El.Visibility" Value="Visible" /></Style>
+</ControlTheme></w:TextBlock.Theme>
+                                            </w:TextBlock>
+                                        </w:Grid>
+                                        <w:TextBlock x:Name="LogLinesLabel" Grid.Column="2" Theme="{StaticResource Caption}" VerticalAlignment="Center" Margin="8,0,0,0" MaxWidth="200" TextTrimming="CharacterEllipsis" />
+                                        <ComboBox x:Name="LogLevelBox" Grid.Column="3" Width="150" Margin="10,0,0,0" c:On.SelectionChanged="OnLogLevelChanged" ToolTip.Tip="Narrow the log to the lines that report a problem" SelectedIndex="0">
+                                            <ComboBoxItem Content="All lines" />
+                                            <ComboBoxItem Content="Warnings + errors" />
+                                            <ComboBoxItem Content="Errors only" />
+                                        </ComboBox>
+                                    </w:Grid>
+                                </w:Border>
+                            </w:DockPanel>
+                            
+                            <w:Border x:Name="LogFilterNarrowSlot" Grid.Row="1" Margin="0,10,0,0" c:El.Visibility="Collapsed" />
+                        </w:Grid>
+                    </slate:SlateBorder>
+                    <w:Grid>
+                        <w:Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="260" />
+                            <ColumnDefinition Width="*" />
+                        </w:Grid.ColumnDefinitions>
+
+                        <slate:SlateBorder Grid.Column="0" Theme="{StaticResource Card}" Padding="0" Margin="0,0,12,0">
+                            <ListBox x:Name="LogsList" c:On.SelectionChanged="OnLogsSelected" c:On.PreviewMouseRightButtonDown="OnLogsListRightButtonDown" Background="Transparent" BorderThickness="0">
+                                <ListBox.ItemContainerTheme><ControlTheme TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+<Setter Property="HorizontalContentAlignment" Value="Stretch" />
+<Setter Property="ToolTip.Tip" Value="{Binding ToolTipText}" />
+</ControlTheme></ListBox.ItemContainerTheme>
+                                <ListBox.ContextMenu>
+                                    <w:ContextMenu>
+                                        <MenuItem Header="Open in the editor" c:On.Click="OnLogOpenInEditor">
+                                            <MenuItem.Icon>
+                                                <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="12" />
+                                            </MenuItem.Icon>
+                                        </MenuItem>
+                                        <MenuItem Header="Copy contents" c:On.Click="OnLogCopyContents">
+                                            <MenuItem.Icon>
+                                                <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="12" />
+                                            </MenuItem.Icon>
+                                        </MenuItem>
+                                        <MenuItem Header="Copy path" c:On.Click="OnLogCopyPath" />
+                                        <Separator />
+                                        <MenuItem Header="Reveal in the file manager" c:On.Click="OnLogReveal">
+                                            <MenuItem.Icon>
+                                                <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="12" />
+                                            </MenuItem.Icon>
+                                        </MenuItem>
+                                        <Separator />
+                                        <MenuItem Header="Delete..." c:On.Click="OnLogDelete" Foreground="{DynamicResource DangerBrush}">
+                                            <MenuItem.Icon>
+                                                <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="12" Foreground="{DynamicResource DangerBrush}" />
+                                            </MenuItem.Icon>
+                                        </MenuItem>
+                                    </w:ContextMenu>
+                                </ListBox.ContextMenu>
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <w:DockPanel Margin="2,4">
+                                            
+                                            <slate:SlateBorder DockPanel.Dock="Left" Width="22" Height="22" CornerRadius="4" Margin="0,0,8,0">
+                                                <slate:SlateBorder.Theme><ControlTheme TargetType="w:Border">
+<Setter Property="Background" Value="{DynamicResource Surface3Brush}" />
+<Setter Property="c:Dt.B0" Value="{Binding Kind}" />
+<Setter Property="c:Dt.V0" Value="Launcher" />
+<Style Selector="^:d0"><Setter Property="Background" Value="{DynamicResource Surface4Brush}" /></Style>
+<Setter Property="c:Dt.B1" Value="{Binding Kind}" />
+<Setter Property="c:Dt.V1" Value="Sync" />
+<Style Selector="^:d1"><Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" /></Style>
+<Setter Property="c:Dt.B2" Value="{Binding Kind}" />
+<Setter Property="c:Dt.V2" Value="CrashReport" />
+<Style Selector="^:d2"><Setter Property="Background" Value="{DynamicResource DangerBrush}" /></Style>
+</ControlTheme></slate:SlateBorder.Theme>
+                                                <w:TextBlock Text="{Binding IconGlyph}" FontFamily="{c:Res IconFont}" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                    <w:TextBlock.Theme><ControlTheme TargetType="TextBlock">
+<Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+<Setter Property="c:Dt.B0" Value="{Binding Kind}" />
+<Setter Property="c:Dt.V0" Value="Launcher" />
+<Style Selector="^:d0"><Setter Property="Foreground" Value="{DynamicResource WarningBrush}" /></Style>
+<Setter Property="c:Dt.B1" Value="{Binding Kind}" />
+<Setter Property="c:Dt.V1" Value="Sync" />
+<Style Selector="^:d1"><Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" /></Style>
+<Setter Property="c:Dt.B2" Value="{Binding Kind}" />
+<Setter Property="c:Dt.V2" Value="CrashReport" />
+<Style Selector="^:d2"><Setter Property="Foreground" Value="White" /></Style>
+</ControlTheme></w:TextBlock.Theme>
+                                                </w:TextBlock>
+                                            </slate:SlateBorder>
+                                            <w:StackPanel>
+                                                <w:TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold" FontSize="12" TextTrimming="CharacterEllipsis" />
+                                                <w:TextBlock Text="{Binding MetaLabel}" Theme="{StaticResource Caption}" TextTrimming="CharacterEllipsis" />
+                                            </w:StackPanel>
+                                        </w:DockPanel>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </slate:SlateBorder>
+
+                        <slate:SlateBorder Grid.Column="1" Background="{DynamicResource LogBackgroundBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="4">
+                            
+                            <local:LogTextView x:Name="LogContent" />
+                        </slate:SlateBorder>
+                    </w:Grid>
+                </w:DockPanel>
+            </TabItem>
+        </TabControl>
+
+        
+        <TextBox x:Name="LogBox" c:El.Visibility="Collapsed" IsReadOnly="True" IsUndoEnabled="False" AcceptsReturn="True" c:On.TextChanged="OnLogBoxTextChanged" />
+
+        
+        <w:Border Grid.Row="2" Background="{DynamicResource Surface1Brush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Padding="24,8" Margin="0,12,0,0">
+            <w:TextBlock x:Name="StatusLabel" Theme="{StaticResource Caption}" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
+        </w:Border>
+    </w:Grid>
+</w:Page>

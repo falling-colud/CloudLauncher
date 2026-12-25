@@ -1,0 +1,43 @@
+<!-- Ported from CloudLauncher/Views/ConfirmDeleteDialog.xaml by tools/linux-port. Do not edit: change that file and run the tool. -->
+<ww:Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" xmlns:slate="using:CloudLauncher.Controls" x:CompileBindings="False" x:Class="CloudLauncher.Views.ConfirmDeleteDialog" Title="Delete instance" Height="320" Width="480" WindowStartupLocation="CenterOwner" ResizeMode="NoResize" Background="{DynamicResource Surface1Brush}" Foreground="{DynamicResource TextPrimaryBrush}">
+    <w:Grid Margin="24">
+        <w:Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </w:Grid.RowDefinitions>
+
+        
+        <w:DockPanel Grid.Row="0" Margin="0,0,0,16">
+            <slate:SlateBorder DockPanel.Dock="Left" Width="48" Height="48" CornerRadius="12" Background="{DynamicResource AccentSoftBrush}" VerticalAlignment="Top" Margin="0,0,16,0">
+                <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="22" Foreground="{DynamicResource AccentTextBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </slate:SlateBorder>
+            <w:StackPanel VerticalAlignment="Center">
+                <w:TextBlock x:Name="HeaderLabel" Theme="{StaticResource H2}" Text="Delete this instance?" />
+                <w:TextBlock x:Name="PackNameLabel" Theme="{StaticResource Muted}" Margin="0,4,0,0" TextTrimming="CharacterEllipsis" />
+            </w:StackPanel>
+        </w:DockPanel>
+
+        
+        <w:StackPanel Grid.Row="1" Margin="0,0,0,12">
+            <w:TextBlock x:Name="BodyLabel" Theme="{StaticResource Body}" TextWrapping="Wrap" Foreground="{DynamicResource TextSecondaryBrush}">
+                This will remove the instance from the server. Anyone you shared it with will lose access.
+            </w:TextBlock>
+            <slate:SlateBorder Background="{DynamicResource Surface0Brush}" CornerRadius="6" Padding="12,10" Margin="0,12,0,0" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1">
+                <w:DockPanel>
+                    <w:TextBlock DockPanel.Dock="Left" Text="" FontFamily="{DynamicResource IconFont}" FontSize="14" Foreground="{DynamicResource InfoBlueBrush}" VerticalAlignment="Top" Margin="0,2,10,0" />
+                    <w:TextBlock x:Name="FilesNote" TextWrapping="Wrap" Theme="{StaticResource Caption}" Foreground="{DynamicResource TextSecondaryBrush}">
+                        Local files inside the instance folder on your machine are <Run FontWeight="SemiBold">kept</Run>.
+                        Delete them yourself if you no longer need them.
+                    </w:TextBlock>
+                </w:DockPanel>
+            </slate:SlateBorder>
+        </w:StackPanel>
+
+        
+        <w:DockPanel Grid.Row="2" Margin="0,8,0,0" LastChildFill="False">
+            <Button x:Name="DeleteButton" DockPanel.Dock="Right" Theme="{StaticResource DangerButton}" Content="Delete instance" c:On.Click="OnDelete" IsDefault="False" FontWeight="SemiBold" MinWidth="120" />
+            <Button DockPanel.Dock="Right" Content="Cancel" IsCancel="True" c:On.Click="OnCancel" MinWidth="100" Margin="0,0,8,0" />
+        </w:DockPanel>
+    </w:Grid>
+</ww:Window>

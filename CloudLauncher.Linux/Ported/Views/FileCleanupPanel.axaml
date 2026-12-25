@@ -1,0 +1,193 @@
+<!-- Ported from CloudLauncher/Views/FileCleanupPanel.xaml by tools/linux-port. Do not edit: change that file and run the tool. -->
+<w:UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" xmlns:slate="using:CloudLauncher.Controls" xmlns:v="using:CloudLauncher.Views" xmlns:anim="using:CloudLauncher.Animations" x:CompileBindings="False" x:Class="CloudLauncher.Views.FileCleanupPanel">
+    <w:UserControl.Resources>
+        
+        <DataTemplate x:Key="SweepRowTemplate">
+            <w:DockPanel Margin="0,3">
+                <CheckBox DockPanel.Dock="Right" VerticalAlignment="Center" Margin="10,0,2,0" IsChecked="{Binding IsChecked, Mode=TwoWay}" IsEnabled="{Binding CanDelete}" ToolTip.Tip="{Binding CheckHint}" ToolTip.ShowOnDisabled="True" />
+                <w:TextBlock DockPanel.Dock="Right" Text="{Binding SizeLabel}" Theme="{StaticResource Caption}" Width="72" TextAlignment="Right" VerticalAlignment="Center" />
+                <w:StackPanel VerticalAlignment="Center">
+                    <w:TextBlock Text="{Binding DisplayPath}" FontFamily="{c:Res MonoFont}" FontSize="11" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding FullPath}" />
+                    <w:TextBlock Text="{Binding Note}" Theme="{StaticResource Caption}" Foreground="{c:Res TextTertiaryBrush}" c:El.Visibility="{Binding NoteVisibility}" TextWrapping="Wrap" />
+                </w:StackPanel>
+            </w:DockPanel>
+        </DataTemplate>
+    </w:UserControl.Resources>
+
+    <w:Grid Margin="0,12,0,0">
+        <w:Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </w:Grid.RowDefinitions>
+
+        
+        <w:DockPanel Grid.Row="0" Margin="0,0,0,10">
+            <w:StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button x:Name="OpenFolderButton" Theme="{StaticResource ToolbarIconButton}" Content="" FontFamily="{DynamicResource IconFont}" c:On.Click="OnOpenFolder" ToolTip.Tip="Open the instance folder" />
+                <Button x:Name="RefreshButton" Theme="{StaticResource ToolbarIconButton}" Margin="0" Content="" FontFamily="{DynamicResource IconFont}" c:On.Click="OnRefresh" ToolTip.Tip="Re-measure this instance (F5)" />
+            </w:StackPanel>
+            <w:StackPanel VerticalAlignment="Center">
+                <w:TextBlock Text="Where the disk went, and what is safe to delete" Theme="{StaticResource H3}" />
+                <w:TextBlock x:Name="SubLabel" Theme="{StaticResource PageSubtitle}" />
+            </w:StackPanel>
+        </w:DockPanel>
+
+        
+        <w:Grid Grid.Row="1">
+            <ScrollViewer x:Name="ContentScroller" VerticalScrollBarVisibility="Auto" anim:Animate.SmoothScroll="True">
+                <w:StackPanel Margin="0,0,10,0">
+
+                    
+                    <slate:SlateBorder Theme="{StaticResource Card}" Margin="0,0,0,14">
+                        <w:StackPanel>
+                            <w:DockPanel>
+                                <w:TextBlock x:Name="UsageTotalLabel" DockPanel.Dock="Right" Theme="{StaticResource Caption}" VerticalAlignment="Center" />
+                                <w:TextBlock Text="Where the space went" Theme="{StaticResource H3}" />
+                            </w:DockPanel>
+                            <w:TextBlock Theme="{StaticResource Caption}" Margin="0,2,0,12" Text="Every folder in this instance, measured recursively. game/ is broken down one level further because it is almost always the bulk." />
+                            <ItemsControl x:Name="UsageList">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <w:Grid Margin="0,0,0,9">
+                                            <w:Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="Auto" />
+                                            </w:Grid.RowDefinitions>
+                                            <w:DockPanel Grid.Row="0">
+                                                <w:TextBlock DockPanel.Dock="Right" Text="{Binding SizeLabel}" Theme="{StaticResource Caption}" Width="86" TextAlignment="Right" />
+                                                <w:TextBlock DockPanel.Dock="Right" Text="{Binding FileCountLabel}" Theme="{StaticResource Caption}" Width="96" TextAlignment="Right" Foreground="{c:Res TextTertiaryBrush}" />
+                                                <w:TextBlock Text="{Binding Name}" FontFamily="{c:Res MonoFont}" FontSize="11" TextTrimming="CharacterEllipsis" />
+                                            </w:DockPanel>
+                                            
+                                            <ProgressBar Grid.Row="1" Height="6" Margin="0,5,0,0" Minimum="0" Maximum="100" Value="{Binding Percent, Mode=OneWay}" IsIndeterminate="False" Background="{c:Res Surface1Brush}" />
+                                        </w:Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </w:StackPanel>
+                    </slate:SlateBorder>
+
+                    
+                    <slate:SlateBorder Theme="{StaticResource Card}" Margin="0,0,0,14">
+                        <w:StackPanel>
+                            <w:DockPanel>
+                                <w:TextBlock x:Name="SweepTotalLabel" DockPanel.Dock="Right" Theme="{StaticResource Caption}" VerticalAlignment="Center" />
+                                <w:TextBlock Text="What can go" Theme="{StaticResource H3}" />
+                            </w:DockPanel>
+                            <w:TextBlock Theme="{StaticResource Caption}" Margin="0,2,0,12" Text="Nothing here is ticked for you. Open a group to see exactly which files it means and untick the ones you want to keep." />
+
+                            <ItemsControl x:Name="SweepList">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Expander Margin="0,0,0,7" HorizontalContentAlignment="Stretch" IsExpanded="{Binding IsExpanded, Mode=TwoWay}">
+                                            <Expander.Header>
+                                                <w:DockPanel>
+                                                    <w:TextBlock DockPanel.Dock="Right" Text="{Binding SizeLabel}" Theme="{StaticResource Caption}" Width="86" TextAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,0" />
+                                                    <w:StackPanel>
+                                                        <w:TextBlock Text="{Binding Title}" />
+                                                        <w:TextBlock Text="{Binding Summary}" Theme="{StaticResource Caption}" FontWeight="Normal" TextWrapping="Wrap" />
+                                                    </w:StackPanel>
+                                                </w:DockPanel>
+                                            </Expander.Header>
+                                            <w:StackPanel>
+                                                <w:DockPanel Margin="0,0,0,6">
+                                                    <w:StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                                        <Button Content="Tick all" Theme="{StaticResource LinkButton}" FontSize="11" Margin="0,0,10,0" c:On.Click="OnSweepSelectAll" />
+                                                        <Button Content="None" Theme="{StaticResource LinkButton}" FontSize="11" c:On.Click="OnSweepSelectNone" />
+                                                    </w:StackPanel>
+                                                    <w:TextBlock Text="{Binding SelectionLabel}" Theme="{StaticResource Caption}" FontWeight="Normal" VerticalAlignment="Center" />
+                                                </w:DockPanel>
+                                                <ItemsControl ItemsSource="{Binding Rows}" ItemTemplate="{StaticResource SweepRowTemplate}" />
+                                                <w:TextBlock Text="{Binding MoreLabel}" Theme="{StaticResource Caption}" FontWeight="Normal" Margin="0,6,0,0" Foreground="{c:Res TextTertiaryBrush}" c:El.Visibility="{Binding MoreVisibility}" />
+                                            </w:StackPanel>
+                                        </Expander>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <w:TextBlock x:Name="NoSweepsLabel" Theme="{StaticResource Caption}" c:El.Visibility="Collapsed" Text="Nothing to sweep - no temporary files, no logs, no leftovers from a sync." />
+
+                            
+                            <slate:SlateBorder Margin="0,10,0,0" CornerRadius="8" Padding="12,10" Background="{DynamicResource Surface1Brush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1">
+                                <w:DockPanel>
+                                    <Button x:Name="DuplicatesButton" DockPanel.Dock="Right" Theme="{StaticResource HeaderActionButton}" Margin="10,0,0,0" c:On.Click="OnFindDuplicates" VerticalAlignment="Center">
+                                        <w:StackPanel Orientation="Horizontal">
+                                            <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="13" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                            <w:TextBlock Text="Find duplicates" VerticalAlignment="Center" />
+                                        </w:StackPanel>
+                                    </Button>
+                                    <w:StackPanel VerticalAlignment="Center">
+                                        <w:TextBlock Text="Duplicate files" FontWeight="SemiBold" FontSize="12" />
+                                        <w:TextBlock x:Name="DuplicatesHint" Theme="{StaticResource Caption}" TextWrapping="Wrap" />
+                                    </w:StackPanel>
+                                </w:DockPanel>
+                            </slate:SlateBorder>
+                        </w:StackPanel>
+                    </slate:SlateBorder>
+
+                    
+                    <slate:SlateBorder Theme="{StaticResource Card}" Margin="0,0,0,4">
+                        <w:StackPanel>
+                            <w:DockPanel>
+                                <w:TextBlock x:Name="BackupTotalLabel" DockPanel.Dock="Right" Theme="{StaticResource Caption}" VerticalAlignment="Center" />
+                                <w:TextBlock Text="Backups" Theme="{StaticResource H3}" />
+                            </w:DockPanel>
+                            <w:TextBlock Theme="{StaticResource Caption}" Margin="0,2,0,12" TextWrapping="Wrap" Text="Every .bak- copy the launcher has written, newest first by the time stamped into its name. Restoring one backs up the file as it stands now, so a restore is itself reversible." />
+                            <ItemsControl x:Name="BackupList">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Expander Margin="0,0,0,7" HorizontalContentAlignment="Stretch">
+                                            <Expander.Header>
+                                                <w:DockPanel>
+                                                    <w:TextBlock DockPanel.Dock="Right" Text="{Binding SizeLabel}" Theme="{StaticResource Caption}" Width="86" TextAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,0" />
+                                                    <w:StackPanel>
+                                                        <w:TextBlock Text="{Binding FileName}" />
+                                                        <w:TextBlock Text="{Binding Summary}" Theme="{StaticResource Caption}" FontWeight="Normal" TextWrapping="Wrap" />
+                                                    </w:StackPanel>
+                                                </w:DockPanel>
+                                            </Expander.Header>
+                                            <ItemsControl ItemsSource="{Binding Rows}">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <w:DockPanel Margin="0,3">
+                                                            <CheckBox DockPanel.Dock="Right" VerticalAlignment="Center" Margin="10,0,2,0" IsChecked="{Binding IsChecked, Mode=TwoWay}" IsEnabled="{Binding CanDelete}" ToolTip.Tip="{Binding CheckHint}" ToolTip.ShowOnDisabled="True" />
+                                                            <Button DockPanel.Dock="Right" Content="Restore" Padding="10,3" FontSize="11" Margin="10,0,0,0" VerticalAlignment="Center" IsEnabled="{Binding CanDelete}" ToolTip.Tip="{Binding RestoreHint}" ToolTip.ShowOnDisabled="True" c:On.Click="OnRestoreBackup" />
+                                                            <w:TextBlock DockPanel.Dock="Right" Text="{Binding SizeLabel}" Theme="{StaticResource Caption}" Width="72" TextAlignment="Right" VerticalAlignment="Center" />
+                                                            <w:StackPanel VerticalAlignment="Center">
+                                                                <w:TextBlock Text="{Binding Note}" FontSize="12" />
+                                                                <w:TextBlock Text="{Binding DisplayPath}" Theme="{StaticResource Caption}" FontFamily="{c:Res MonoFont}" FontSize="10" TextTrimming="CharacterEllipsis" Foreground="{c:Res TextTertiaryBrush}" />
+                                                            </w:StackPanel>
+                                                        </w:DockPanel>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </Expander>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <w:TextBlock x:Name="NoBackupsLabel" Theme="{StaticResource Caption}" c:El.Visibility="Collapsed" Text="No backups in this instance yet. One is written every time the launcher overwrites a file for you." />
+                        </w:StackPanel>
+                    </slate:SlateBorder>
+                </w:StackPanel>
+            </ScrollViewer>
+
+            <v:PageStateView x:Name="PageStateHost" />
+        </w:Grid>
+
+        
+        <w:Border Grid.Row="2" Theme="{StaticResource PageStatusBar}" Margin="0,10,0,0">
+            <w:DockPanel>
+                <w:StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <w:TextBlock x:Name="SelectionLabel" Theme="{StaticResource Caption}" VerticalAlignment="Center" Margin="0,0,12,0" />
+                    <Button x:Name="DeleteButton" Theme="{StaticResource DangerButton}" Content="Delete ticked files..." Padding="14,5" IsEnabled="False" c:On.Click="OnDeleteChecked" />
+                </w:StackPanel>
+                <w:StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <w:TextBlock x:Name="StatusLabel" Theme="{StaticResource Caption}" VerticalAlignment="Center" />
+                    <ProgressBar x:Name="BusyBar" Width="140" Height="4" IsIndeterminate="True" Margin="12,0,0,0" c:El.Visibility="Collapsed" VerticalAlignment="Center" />
+                    <Button x:Name="BusyCancelButton" Content="Cancel" Padding="10,3" FontSize="11" Margin="10,0,0,0" c:El.Visibility="Collapsed" VerticalAlignment="Center" />
+                </w:StackPanel>
+            </w:DockPanel>
+        </w:Border>
+    </w:Grid>
+</w:UserControl>

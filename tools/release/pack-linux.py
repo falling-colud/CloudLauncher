@@ -26,7 +26,7 @@ files = [
     ('install.sh', os.path.join(HERE, 'linux', 'install.sh'), 0o755),
     ('cloudlauncher.png', os.path.join(REPO, 'CloudLauncher.Linux', 'Assets', 'cloudlauncher.png'), 0o644),
     ('LICENSE.txt', os.path.join(REPO, 'LICENSE'), 0o644),
-    ('THIRD-PARTY-NOTICES.txt', os.path.join(REPO, 'THIRD-PARTY-NOTICES.txt'), 0o644),
+    ('THIRD-PARTY-NOTICES.txt', os.path.join(REPO, 'CloudLauncher.Linux', 'THIRD-PARTY-NOTICES.txt'), 0o644),
     ('README.txt', os.path.join(HERE, 'linux', 'README.txt'), 0o644),
 ]
 for _, src, _ in files:

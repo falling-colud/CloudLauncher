@@ -1,0 +1,67 @@
+<!-- Ported from CloudLauncher/Views/ModVersionPickerDialog.xaml by tools/linux-port. Do not edit: change that file and run the tool. -->
+<w:UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" xmlns:slate="using:CloudLauncher.Controls" xmlns:views="using:CloudLauncher.Views" x:CompileBindings="False" x:Class="CloudLauncher.Views.ModVersionPickerDialog">
+    <slate:SlateBorder Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1" CornerRadius="12" Padding="22">
+        <slate:SlateBorder.Effect>
+            <DropShadowDirectionEffect Color="#000000" Opacity="0.55" BlurRadius="28" ShadowDepth="6" />
+        </slate:SlateBorder.Effect>
+        <w:DockPanel>
+            <w:TextBlock x:Name="TitleLabel" DockPanel.Dock="Top" Theme="{StaticResource H2}" TextTrimming="CharacterEllipsis" />
+            <w:TextBlock x:Name="SubLabel" DockPanel.Dock="Top" Theme="{StaticResource Muted}" Margin="0,2,0,12" />
+
+            <w:StackPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+                
+                <CheckBox x:Name="KeepVersionBox" Content="Keep this version - bulk updates skip it" HorizontalAlignment="Left" Margin="0,0,0,10" ToolTip.Tip="Locks the mod to whatever you install here. Untick to let &quot;Update all&quot; move it again." />
+                <w:Grid>
+                    <CheckBox x:Name="ShowAllBox" Content="Show all versions" VerticalAlignment="Center" HorizontalAlignment="Left" c:On.Click="OnShowAllChanged" ToolTip.Tip="Include versions for other Minecraft versions / loaders" />
+                    <w:StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button Content="Cancel" Theme="{StaticResource SubtleButton}" c:On.Click="OnCancel" Margin="0,0,8,0" />
+                        <Button x:Name="InstallButton" Content="Install" Theme="{StaticResource AccentButton}" c:On.Click="OnInstall" />
+                    </w:StackPanel>
+                </w:Grid>
+            </w:StackPanel>
+
+            
+            <w:Grid x:Name="Body" c:On.SizeChanged="OnBodySizeChanged">
+                <w:Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="1.2*" />
+                </w:Grid.ColumnDefinitions>
+                <w:Grid.RowDefinitions>
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="0" />
+                </w:Grid.RowDefinitions>
+
+                <slate:SlateBorder Background="{DynamicResource Surface1Brush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6">
+                    
+                    <ListBox x:Name="List" Background="Transparent" BorderThickness="0" c:On.MouseDoubleClick="OnListDoubleClick" c:On.SelectionChanged="OnSelectionChanged" c:On.MouseRightButtonUp="OnListRightClick">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <w:Grid Margin="2,3" Opacity="{Binding Dim}">
+                                    <w:Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </w:Grid.ColumnDefinitions>
+                                    <w:StackPanel Grid.Column="0">
+                                        <w:StackPanel Orientation="Horizontal">
+                                            <w:TextBlock Text="{Binding VersionLabel}" FontWeight="SemiBold" Foreground="{c:Res TextPrimaryBrush}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                            <slate:SlateBorder Theme="{StaticResource Pill}" Background="{Binding ChannelBrush}" Margin="8,0,0,0">
+                                                <w:TextBlock Text="{Binding Channel}" Theme="{StaticResource PillText}" Foreground="White" />
+                                            </slate:SlateBorder>
+                                            <slate:SlateBorder Theme="{StaticResource Pill}" Background="{c:Res AccentSoftBrush}" Margin="6,0,0,0" c:El.Visibility="{Binding CurrentVisibility}">
+                                                <w:TextBlock Text="Current" Theme="{StaticResource PillText}" Foreground="{c:Res AccentTextBrush}" />
+                                            </slate:SlateBorder>
+                                        </w:StackPanel>
+                                        <w:TextBlock Text="{Binding MetaLabel}" Theme="{StaticResource Caption}" TextTrimming="CharacterEllipsis" Foreground="{c:Res TextSecondaryBrush}" Margin="0,2,0,0" />
+                                    </w:StackPanel>
+                                    <w:TextBlock Grid.Column="1" Text="{Binding DateLabel}" Theme="{StaticResource Caption}" Foreground="{c:Res TextTertiaryBrush}" VerticalAlignment="Center" Margin="10,0,0,0" />
+                                </w:Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </slate:SlateBorder>
+
+                <views:VersionChangelogPane x:Name="ChangelogPane" Grid.Column="1" Margin="14,0,0,0" />
+            </w:Grid>
+        </w:DockPanel>
+    </slate:SlateBorder>
+</w:UserControl>

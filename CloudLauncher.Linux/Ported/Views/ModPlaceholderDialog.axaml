@@ -1,0 +1,110 @@
+<!-- Ported from CloudLauncher/Views/ModPlaceholderDialog.xaml by tools/linux-port. Do not edit: change that file and run the tool. -->
+<w:UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" xmlns:slate="using:CloudLauncher.Controls" x:CompileBindings="False" x:Class="CloudLauncher.Views.ModPlaceholderDialog">
+    <slate:SlateBorder Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1" CornerRadius="12" Width="500" MaxHeight="780">
+        <slate:SlateBorder.Effect>
+            <DropShadowDirectionEffect Color="#000000" Opacity="0.55" BlurRadius="28" ShadowDepth="6" />
+        </slate:SlateBorder.Effect>
+        <w:DockPanel>
+            <w:StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="22,4,22,20">
+                <Button Content="Cancel" Theme="{StaticResource SubtleButton}" Margin="0,0,8,0" c:On.Click="OnCancel" />
+                <Button x:Name="OkButton" Content="Add" Theme="{StaticResource AccentButton}" c:On.Click="OnOk" />
+            </w:StackPanel>
+
+            
+            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="22,18,22,4">
+                <w:StackPanel>
+                    <w:TextBlock x:Name="TitleText" Text="Add placeholder" Theme="{StaticResource H2}" />
+                    <w:TextBlock Theme="{StaticResource Caption}" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,6,0,0" Text="A mod the pack doesn't have yet, kept on the board until the real one is in." />
+
+                    <w:TextBlock Text="Name" Theme="{StaticResource Caption}" Margin="0,14,0,4" />
+                    <TextBox x:Name="NameBox" c:On.TextChanged="OnNameChanged" />
+
+                    <w:TextBlock Text="Status" Theme="{StaticResource Caption}" Margin="0,12,0,6" />
+                    <w:WrapPanel x:Name="StatusPanel" />
+
+                    <w:TextBlock Text="Link (optional)" Theme="{StaticResource Caption}" Margin="0,6,0,4" />
+                    <w:Grid>
+                        <TextBox x:Name="LinkBox" c:On.TextChanged="OnLinkChanged" />
+                        <w:TextBlock x:Name="LinkHint" Text="CurseForge, Modrinth, GitHub or any other link" IsHitTestVisible="False" Foreground="{DynamicResource TextTertiaryBrush}" VerticalAlignment="Center" Margin="12,0,12,0" />
+                    </w:Grid>
+
+                    <w:TextBlock Text="Note (optional)" Theme="{StaticResource Caption}" Margin="0,12,0,4" />
+                    <TextBox x:Name="NoteBox" AcceptsReturn="True" TextWrapping="Wrap" Height="52" VerticalContentAlignment="Top" ScrollViewer.VerticalScrollBarVisibility="Auto" />
+
+                    
+                    <w:Border Height="1" Margin="0,16,0,10" Background="{DynamicResource BorderBrush}" />
+                    <w:TextBlock Text="FIND IT ON A STORE" Theme="{StaticResource Caption}" Foreground="{DynamicResource TextTertiaryBrush}" />
+                    <w:TextBlock Theme="{StaticResource Caption}" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,4,0,8" Text="If it exists, just not for this pack, attach it: the card gets its icon and link, and knows the mod once it is installed." />
+
+                    <w:Grid>
+                        <w:Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </w:Grid.ColumnDefinitions>
+                        <w:StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <RadioButton x:Name="ModrinthRadio" Content="Modrinth" GroupName="PlaceholderStore" IsChecked="True" Theme="{StaticResource SegmentRadio}" MinWidth="0" FontSize="12" Margin="0,0,6,0" />
+                            <RadioButton x:Name="CurseForgeRadio" Content="CurseForge" GroupName="PlaceholderStore" Theme="{StaticResource SegmentRadio}" MinWidth="0" FontSize="12" Margin="0,0,8,0" />
+                        </w:StackPanel>
+                        <TextBox x:Name="SearchBox" Grid.Column="1" c:On.PreviewKeyDown="OnSearchKey" />
+                        <Button Grid.Column="2" Content="Search" Theme="{StaticResource SubtleButton}" Margin="8,0,0,0" c:On.Click="OnSearch" />
+                    </w:Grid>
+
+                    <w:TextBlock x:Name="SearchStatus" Theme="{StaticResource Caption}" Foreground="{DynamicResource TextTertiaryBrush}" TextWrapping="Wrap" Margin="2,6,0,0" c:El.Visibility="Collapsed" />
+
+                    <slate:SlateBorder x:Name="ResultsHost" Background="{DynamicResource Surface1Brush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Margin="0,8,0,0" c:El.Visibility="Collapsed">
+                        <ListBox x:Name="Results" Background="Transparent" BorderThickness="0" MaxHeight="190" ScrollViewer.HorizontalScrollBarVisibility="Disabled" c:On.SelectionChanged="OnResultPicked">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <w:Grid Margin="2">
+                                        <w:Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </w:Grid.ColumnDefinitions>
+                                        <slate:SlateBorder Width="28" Height="28" CornerRadius="6" ClipToBounds="True" Background="{c:Res Surface3Brush}" BorderBrush="{c:Res BorderBrush}" BorderThickness="1" Margin="0,0,10,0">
+                                            <w:Grid>
+                                                <w:TextBlock Text="{Binding Initial}" FontWeight="SemiBold" FontSize="12" Foreground="{c:Res TextSecondaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                <w:Image Source="{Binding IconUrl, Converter={x:Static wmi:AnyPicture.Instance}}" Stretch="UniformToFill" />
+                                            </w:Grid>
+                                        </slate:SlateBorder>
+                                        <w:StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                            <w:TextBlock Text="{Binding Name}" Foreground="{c:Res TextPrimaryBrush}" TextTrimming="CharacterEllipsis" />
+                                            <w:TextBlock Text="{Binding Meta}" Theme="{StaticResource Caption}" Foreground="{c:Res TextSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+                                        </w:StackPanel>
+                                    </w:Grid>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </slate:SlateBorder>
+
+                    
+                    <slate:SlateBorder x:Name="AttachedRow" Background="{DynamicResource Surface3Brush}" BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1" CornerRadius="6" Padding="8,6" Margin="0,10,0,0" c:El.Visibility="Collapsed">
+                        <w:Grid>
+                            <w:Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </w:Grid.ColumnDefinitions>
+                            <slate:SlateBorder Width="28" Height="28" CornerRadius="6" ClipToBounds="True" Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Margin="0,0,10,0">
+                                <w:Grid>
+                                    <w:TextBlock x:Name="AttachedInitial" FontWeight="SemiBold" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    <w:Image x:Name="AttachedIcon" Stretch="UniformToFill" />
+                                </w:Grid>
+                            </slate:SlateBorder>
+                            <w:StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <w:TextBlock x:Name="AttachedName" Foreground="{DynamicResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis" />
+                                <w:TextBlock x:Name="AttachedMeta" Theme="{StaticResource Caption}" TextTrimming="CharacterEllipsis" />
+                            </w:StackPanel>
+                            <Button Grid.Column="2" Content="Remove" Theme="{StaticResource LinkButton}" VerticalAlignment="Center" Margin="8,0,2,0" c:On.Click="OnDetach" ToolTip.Tip="Stop tying this placeholder to that project" />
+                        </w:Grid>
+                    </slate:SlateBorder>
+
+                    <w:StackPanel x:Name="CheckRow" Orientation="Horizontal" Margin="0,10,0,0" c:El.Visibility="Collapsed">
+                        <Button x:Name="CheckButton" Theme="{StaticResource SubtleButton}" Padding="11,5" MinHeight="0" c:On.Click="OnCheck" ToolTip.Tip="Asks the store once whether this project has a version for the pack" />
+                    </w:StackPanel>
+                    <w:TextBlock x:Name="CheckText" Theme="{StaticResource Caption}" TextWrapping="Wrap" Margin="2,6,0,0" c:El.Visibility="Collapsed" />
+                </w:StackPanel>
+            </ScrollViewer>
+        </w:DockPanel>
+    </slate:SlateBorder>
+</w:UserControl>

@@ -1,0 +1,28 @@
+<!-- Ported from CloudLauncher/Views/WorldVersionDialog.xaml by tools/linux-port. Do not edit: change that file and run the tool. -->
+<ww:Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" x:CompileBindings="False" x:Class="CloudLauncher.Views.WorldVersionDialog" Title="Upload world version" Height="400" Width="480" WindowStartupLocation="CenterOwner" ResizeMode="NoResize" Background="{DynamicResource Surface1Brush}" Foreground="{DynamicResource TextPrimaryBrush}">
+    <w:Grid Margin="24">
+        <w:Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </w:Grid.RowDefinitions>
+
+        <w:TextBlock Grid.Row="0" Theme="{StaticResource H2}" Text="Upload world version" Margin="0,0,0,4" />
+        <w:TextBlock Grid.Row="1" x:Name="SubtitleLabel" Theme="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,0,0,16" />
+
+        <w:TextBlock Grid.Row="2" Theme="{StaticResource Caption}" Text="Version" Margin="0,0,0,4" />
+        <TextBox Grid.Row="3" x:Name="VersionBox" MinHeight="38" Padding="12,8" FontSize="14" Margin="0,0,0,14" Background="{DynamicResource Surface0Brush}" BorderBrush="{DynamicResource BorderStrongBrush}" ToolTip.Tip="How this upload is labelled, e.g. 1.0.0 or 2026.05.24" />
+
+        <w:TextBlock Grid.Row="4" Theme="{StaticResource Caption}" Text="Changelog (optional)" Margin="0,0,0,4" />
+        <TextBox Grid.Row="5" x:Name="ChangelogBox" AcceptsReturn="True" TextWrapping="Wrap" ScrollViewer.VerticalScrollBarVisibility="Auto" Padding="12,8" MaxLength="4096" Background="{DynamicResource Surface0Brush}" BorderBrush="{DynamicResource BorderStrongBrush}" ToolTip.Tip="What changed since the last upload. Shown to everyone who can see this world." />
+
+        <w:DockPanel Grid.Row="6" Margin="0,16,0,0">
+            <Button DockPanel.Dock="Right" Content="Upload" Theme="{StaticResource AccentButton}" IsDefault="True" c:On.Click="OnOk" Padding="16,6" />
+            <Button DockPanel.Dock="Right" Content="Cancel" IsCancel="True" c:On.Click="OnCancel" Margin="0,0,8,0" Padding="16,6" />
+        </w:DockPanel>
+    </w:Grid>
+</ww:Window>

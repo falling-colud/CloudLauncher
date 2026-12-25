@@ -1,0 +1,213 @@
+<!-- Ported from CloudLauncher/Views/LocalResourcePackDetailView.xaml by tools/linux-port. Do not edit: change that file and run the tool. -->
+<w:Page xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" xmlns:slate="using:CloudLauncher.Controls" x:CompileBindings="False" x:Class="CloudLauncher.Views.LocalResourcePackDetailView" Title="Resource pack" Background="{DynamicResource PageBackgroundBrush}">
+    <w:Grid>
+        <w:Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </w:Grid.RowDefinitions>
+
+        <slate:SlateBorder Grid.Row="0" Theme="{StaticResource ElevatedCard}" Margin="24,18,24,16" Padding="20">
+            <w:StackPanel>
+                <w:DockPanel Margin="0,0,0,8">
+                    <slate:SlateBorder DockPanel.Dock="Right" Theme="{StaticResource Pill}" Background="{DynamicResource Surface4Brush}">
+                        <w:TextBlock x:Name="SourcePackLabel" Theme="{StaticResource PillText}" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    </slate:SlateBorder>
+                    
+                    <slate:SlateBorder DockPanel.Dock="Left" Width="44" Height="44" Margin="0,0,12,0" Background="{DynamicResource Surface3Brush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" ClipToBounds="True" VerticalAlignment="Top">
+                        <w:Grid>
+                            <w:TextBlock x:Name="PackInitialLabel" Theme="{StaticResource H3}" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            <w:Image x:Name="PackIconImage" Stretch="UniformToFill" RenderOptions.BitmapInterpolationMode="HighQuality" />
+                        </w:Grid>
+                    </slate:SlateBorder>
+                    <w:TextBlock x:Name="PackNameLabel" Theme="{StaticResource H2}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                </w:DockPanel>
+                <w:TextBlock x:Name="MetaLabel" Theme="{StaticResource Muted}" />
+                <w:StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                    <slate:SlateBorder x:Name="EnabledPill" Theme="{StaticResource Pill}" Background="{DynamicResource AccentSoftBrush}" Margin="0,0,6,0" c:El.Visibility="Collapsed" ToolTip.Tip="Listed in this instance's options.txt - the game loads it">
+                        <w:TextBlock x:Name="EnabledPillText" Theme="{StaticResource PillText}" Foreground="{DynamicResource AccentTextBrush}" />
+                    </slate:SlateBorder>
+                    
+                    <slate:SlateBorder x:Name="PlacementPill" Theme="{StaticResource Pill}" Background="{DynamicResource Surface4Brush}" Margin="0,0,6,0" c:El.Visibility="Collapsed">
+                        <w:TextBlock x:Name="PlacementPillText" Theme="{StaticResource PillText}" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    </slate:SlateBorder>
+                    <slate:SlateBorder x:Name="FormatPill" Theme="{StaticResource Pill}" Background="{DynamicResource Surface4Brush}" Margin="0,0,6,0" c:El.Visibility="Collapsed" ToolTip.Tip="The pack format the author declared in pack.mcmeta - Minecraft warns when it does not match the game version">
+                        <w:TextBlock x:Name="FormatPillText" Theme="{StaticResource PillText}" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    </slate:SlateBorder>
+                    <slate:SlateBorder x:Name="KindPill" Theme="{StaticResource Pill}" Background="{DynamicResource Surface4Brush}" c:El.Visibility="Collapsed">
+                        <w:TextBlock x:Name="KindPillText" Theme="{StaticResource PillText}" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    </slate:SlateBorder>
+                </w:StackPanel>
+
+                
+                <w:DockPanel Margin="0,14,0,0" LastChildFill="False">
+                    <Button DockPanel.Dock="Right" Content="Open file location" c:On.Click="OnOpenFolder" />
+                </w:DockPanel>
+            </w:StackPanel>
+        </slate:SlateBorder>
+
+        <TabControl Grid.Row="1" Margin="24,0,24,0" Padding="0,12,0,0" Background="Transparent" BorderThickness="0">
+            <TabItem Header="Overview">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <w:StackPanel Margin="0,18,0,18">
+                        <slate:SlateBorder Theme="{StaticResource Card}" Margin="0,0,0,12">
+                            <w:StackPanel>
+                                <w:TextBlock Theme="{StaticResource H3}" Text="Display name" Margin="0,0,0,8" />
+                                <w:DockPanel>
+                                    <Button DockPanel.Dock="Right" Content="Save" c:On.Click="OnSaveName" />
+                                    <TextBox x:Name="NameBox" Margin="0,0,8,0" />
+                                </w:DockPanel>
+                            </w:StackPanel>
+                        </slate:SlateBorder>
+
+                        <slate:SlateBorder Theme="{StaticResource Card}" Margin="0,0,0,12">
+                            <w:StackPanel>
+                                
+                                
+                                <w:TextBlock x:Name="SharingUnavailableHeading" Theme="{StaticResource H3}" Text="Sharing" Margin="0,0,0,8" c:El.Visibility="Collapsed" />
+                                <w:TextBlock x:Name="SharingUnavailableNote" Theme="{StaticResource Muted}" TextWrapping="Wrap" c:El.Visibility="Collapsed" />
+                                <CheckBox x:Name="SharePackBox" Content="Share this resource pack" c:On.Click="OnSharePackToggled" FontWeight="SemiBold" Margin="0,0,0,8" />
+                                <w:TextBlock x:Name="SharingDisabledHint" Theme="{StaticResource Muted}" Text="Enable sharing to publish this zip, upload versions, and grant access." TextWrapping="Wrap" />
+
+                                <w:StackPanel x:Name="SharingSettingsPanel" c:El.Visibility="Collapsed">
+                                    <w:DockPanel Margin="0,0,0,8">
+                                        <Button x:Name="UploadHostedButton" DockPanel.Dock="Right" Content="Upload version (.zip)" Theme="{StaticResource AccentButton}" c:On.Click="OnShareOrUploadZip" Padding="14,5" ToolTip.ShowOnDisabled="True" />
+                                        <Button x:Name="PackPermissionsButton" DockPanel.Dock="Right" Content="Manage collaborators..." c:On.Click="OnEditHostedPermissions" Margin="0,0,8,0" Padding="14,5" ToolTip.ShowOnDisabled="True" />
+                                        
+                                        <Button x:Name="LeaveHostedButton" DockPanel.Dock="Right" Content="Leave..." c:On.Click="OnLeaveHosted" Theme="{StaticResource SubtleButton}" Margin="0,0,8,0" Padding="14,5" c:El.Visibility="Collapsed" />
+                                        <w:TextBlock Theme="{StaticResource H3}" Text="Hosted resource pack" VerticalAlignment="Center" />
+                                    </w:DockPanel>
+                                    <w:TextBlock x:Name="HostedStatusLabel" Theme="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,0,0,12" />
+
+                                    <w:TextBlock Theme="{StaticResource Caption}" Text="Summary" />
+                                    <TextBox x:Name="SummaryBox" Margin="0,4,0,12" MaxLength="512" c:On.TextChanged="OnOverviewEdited" />
+
+                                    <w:TextBlock Theme="{StaticResource Caption}" Text="Description" />
+                                    <TextBox x:Name="DescriptionBox" Margin="0,4,0,12" AcceptsReturn="True" TextWrapping="Wrap" ScrollViewer.VerticalScrollBarVisibility="Auto" MinHeight="90" MaxHeight="220" MaxLength="4096" c:On.TextChanged="OnOverviewEdited" />
+
+                                    <w:TextBlock Theme="{StaticResource Caption}" Text="Visibility when shared" />
+                                    <ComboBox x:Name="VisibilityBox" Margin="0,4,0,12" c:On.SelectionChanged="OnOverviewSelectionEdited" ToolTip.ShowOnDisabled="True">
+                                        <ComboBoxItem Content="Private" />
+                                        <ComboBoxItem Content="Team" />
+                                        <ComboBoxItem Content="Public" />
+                                    </ComboBox>
+
+                                    <w:DockPanel>
+                                        <Button x:Name="SaveOverviewButton" DockPanel.Dock="Right" Content="Save overview" c:On.Click="OnSaveOverview" Padding="14,5" ToolTip.ShowOnDisabled="True" />
+                                        <w:TextBlock x:Name="OverviewSaveStatus" Theme="{StaticResource Caption}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                                    </w:DockPanel>
+                                </w:StackPanel>
+                            </w:StackPanel>
+                        </slate:SlateBorder>
+
+                        <slate:SlateBorder Theme="{StaticResource Card}">
+                            <w:StackPanel>
+                                <w:TextBlock Theme="{StaticResource H3}" Text="Local file" Margin="0,0,0,8" />
+                                <w:TextBlock x:Name="FilePathLabel" Theme="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,0,0,10" />
+                                
+                                <w:TextBlock x:Name="FileScopeNote" Theme="{StaticResource Body}" TextWrapping="Wrap" Margin="0,0,0,10" c:El.Visibility="Collapsed" />
+                                <w:TextBlock Theme="{StaticResource Caption}" Text="What the pack says about itself" x:Name="PackDescriptionCaption" c:El.Visibility="Collapsed" />
+                                <w:TextBlock x:Name="PackDescriptionLabel" Theme="{StaticResource Body}" TextWrapping="Wrap" Margin="0,4,0,10" c:El.Visibility="Collapsed" />
+                                <Button Content="Reveal in the file manager" HorizontalAlignment="Left" c:On.Click="OnOpenFolder" />
+                            </w:StackPanel>
+                        </slate:SlateBorder>
+                    </w:StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <TabItem Header="Versions">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <w:StackPanel Margin="0,18,0,18">
+                        <slate:SlateBorder x:Name="VersionsDisabledPanel" Theme="{StaticResource Card}">
+                            
+                            <w:TextBlock x:Name="VersionsDisabledText" Theme="{StaticResource Muted}" Text="Enable sharing on the Overview tab to upload and view hosted versions." TextWrapping="Wrap" />
+                        </slate:SlateBorder>
+
+                        <slate:SlateBorder x:Name="VersionsPanel" Theme="{StaticResource Card}" Padding="0" c:El.Visibility="Collapsed">
+                            <w:DockPanel>
+                                <slate:SlateBorder DockPanel.Dock="Top" Background="{DynamicResource Surface3Brush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,0,1" Padding="14,10" CornerRadius="10,10,0,0">
+                                    <w:DockPanel>
+                                        <Button x:Name="RefreshVersionsButton" DockPanel.Dock="Right" Content="Refresh" c:On.Click="OnRefreshHostedVersions" Padding="10,4" />
+                                        <Button x:Name="VersionsUploadButton" DockPanel.Dock="Right" Content="Upload version" Theme="{StaticResource AccentButton}" c:On.Click="OnShareOrUploadZip" Margin="0,0,8,0" Padding="10,4" ToolTip.ShowOnDisabled="True" />
+                                        <w:TextBlock Text="Uploaded versions" Theme="{StaticResource H3}" VerticalAlignment="Center" />
+                                    </w:DockPanel>
+                                </slate:SlateBorder>
+                                <ItemsControl x:Name="HostedVersionsList">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <w:Border Padding="12" Margin="0,0,0,1" Background="{c:Res Surface1Brush}" BorderBrush="{c:Res BorderSubtleBrush}" BorderThickness="0,0,0,1" ToolTip.Tip="{Binding Tooltip}">
+                                                <w:Border.ContextMenu>
+                                                    
+                                                    <w:ContextMenu c:On.Opened="OnVersionMenuOpened">
+                                                        <MenuItem x:Name="VersionCtxSave" Header="Save as..." c:On.Click="OnCtxSaveVersion">
+                                                            <MenuItem.Icon>
+                                                                <w:TextBlock Text="" FontFamily="{c:Res IconFont}" FontSize="12" />
+                                                            </MenuItem.Icon>
+                                                        </MenuItem>
+                                                        <MenuItem Header="Copy download link" c:On.Click="OnCtxCopyVersionLink" />
+                                                        <Separator x:Name="VersionCtxDeleteSeparator" />
+                                                        <MenuItem x:Name="VersionCtxDelete" Header="Delete version..." c:On.Click="OnCtxDeleteVersion" Foreground="{c:Res DangerBrush}">
+                                                            <MenuItem.Icon>
+                                                                <w:TextBlock Text="" FontFamily="{c:Res IconFont}" FontSize="12" />
+                                                            </MenuItem.Icon>
+                                                        </MenuItem>
+                                                    </w:ContextMenu>
+                                                </w:Border.ContextMenu>
+                                                <w:Grid>
+                                                    <w:Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </w:Grid.ColumnDefinitions>
+                                                    <w:StackPanel Grid.Column="0">
+                                                        <w:TextBlock Text="{Binding VersionString}" FontWeight="SemiBold" />
+                                                        <w:TextBlock Text="{Binding MetaLabel}" Theme="{StaticResource Caption}" Margin="0,2,0,0" />
+                                                    </w:StackPanel>
+                                                    <slate:SlateBorder Grid.Column="1" Theme="{StaticResource Pill}" Background="{c:Res Surface4Brush}" VerticalAlignment="Center" Margin="12,0,0,0">
+                                                        <w:TextBlock Text="{Binding McVersionLabel}" Theme="{StaticResource PillText}" Foreground="{c:Res TextSecondaryBrush}" />
+                                                    </slate:SlateBorder>
+                                                </w:Grid>
+                                            </w:Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <w:TextBlock x:Name="VersionsEmptyLabel" Theme="{StaticResource Muted}" Text="No hosted versions uploaded yet." Margin="14" c:El.Visibility="Collapsed" />
+                            </w:DockPanel>
+                        </slate:SlateBorder>
+                    </w:StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <TabItem Header="Instances">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <slate:SlateBorder Theme="{StaticResource Card}" Margin="0,18,0,18">
+                        <w:StackPanel>
+                            <w:TextBlock Theme="{StaticResource H3}" Text="Where this goes" Margin="0,0,0,4" />
+                            <w:TextBlock x:Name="InstanceStateNote" Theme="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,0,0,10" />
+
+                            <slate:SlateBorder x:Name="PackListWrap" Background="{DynamicResource Surface1Brush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="6">
+                                <ItemsControl x:Name="PackCheckList">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            
+                                            <w:StackPanel Margin="6,4">
+                                                <w:DockPanel>
+                                                    <slate:SlateBorder DockPanel.Dock="Right" Theme="{StaticResource Pill}" Margin="6,0,0,0">
+                                                        <w:TextBlock Text="{Binding VersionLabel}" Theme="{StaticResource PillText}" />
+                                                    </slate:SlateBorder>
+                                                    <CheckBox IsChecked="{Binding IsCompatible, Mode=TwoWay}" IsEnabled="{Binding IsEditable}" c:On.Click="OnPackCompatibilityChanged" Tag="{Binding PackId}" Content="{Binding PackName}" ToolTip.Tip="{Binding StateLine}" VerticalContentAlignment="Center" />
+                                                </w:DockPanel>
+                                                <w:TextBlock Text="{Binding StateLine}" Theme="{StaticResource Caption}" TextWrapping="Wrap" Margin="28,2,0,0" Foreground="{c:Res TextSecondaryBrush}" />
+                                            </w:StackPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </slate:SlateBorder>
+                        </w:StackPanel>
+                    </slate:SlateBorder>
+                </ScrollViewer>
+            </TabItem>
+        </TabControl>
+
+        <w:TextBlock x:Name="StatusLabel" Grid.Row="2" Theme="{StaticResource Caption}" Margin="24,8,24,18" />
+    </w:Grid>
+</w:Page>

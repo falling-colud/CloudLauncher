@@ -1103,6 +1103,7 @@ public partial class SettingsPanel : Page
     /// <summary>The icon embedded in the running exe, read once.</summary>
     private static readonly Lazy<ImageSource?> AppIcon = new(LoadAppIcon);
 
+#if WINDOWS
     [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
     private static extern int SHDefExtractIcon(string iconFile, int index, uint flags,
         out IntPtr largeIcon, IntPtr smallIcon, uint iconSize);
@@ -1134,6 +1135,9 @@ public partial class SettingsPanel : Page
             return null;
         }
     }
+#else
+    private static ImageSource? LoadAppIcon() => new BitmapImage(new Uri("avares://cloudlauncher/Assets/cloudlauncher.png"));
+#endif
 
     private void OnOpenWebsite(object sender, RoutedEventArgs e) => OpenInBrowser(WebsiteUrl);
 

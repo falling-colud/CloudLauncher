@@ -1,0 +1,259 @@
+<!-- Ported from CloudLauncher/Views/ServersView.xaml by tools/linux-port. Do not edit: change that file and run the tool. -->
+<w:Page xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" xmlns:slate="using:CloudLauncher.Controls" xmlns:anim="using:CloudLauncher.Animations" xmlns:v="using:CloudLauncher.Views" x:CompileBindings="False" x:Class="CloudLauncher.Views.ServersView" Title="Servers" Background="{DynamicResource PageBackgroundBrush}">
+    <w:Grid>
+        <w:Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </w:Grid.RowDefinitions>
+
+        
+                
+        <w:DockPanel Grid.Row="0" Theme="{StaticResource PageHeaderPanel}">
+            <w:StackPanel>
+                <w:TextBlock Theme="{StaticResource H1}" Text="Servers" />
+                <w:TextBlock Theme="{StaticResource PageSubtitle}" Text="Every instance's multiplayer list, who is online, and the consoles you can reach." />
+            </w:StackPanel>
+        </w:DockPanel>
+
+        
+        <w:Grid Grid.Row="1" Theme="{StaticResource PageFilterBar}">
+            <w:Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </w:Grid.ColumnDefinitions>
+
+            <w:WrapPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,-3,0,-3">
+                <Button x:Name="AddServerButton" Theme="{StaticResource AccentButton}" c:On.Click="OnAddServer" Margin="0,3,8,3" ToolTip.Tip="Add a server to one instance's multiplayer list">
+                    <w:StackPanel Orientation="Horizontal">
+                        <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="13" Margin="0,0,6,0" VerticalAlignment="Center" />
+                        <w:TextBlock Text="Add server" VerticalAlignment="Center" />
+                    </w:StackPanel>
+                </Button>
+            </w:WrapPanel>
+
+            <w:StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                <v:CompactSearchBox x:Name="SearchBox" Margin="0,0,8,0" Placeholder="Filter servers" SearchToolTip="Filter by name, address, MOTD or instance (Ctrl+F)" />
+                <Button x:Name="OpenFolderButton" Theme="{StaticResource HeaderIconButton}" Content="" c:On.Click="OnOpenFolder" ToolTip.Tip="Open the selected instance's folder in the file manager - servers.dat lives in it" />
+                <Button x:Name="RefreshButton" Theme="{StaticResource HeaderIconButton}" Content="" c:On.Click="OnRefresh" ToolTip.Tip="Re-read every instance's server list and ping every server again (F5)" />
+            </w:StackPanel>
+        </w:Grid>
+
+        <w:Border Grid.Row="2" Theme="{StaticResource PageDivider}" />
+
+        
+        <w:Grid Grid.Row="3" Margin="28,4,28,16">
+            <w:Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </w:Grid.ColumnDefinitions>
+
+            <w:StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button x:Name="SortButton" Theme="{StaticResource ToolbarIconButton}" c:On.Click="OnSortButtonClick" Content="" ToolTip.Tip="Sort servers">
+                    <Button.ContextMenu>
+                        <w:ContextMenu c:On.Opened="OnSortMenuOpened">
+                            <MenuItem x:Name="SortListMenuItem" Header="Order in the game's list" Tag="List" ToggleType="CheckBox" c:On.Click="OnSortMenuItemClick" />
+                            <MenuItem x:Name="SortNameMenuItem" Header="Name" Tag="Name" ToggleType="CheckBox" c:On.Click="OnSortMenuItemClick" />
+                            <MenuItem x:Name="SortAddressMenuItem" Header="Address" Tag="Address" ToggleType="CheckBox" c:On.Click="OnSortMenuItemClick" />
+                            <MenuItem x:Name="SortStatusMenuItem" Header="Status - online first" Tag="Status" ToggleType="CheckBox" c:On.Click="OnSortMenuItemClick" />
+                            <MenuItem x:Name="SortPlayersMenuItem" Header="Players online" Tag="Players" ToggleType="CheckBox" c:On.Click="OnSortMenuItemClick" />
+                        </w:ContextMenu>
+                    </Button.ContextMenu>
+                </Button>
+                <ToggleButton x:Name="HiddenToggle" Theme="{StaticResource ToolbarToggleButton}" Content="" c:On.Click="OnToggleHidden" ToolTip.Tip="Show the hidden direct-connect entries Minecraft keeps but never draws" />
+                <ComboBox x:Name="PackFilterBox" Width="240" Margin="8,0,0,0" VerticalAlignment="Center" c:El.DisplayMember="Label" c:On.SelectionChanged="OnPackFilterChanged" ToolTip.Tip="Which instance's server list to show" />
+            </w:StackPanel>
+        </w:Grid>
+
+        
+        <w:Grid Grid.Row="4" Margin="28,0,28,16" x:Name="Part1">
+            <w:Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="0" />
+            </w:Grid.ColumnDefinitions>
+
+            <slate:SlateBorder Grid.Column="0" Theme="{StaticResource Card}" Padding="0">
+                <w:Grid>
+                    <ListBox x:Name="ServerList" Background="Transparent" BorderThickness="0" SelectionMode="Multiple" anim:Animate.EntranceStagger="True" ScrollViewer.HorizontalScrollBarVisibility="Disabled" c:On.SelectionChanged="OnServerSelectionChanged" c:On.MouseDoubleClick="OnServerDoubleClick">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <slate:SlateBorder Padding="14,10" Margin="4,3" CornerRadius="8" Background="{c:Res Surface2Brush}" BorderBrush="{c:Res BorderSubtleBrush}" BorderThickness="1" ToolTip.Tip="{Binding Tooltip}">
+                                    <slate:SlateBorder.ContextMenu>
+                                        <w:ContextMenu>
+                                            <MenuItem Header="Join" c:On.Click="OnCtxJoin">
+                                                <MenuItem.Icon>
+                                                    <w:TextBlock Text="" FontFamily="{c:Res IconFont}" FontSize="12" />
+                                                </MenuItem.Icon>
+                                            </MenuItem>
+                                            <MenuItem Header="Ping now" c:On.Click="OnCtxPing">
+                                                <MenuItem.Icon>
+                                                    <w:TextBlock Text="" FontFamily="{c:Res IconFont}" FontSize="12" />
+                                                </MenuItem.Icon>
+                                            </MenuItem>
+                                            <Separator />
+                                            <MenuItem Header="Open console" c:On.Click="OnCtxConsole">
+                                                <MenuItem.Icon>
+                                                    <w:TextBlock Text="" FontFamily="{c:Res IconFont}" FontSize="12" />
+                                                </MenuItem.Icon>
+                                            </MenuItem>
+                                            <MenuItem c:On.Click="OnCtxConsoleSetup" Header="{Binding PlacementTarget.DataContext.ConsoleSetupLabel, RelativeSource={RelativeSource AncestorType=w:ContextMenu}}">
+                                                <MenuItem.Icon>
+                                                    <w:TextBlock Text="" FontFamily="{c:Res IconFont}" FontSize="12" />
+                                                </MenuItem.Icon>
+                                            </MenuItem>
+                                            <Separator />
+                                            <MenuItem Header="Copy address" c:On.Click="OnCtxCopyAddress">
+                                                <MenuItem.Icon>
+                                                    <w:TextBlock Text="" FontFamily="{c:Res IconFont}" FontSize="12" />
+                                                </MenuItem.Icon>
+                                            </MenuItem>
+                                            <MenuItem Header="Copy to instance..." c:On.Click="OnCtxCopyTo">
+                                                <MenuItem.Icon>
+                                                    <w:TextBlock Text="" FontFamily="{c:Res IconFont}" FontSize="12" />
+                                                </MenuItem.Icon>
+                                            </MenuItem>
+                                            <MenuItem Header="Move up" c:On.Click="OnCtxMoveUp">
+                                                <MenuItem.Icon>
+                                                    <w:TextBlock Text="" FontFamily="{c:Res IconFont}" FontSize="12" />
+                                                </MenuItem.Icon>
+                                            </MenuItem>
+                                            <MenuItem Header="Move down" c:On.Click="OnCtxMoveDown">
+                                                <MenuItem.Icon>
+                                                    <w:TextBlock Text="" FontFamily="{c:Res IconFont}" FontSize="12" />
+                                                </MenuItem.Icon>
+                                            </MenuItem>
+                                            <Separator />
+                                            <MenuItem Header="Edit..." c:On.Click="OnCtxEdit">
+                                                <MenuItem.Icon>
+                                                    <w:TextBlock Text="" FontFamily="{c:Res IconFont}" FontSize="12" />
+                                                </MenuItem.Icon>
+                                            </MenuItem>
+                                            <MenuItem Header="Remove..." c:On.Click="OnCtxRemove">
+                                                <MenuItem.Icon>
+                                                    <w:TextBlock Text="" FontFamily="{c:Res IconFont}" FontSize="12" />
+                                                </MenuItem.Icon>
+                                            </MenuItem>
+                                        </w:ContextMenu>
+                                    </slate:SlateBorder.ContextMenu>
+
+                                    <w:DockPanel>
+                                        
+                                        <w:StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="10,0,0,0">
+                                            <Button Content="Join" c:On.Click="OnJoin" Tag="{Binding}" Padding="12,4" Margin="0,0,6,0" ToolTip.Tip="{Binding JoinTooltip}" />
+                                            <Button Theme="{StaticResource IconButton}" Content="" FontFamily="{c:Res IconFont}" FontSize="12" c:On.Click="OnConsole" Tag="{Binding}" ToolTip.Tip="{Binding ConsoleTooltip}" />
+                                            <Button Theme="{StaticResource IconButton}" Content="" FontFamily="{c:Res IconFont}" FontSize="12" c:On.Click="OnCopyTo" Tag="{Binding}" ToolTip.Tip="Copy this server into another instance" />
+                                            <Button Theme="{StaticResource IconButton}" Content="" FontFamily="{c:Res IconFont}" FontSize="12" c:On.Click="OnEdit" Tag="{Binding}" ToolTip.Tip="Rename or re-address this entry" />
+                                            <Button Theme="{StaticResource IconButton}" Content="" FontFamily="{c:Res IconFont}" FontSize="12" c:On.Click="OnRemove" Tag="{Binding}" Foreground="{c:Res DangerBrush}" ToolTip.Tip="{Binding RemoveTooltip}" />
+                                        </w:StackPanel>
+
+                                        
+                                        <w:Grid DockPanel.Dock="Left" Width="40" Height="40" Margin="0,0,12,0" VerticalAlignment="Center">
+                                            <slate:SlateBorder CornerRadius="8" Background="{c:Res AccentSoftBrush}" c:El.Visibility="{Binding LetterVisibility}">
+                                                <w:TextBlock Text="{Binding Letter}" FontSize="16" FontWeight="SemiBold" Foreground="{c:Res AccentTextBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                            </slate:SlateBorder>
+                                            <slate:SlateBorder CornerRadius="8" ClipToBounds="True" c:El.Visibility="{Binding IconVisibility}">
+                                                <w:Image Source="{Binding Icon, Converter={x:Static wmi:AnyPicture.Instance}}" Stretch="UniformToFill" RenderOptions.BitmapInterpolationMode="None" />
+                                            </slate:SlateBorder>
+                                        </w:Grid>
+
+                                        <w:StackPanel VerticalAlignment="Center">
+                                            <w:StackPanel Orientation="Horizontal">
+                                                <w:TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" MaxWidth="320" VerticalAlignment="Center" />
+
+                                                
+                                                <w:Border Margin="8,0,0,0">
+                                                    <w:Border.Theme><ControlTheme TargetType="w:Border" BasedOn="{StaticResource Pill}">
+<Setter Property="Background" Value="{DynamicResource Surface4Brush}" />
+<Setter Property="c:Dt.B0" Value="{Binding State}" />
+<Setter Property="c:Dt.V0" Value="Online" />
+<Style Selector="^:d0"><Setter Property="Background" Value="{DynamicResource SuccessBrush}" /></Style>
+<Setter Property="c:Dt.B1" Value="{Binding State}" />
+<Setter Property="c:Dt.V1" Value="Offline" />
+<Style Selector="^:d1"><Setter Property="Background" Value="{DynamicResource DangerBrush}" /></Style>
+<Setter Property="c:Dt.B2" Value="{Binding State}" />
+<Setter Property="c:Dt.V2" Value="Pinging" />
+<Style Selector="^:d2"><Setter Property="Background" Value="{DynamicResource WarningBrush}" /></Style>
+</ControlTheme></w:Border.Theme>
+                                                    <w:TextBlock Text="{Binding StatusText}" Theme="{StaticResource PillText}" Foreground="White" />
+                                                </w:Border>
+
+                                                <slate:SlateBorder Theme="{StaticResource Pill}" Margin="6,0,0,0" Background="{c:Res AccentSoftBrush}" c:El.Visibility="{Binding ConsoleBadgeVisibility}" ToolTip.Tip="This server has RCON console details saved">
+                                                    <w:TextBlock Text="CONSOLE" Theme="{StaticResource PillText}" Foreground="{c:Res AccentTextBrush}" />
+                                                </slate:SlateBorder>
+
+                                                <slate:SlateBorder Theme="{StaticResource Pill}" Margin="6,0,0,0" c:El.Visibility="{Binding HiddenBadgeVisibility}" ToolTip.Tip="A direct-connect entry - Minecraft keeps it but does not show it">
+                                                    <w:TextBlock Text="HIDDEN" Theme="{StaticResource PillText}" />
+                                                </slate:SlateBorder>
+                                            </w:StackPanel>
+
+                                            <w:TextBlock Text="{Binding MetaLabel}" Theme="{StaticResource Caption}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis" />
+                                            <w:TextBlock Text="{Binding MotdLabel}" Theme="{StaticResource Caption}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis" MaxWidth="520" HorizontalAlignment="Left" Foreground="{c:Res TextTertiaryBrush}" c:El.Visibility="{Binding MotdVisibility}" />
+                                        </w:StackPanel>
+                                    </w:DockPanel>
+                                </slate:SlateBorder>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+
+                    
+                    <v:PageStateView x:Name="PageStateHost" />
+                </w:Grid>
+            </slate:SlateBorder>
+
+            
+            <slate:SlateBorder x:Name="ConsolePanel" Grid.Column="1" Theme="{StaticResource Card}" Padding="14" Margin="14,0,0,0" c:El.Visibility="Collapsed">
+                <w:DockPanel>
+                    <w:DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+                        <w:StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
+                            <Button Theme="{StaticResource IconButton}" Content="" FontFamily="{DynamicResource IconFont}" FontSize="12" c:On.Click="OnConsoleSettings" ToolTip.Tip="Console settings - host, port, password" />
+                            <Button Theme="{StaticResource IconButton}" Content="" FontFamily="{DynamicResource IconFont}" FontSize="12" c:On.Click="OnConsoleCopy" ToolTip.Tip="Copy the whole scrollback" />
+                            <Button Theme="{StaticResource IconButton}" Content="" FontFamily="{DynamicResource IconFont}" FontSize="12" c:On.Click="OnConsoleClose" ToolTip.Tip="Close the console" />
+                        </w:StackPanel>
+                        <w:StackPanel>
+                            <w:TextBlock x:Name="ConsoleTitle" Theme="{StaticResource H3}" Text="Console" TextTrimming="CharacterEllipsis" />
+                            <w:TextBlock x:Name="ConsoleSubtitle" Theme="{StaticResource Caption}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis" />
+                        </w:StackPanel>
+                    </w:DockPanel>
+
+                    <w:StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,10">
+                        <Button x:Name="ConnectButton" Content="Connect" Theme="{StaticResource AccentButton}" c:On.Click="OnConsoleConnectToggle" Padding="12,4" Margin="0,0,8,0" ToolTip.Tip="Log in to this server's RCON console" />
+                        <Button Content="list" c:On.Click="OnQuickCommand" Tag="list" Padding="9,4" Margin="0,0,5,0" ToolTip.Tip="Who is online right now" />
+                        <Button Content="save-all" c:On.Click="OnQuickCommand" Tag="save-all" Padding="9,4" Margin="0,0,5,0" ToolTip.Tip="Flush the world to disk" />
+                        <Button Content="tps" c:On.Click="OnQuickCommand" Tag="tps" Padding="9,4" Margin="0,0,5,0" ToolTip.Tip="Server tick rate - only on Paper/Spigot and some modded servers" />
+                        <Button Content="whitelist" c:On.Click="OnQuickCommand" Tag="whitelist list" Padding="9,4" ToolTip.Tip="Who is on the whitelist" />
+                    </w:StackPanel>
+
+                    <w:DockPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
+                        <Button DockPanel.Dock="Right" Content="Send" c:On.Click="OnConsoleSend" Padding="12,4" Margin="8,0,0,0" ToolTip.Tip="Run this command (Enter)" />
+                        <TextBox x:Name="CommandBox" Padding="8,6" FontFamily="{DynamicResource MonoFont}" c:On.PreviewKeyDown="OnCommandKeyDown" ToolTip.Tip="Type a server command. Up and down walk back through what you have run here." />
+                    </w:DockPanel>
+
+                    <w:TextBlock x:Name="ConsoleStatus" DockPanel.Dock="Bottom" Theme="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,8,0,0" Foreground="{DynamicResource TextSecondaryBrush}" />
+
+                    <slate:SlateBorder Background="{DynamicResource LogBackgroundBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6">
+                        <v:LogTextView x:Name="ConsoleLog" />
+                    </slate:SlateBorder>
+                </w:DockPanel>
+            </slate:SlateBorder>
+        </w:Grid>
+
+        
+        <w:Border Grid.Row="5" Theme="{StaticResource PageStatusBar}">
+            <w:Grid>
+                <w:Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </w:Grid.ColumnDefinitions>
+                
+                <w:TextBlock x:Name="StatusLabel" Grid.Column="0" Theme="{StaticResource Caption}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                <w:StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <w:TextBlock x:Name="CountLabel" Theme="{StaticResource Caption}" VerticalAlignment="Center" />
+                    <ProgressBar x:Name="BusyBar" Width="140" Height="4" IsIndeterminate="True" c:El.Visibility="Collapsed" Margin="12,0,0,0" />
+                </w:StackPanel>
+            </w:Grid>
+        </w:Border>
+    </w:Grid>
+</w:Page>

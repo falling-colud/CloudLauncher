@@ -250,9 +250,7 @@ public static class Scenarios
                 var moved = live.Nodes.Select(n => (n.Id, dx: n.X - before[n.Id].X, dy: n.Y - before[n.Id].Y)).ToList();
                 Check("every card moved by the same amount", moved.Select(m => (m.dx, m.dy)).Distinct().Count() == 1 && moved[0].dx != 0,
                     string.Join(" ", moved.Select(m => $"{m.Id}:{m.dx},{m.dy}")));
-                var up = new System.Windows.Input.MouseButtonEventArgs(System.Windows.Input.Mouse.PrimaryDevice, 0,
-                    System.Windows.Input.MouseButton.Left) { RoutedEvent = UIElement.MouseLeftButtonUpEvent };
-                t.GetMethod("OnCardUp", F)!.Invoke(view, new object?[] { view, up });
+                t.GetMethod("OnCardUp", F)!.Invoke(view, new object?[] { view, Program.LeftUp() });
                 live = (CloudLauncher.Services.PlanBoard)t.GetField("_board", F)!.GetValue(view)!;
                 Check("cards keep their sections after the group drop", Node("a1").SectionId == "secA" && Node("a2").SectionId == "secA"
                     && Node("b1").SectionId == "secB" && Node("loose").SectionId is null,
@@ -312,7 +310,10 @@ public static class Scenarios
                 Program.Pump(300);
                 break;
             }
-            default: Program.Log("unknown scenario " + name); break;
+            default:
+                if (name.StartsWith("tour-", StringComparison.Ordinal)) TourScenario.Run(name[5..]);
+                else Program.Log("unknown scenario " + name);
+                break;
         }
     }
 
@@ -435,9 +436,7 @@ public static class Scenarios
         if (Program.Find<CloudLauncher.Views.ManualDownloadsCard>((DependencyObject)shell.Content).FirstOrDefault() is { } card)
         {
             Program.Shoot(card, "manual-downloads-card-2x", 2);
-            card.RaiseEvent(new System.Windows.Input.KeyEventArgs(System.Windows.Input.Keyboard.PrimaryDevice,
-                PresentationSource.FromVisual(card)!, 0, System.Windows.Input.Key.Escape)
-            { RoutedEvent = UIElement.PreviewKeyDownEvent });
+            card.RaiseEvent(Program.KeyArgs(card, System.Windows.Input.Key.Escape, preview: true));
             Program.Pump(1200);
         }
         else Program.Log("no card found");
@@ -510,9 +509,7 @@ public static class Scenarios
         var first = Rows(card).First(r => r.Entry.FileId == 9243656);
         first.Opened = true;
         Program.Pump(300);
-        card.RaiseEvent(new System.Windows.Input.KeyEventArgs(System.Windows.Input.Keyboard.PrimaryDevice,
-            PresentationSource.FromVisual(card)!, 0, System.Windows.Input.Key.Escape)
-        { RoutedEvent = UIElement.PreviewKeyDownEvent });
+        card.RaiseEvent(Program.KeyArgs(card, System.Windows.Input.Key.Escape, preview: true));
         Program.Pump(1200);
         var watched = md.StopBackgroundWatch(id);
         Program.Log("CHECK background=" + string.Join(",", watched) + " (want 9243656)");

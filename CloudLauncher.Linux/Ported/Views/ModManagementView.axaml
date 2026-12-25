@@ -1,0 +1,394 @@
+<!-- Ported from CloudLauncher/Views/ModManagementView.xaml by tools/linux-port. Do not edit: change that file and run the tool. -->
+<w:Page xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" xmlns:slate="using:CloudLauncher.Controls" xmlns:local="using:CloudLauncher.Views" xmlns:anim="using:CloudLauncher.Animations" xmlns:sys="clr-namespace:System;assembly=System.Runtime" x:CompileBindings="False" x:Class="CloudLauncher.Views.ModManagementView" Background="{DynamicResource PageBackgroundBrush}">
+    <w:Page.Resources>
+        
+        <sys:Double x:Key="ModRowContentWidth">620</sys:Double>
+        
+        <HorizontalAlignment x:Key="ModRowActionsAlign">Right</HorizontalAlignment>
+        <local:PriorityToBrushConverter x:Key="PriorityBrush" />
+        <local:PriorityToVisibilityConverter x:Key="PriorityVis" />
+        <local:BoolToVisibilityConverter x:Key="BoolVis" />
+        <local:NotEmptyToVisibilityConverter x:Key="NotEmptyVis" />
+        <local:ModSideLabelConverter x:Key="SideLabel" />
+        <local:CategoryToBrushConverter x:Key="CategoryBrush" />
+        <local:TagPillBrushConverter x:Key="TagPillBrush" />
+
+        
+        <ControlTheme x:Key="NoteButton" TargetType="Button" BasedOn="{StaticResource IconButton}">
+<Setter Property="Foreground" Value="{DynamicResource TextTertiaryBrush}" />
+<Setter Property="ToolTip.Tip" Value="Add a note" />
+<Setter Property="c:Dt.B0" Value="{Binding HasNote}" />
+<Setter Property="c:Dt.V0" Value="True" />
+<Style Selector="^:d0"><Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" /><Setter Property="ToolTip.Tip" Value="{Binding Note}" /></Style>
+</ControlTheme>
+
+        
+        <ControlTheme x:Key="ModToggleSwitch" TargetType="ToggleButton">
+<Setter Property="FocusAdorner" Value="{x:Null}" />
+<Setter Property="Cursor" Value="Hand" />
+<Setter Property="Template"><ControlTemplate TargetType="ToggleButton">
+                        <slate:SlateBorder x:Name="Track" Width="36" Height="20" CornerRadius="10" Background="{DynamicResource Surface3Brush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
+                            <Ellipse x:Name="Thumb" Width="14" Height="14" Fill="White" HorizontalAlignment="Left" Margin="3,0,0,0" />
+                        </slate:SlateBorder>
+                        
+                    </ControlTemplate></Setter>
+<Style Selector="^:checked /template/ slate|SlateBorder#Track"><Setter Property="Background" Value="{DynamicResource AccentBrush}" /><Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" /></Style>
+<Style Selector="^:checked /template/ Ellipse#Thumb"><Setter Property="HorizontalAlignment" Value="Right" /><Setter Property="Margin" Value="0,0,3,0" /></Style>
+</ControlTheme>
+    </w:Page.Resources>
+
+    <w:DockPanel Margin="20">
+        
+        <w:Grid DockPanel.Dock="Top" Margin="0,0,34,12">
+            <w:StackPanel>
+                <w:TextBlock Text="Modpack Management" Theme="{StaticResource H2}" />
+                <w:StackPanel Orientation="Horizontal">
+                    <w:TextBlock x:Name="PackNameLabel" Theme="{StaticResource Muted}" />
+                    <w:TextBlock x:Name="ModCountLabel" Theme="{StaticResource Muted}" />
+                </w:StackPanel>
+            </w:StackPanel>
+            <w:StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                
+                <Button x:Name="LaunchButton" Content="Launch" Theme="{StaticResource AccentButton}" Margin="0,0,12,0" c:On.Click="OnLaunch" ToolTip.Tip="Launch this pack" />
+                <Button x:Name="ToolsButton" Content="Tools ▾" Theme="{StaticResource SubtleButton}" Margin="0,0,8,0" c:On.Click="OnSideTools" ToolTip.Tip="Side routing, extras, and server/client export" />
+                <Button x:Name="RunTestButton" Content="Run as Test" Theme="{StaticResource SubtleButton}" c:On.Click="OnRunTest" ToolTip.Tip="Launch with only test-marked mods and their dependencies" />
+            </w:StackPanel>
+        </w:Grid>
+
+        <TabControl x:Name="Tabs" c:On.SelectionChanged="OnTabChanged">
+            
+            <TabItem Header="List view">
+                <w:DockPanel Margin="0,12,0,0">
+                    
+                    <w:Grid DockPanel.Dock="Top" Margin="0,0,0,6">
+                        <w:Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </w:Grid.ColumnDefinitions>
+                        <slate:SlateBorder Grid.Column="0" HorizontalAlignment="Left" VerticalAlignment="Top" Width="260" MinHeight="34" Margin="0,0,12,6" Background="{DynamicResource Surface1Brush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6">
+                            <w:Grid>
+                                <w:Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </w:Grid.ColumnDefinitions>
+                                <w:TextBlock Grid.Column="0" Text="" FontFamily="{DynamicResource IconFont}" FontSize="13" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="11,0,8,0" />
+                                <w:Grid Grid.Column="1">
+                                    <w:TextBlock x:Name="SearchPlaceholder" Text="Search mods..." Foreground="{DynamicResource TextTertiaryBrush}" VerticalAlignment="Center" Margin="0,0,10,0" IsHitTestVisible="False" />
+                                    <TextBox x:Name="SearchBox" Background="Transparent" BorderThickness="0" VerticalAlignment="Center" Margin="0,0,10,0" c:On.TextChanged="OnSearchChanged" c:On.GotKeyboardFocus="OnSearchFocusChanged" c:On.LostKeyboardFocus="OnSearchFocusChanged" ToolTip.Tip="Filter by name, version or source">
+                                        <TextBox.Template>
+                                            <ControlTemplate TargetType="TextBox">
+                                                <ScrollViewer VerticalAlignment="Center" x:Name="PART_ScrollViewer" Padding="{TemplateBinding Padding}" HorizontalScrollBarVisibility="{TemplateBinding (ScrollViewer.HorizontalScrollBarVisibility)}" VerticalScrollBarVisibility="{TemplateBinding (ScrollViewer.VerticalScrollBarVisibility)}"><c:TextLines x:Name="PART_TextPresenter" Margin="2,0" CaretIndex="{TemplateBinding CaretIndex}" SelectionStart="{TemplateBinding SelectionStart}" SelectionEnd="{TemplateBinding SelectionEnd}" TextAlignment="{TemplateBinding TextAlignment}" TextWrapping="{TemplateBinding TextWrapping}" LineHeight="{TemplateBinding LineHeight}" LetterSpacing="{TemplateBinding LetterSpacing}" PasswordChar="{TemplateBinding PasswordChar}" RevealPassword="{TemplateBinding RevealPassword}" SelectionBrush="{TemplateBinding SelectionBrush, Converter={x:Static c:Half.Text}}" SelectionForegroundBrush="{TemplateBinding SelectionForegroundBrush}" CaretBrush="{TemplateBinding CaretBrush}" Text="{TemplateBinding Text, Mode=TwoWay}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" /></ScrollViewer>
+                                            </ControlTemplate>
+                                        </TextBox.Template>
+                                    </TextBox>
+                                </w:Grid>
+                            </w:Grid>
+                        </slate:SlateBorder>
+                        <w:WrapPanel Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Top">
+                            <w:StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                            <w:TextBlock Text="Sort" Theme="{StaticResource Caption}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                            <ComboBox x:Name="SortBox" Width="150" c:On.SelectionChanged="OnSortChanged" SelectedIndex="0">
+                                <ComboBoxItem Content="Priority" />
+                                <ComboBoxItem Content="Name" />
+                                <ComboBoxItem Content="Add date" />
+                                <ComboBoxItem Content="Updates" />
+                                <ComboBoxItem Content="Status" />
+                                <ComboBoxItem Content="Content size" />
+                                <ComboBoxItem Content="Category" ToolTip.Tip="Group the list by category, with a heading for each" />
+                                <ComboBoxItem Content="Side" />
+                                <ComboBoxItem Content="Licence" />
+                            </ComboBox>
+                            <Button x:Name="SortDirButton" Theme="{StaticResource IconButton}" Content="" FontFamily="{DynamicResource IconFont}" FontSize="12" Margin="6,0,0,0" ToolTip.Tip="Reverse sort direction" c:On.Click="OnToggleSortDir" />
+                            </w:StackPanel>
+                            <CheckBox x:Name="HideDisabled" Content="Hide disabled" Margin="14,0,0,6" VerticalAlignment="Center" c:On.Click="OnFilterToggle" />
+                            <CheckBox x:Name="OnlyUpdates" Content="Only updates" Margin="12,0,0,6" VerticalAlignment="Center" c:On.Click="OnFilterToggle" />
+                            <ComboBox x:Name="SourceFilterBox" Width="122" Margin="12,0,0,6" c:On.SelectionChanged="OnSortChanged" VerticalAlignment="Center" ToolTip.Tip="Show only mods from one store" SelectedIndex="0">
+                                <ComboBoxItem Content="All sources" />
+                                <ComboBoxItem Content="CurseForge" />
+                                <ComboBoxItem Content="Modrinth" />
+                                <ComboBoxItem Content="External" />
+                            </ComboBox>
+                            
+                            <ComboBox x:Name="FlagFilterBox" Width="132" Margin="8,0,0,6" c:On.SelectionChanged="OnSortChanged" VerticalAlignment="Center" ToolTip.Tip="Show only mods carrying one flag" SelectedIndex="0">
+                                <ComboBoxItem Content="All mods" />
+                                <ComboBoxItem Content="Library" />
+                                <ComboBoxItem Content="Testing" />
+                                <ComboBoxItem Content="Extra" />
+                                <ComboBoxItem Content="Locked" />
+                                <ComboBoxItem Content="Has note" />
+                                <ComboBoxItem Content="Conflicts" />
+                                <ComboBoxItem Content="Client-only" />
+                                <ComboBoxItem Content="Server-only" />
+                            </ComboBox>
+                            <Button x:Name="AddFileButton" Content="Add file" Theme="{StaticResource SubtleButton}" Margin="12,0,0,6" Padding="12,5" c:On.Click="OnAddFile" ToolTip.Tip="Add mod jars from this PC - or just drop them onto the list" />
+                            <Button x:Name="UpdateAllButton" Content="Update all" Theme="{StaticResource AccentButton}" Margin="12,0,0,6" Padding="12,5" c:El.Visibility="Collapsed" c:On.Click="OnUpdateAll" ToolTip.Tip="Review every available update, read the changelogs, and pick which ones to install" />
+                            
+                            <Button x:Name="RefreshButton" Theme="{StaticResource IconButton}" Content="" FontFamily="{DynamicResource IconFont}" FontSize="13" Margin="12,0,0,6" RenderTransformOrigin="50%,50%" c:On.Click="OnRefresh" ToolTip.Tip="Re-scan the mods folder and check every mod against its store again" />
+                        </w:WrapPanel>
+                    </w:Grid>
+
+                    <slate:SlateBorder x:Name="SelectionBar" DockPanel.Dock="Top" c:El.Visibility="Collapsed" Margin="0,0,0,10" Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" CornerRadius="6" Padding="12,7">
+                        <w:DockPanel>
+                            
+                            <Button DockPanel.Dock="Right" Content="Clear" Theme="{StaticResource SubtleButton}" Padding="12,3" MinHeight="0" c:On.Click="OnClearSelection" />
+                            <Button DockPanel.Dock="Right" Content="Select all" Theme="{StaticResource SubtleButton}" Padding="12,3" MinHeight="0" Margin="0,0,8,0" c:On.Click="OnSelectAll" />
+                            <w:Border DockPanel.Dock="Right" Width="1" Margin="10,2,10,2" Background="{DynamicResource BorderBrush}" />
+                            <Button DockPanel.Dock="Right" x:Name="BulkOptionsButton" Content="Options ▾" Theme="{StaticResource SubtleButton}" Padding="12,3" MinHeight="0" Margin="0,0,8,0" c:On.Click="OnBulkOptions" ToolTip.Tip="Every mod option, applied to the whole selection" />
+                            <Button DockPanel.Dock="Right" x:Name="BulkDeleteButton" Content="Delete" Theme="{StaticResource SubtleButton}" Padding="12,3" MinHeight="0" Margin="0,0,8,0" c:On.Click="OnBulkDelete" ToolTip.Tip="Delete the selected jars from the pack" />
+                            <Button DockPanel.Dock="Right" x:Name="BulkUpdateButton" Content="Update" Theme="{StaticResource SubtleButton}" Padding="12,3" MinHeight="0" Margin="0,0,8,0" c:On.Click="OnBulkUpdate" ToolTip.Tip="Update the selected mods to their newest compatible version" />
+                            <Button DockPanel.Dock="Right" x:Name="BulkDisableButton" Content="Disable" Theme="{StaticResource SubtleButton}" Padding="12,3" MinHeight="0" Margin="0,0,8,0" c:On.Click="OnBulkDisable" />
+                            <Button DockPanel.Dock="Right" x:Name="BulkEnableButton" Content="Enable" Theme="{StaticResource SubtleButton}" Padding="12,3" MinHeight="0" Margin="0,0,8,0" c:On.Click="OnBulkEnable" />
+                            <w:TextBlock x:Name="SelectionLabel" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextPrimaryBrush}" />
+                        </w:DockPanel>
+                    </slate:SlateBorder>
+
+                    
+                    <w:Border DockPanel.Dock="Bottom" Height="50" Margin="2,10,0,0" ClipToBounds="True">
+                        <w:TextBlock x:Name="ListStatus" Theme="{StaticResource Caption}" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" VerticalAlignment="Top" />
+                    </w:Border>
+
+                    <slate:SlateBorder Background="{DynamicResource Surface1Brush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" DragDrop.AllowDrop="True" c:On.DragOver="OnListDragOver" c:On.Drop="OnListDrop" c:On.MouseRightButtonUp="OnListBackgroundRightClick">
+                        <w:Grid>
+                        <ItemsControl x:Name="ModItems" Padding="8" ScrollViewer.VerticalScrollBarVisibility="Auto">
+                                <ItemsControl.Template>
+                                    <ControlTemplate TargetType="ItemsControl">
+                                        <w:Border Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
+                                            <ScrollViewer Focusable="False" VerticalScrollBarVisibility="Auto">
+                                                <ItemsPresenter x:Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}" />
+                                            </ScrollViewer>
+                                        </w:Border>
+                                    </ControlTemplate>
+                                </ItemsControl.Template>
+                                <c:El.GroupHeader><DataTemplate>
+                                                <w:Grid Margin="2,14,2,6">
+                                                    <w:Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                        <ColumnDefinition Width="*" />
+                                                    </w:Grid.ColumnDefinitions>
+                                                    <slate:SlateBorder Grid.Column="0" Width="8" Height="8" CornerRadius="4" VerticalAlignment="Center" Margin="0,0,8,0" Background="{Binding Name, Converter={StaticResource CategoryBrush}}" />
+                                                    <w:TextBlock Grid.Column="1" Text="{Binding Name}" FontWeight="SemiBold" FontSize="12" VerticalAlignment="Center" Foreground="{Binding Name, Converter={StaticResource CategoryBrush}}" />
+                                                    <w:TextBlock Grid.Column="2" Text="{Binding ItemCount}" Theme="{StaticResource Caption}" Margin="8,0,10,0" VerticalAlignment="Center" />
+                                                    <w:Border Grid.Column="3" Height="1" VerticalAlignment="Center" Background="{c:Res BorderBrush}" />
+                                                </w:Grid>
+                                            </DataTemplate></c:El.GroupHeader>
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <w:VirtualizingStackPanel />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <slate:SlateBorder Margin="2,2,2,8" CornerRadius="8" Cursor="Hand" c:On.MouseRightButtonUp="OnCardRightClick" c:On.MouseLeftButtonUp="OnCardLeftClick" ToolTip.ShowDelay="350">
+                                            <slate:SlateBorder.Theme><ControlTheme TargetType="w:Border">
+<Setter Property="Background" Value="{DynamicResource Surface2Brush}" />
+<Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+<Setter Property="BorderThickness" Value="1" />
+<Style Selector="^:pointerover"><Setter Property="Background" Value="{DynamicResource Surface3Brush}" /><Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" /></Style>
+<Setter Property="c:Dt.B0" Value="{Binding IsSelected}" />
+<Setter Property="c:Dt.V0" Value="True" />
+<Style Selector="^:d0"><Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" /></Style>
+</ControlTheme></slate:SlateBorder.Theme>
+                                            <ToolTip.Tip>
+                                                <w:ToolTip MaxWidth="440">
+                                                    <w:TextBlock Text="{Binding TooltipText}" TextWrapping="Wrap" />
+                                                </w:ToolTip>
+                                            </ToolTip.Tip>
+                                            <w:Grid>
+                                                <w:Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="5" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                    
+                                                    <ColumnDefinition Width="*" MaxWidth="{c:Res ModRowContentWidth}" />
+                                                    
+                                                    <ColumnDefinition Width="*" />
+                                                </w:Grid.ColumnDefinitions>
+
+                                                
+                                                <slate:SlateBorder Grid.Column="0" CornerRadius="8,0,0,8" Background="{Binding Priority, Converter={StaticResource PriorityBrush}}" c:El.Visibility="{Binding Priority, Converter={StaticResource PriorityVis}}" />
+
+                                                
+                                                <CheckBox Grid.Column="1" IsChecked="{Binding IsSelected, Mode=TwoWay}" VerticalAlignment="Center" Margin="10,0,0,0" c:On.Click="OnSelectToggle" ToolTip.Tip="Select for bulk right-click actions" />
+
+                                                
+                                                <slate:SlateBorder Grid.Column="2" Width="36" Height="36" Margin="12,10,12,10" CornerRadius="7" Background="{c:Res Surface3Brush}" BorderBrush="{c:Res BorderBrush}" BorderThickness="1" ClipToBounds="True">
+                                                    <w:Grid>
+                                                        <w:TextBlock Text="{Binding Initial}" FontWeight="SemiBold" Foreground="{c:Res TextSecondaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                        <w:Image Source="{Binding IconUrl, Converter={x:Static wmi:AnyPicture.Instance}}" Stretch="UniformToFill" />
+                                                    </w:Grid>
+                                                </slate:SlateBorder>
+
+                                                
+                                                <w:StackPanel Grid.Column="3" VerticalAlignment="Center" Margin="0,8,8,8">
+                                                    <w:StackPanel Orientation="Horizontal">
+                                                        
+                                                        <w:TextBlock Text="{Binding DisplayName}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" c:On.MouseLeftButtonUp="OnModNameClick" ToolTip.Tip="{Binding PageUrl}">
+                                                            <w:TextBlock.Theme><ControlTheme TargetType="TextBlock">
+<Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+<Setter Property="FontWeight" Value="SemiBold" />
+<Setter Property="FontSize" Value="14" />
+<Setter Property="c:Dt.B0" Value="{Binding HasPage}" />
+<Setter Property="c:Dt.V0" Value="True" />
+<Style Selector="^:d0:pointerover"><Setter Property="Foreground" Value="{DynamicResource AccentHoverBrush}" /><Setter Property="TextDecorations" Value="Underline" /></Style>
+</ControlTheme></w:TextBlock.Theme>
+                                                        </w:TextBlock>
+                                                        <local:ContentSizeMeter Size="{Binding ContentSize}" Margin="9,2,0,0" />
+                                                        <slate:SlateBorder Theme="{StaticResource Pill}" Margin="8,0,0,0" c:El.Visibility="{Binding IsLibrary, Converter={StaticResource BoolVis}}">
+                                                            <w:TextBlock Text="LIB" Theme="{StaticResource PillText}" />
+                                                        </slate:SlateBorder>
+                                                        <slate:SlateBorder Theme="{StaticResource Pill}" Margin="6,0,0,0" c:El.Visibility="{Binding IsTesting, Converter={StaticResource BoolVis}}">
+                                                            <w:TextBlock Text="TEST" Theme="{StaticResource PillText}" />
+                                                        </slate:SlateBorder>
+                                                        <slate:SlateBorder Theme="{StaticResource Pill}" Margin="6,0,0,0" c:El.Visibility="{Binding IsSideRestricted, Converter={StaticResource BoolVis}}">
+                                                            <w:TextBlock Text="{Binding Side, Converter={StaticResource SideLabel}}" Theme="{StaticResource PillText}" />
+                                                        </slate:SlateBorder>
+                                                        <slate:SlateBorder Theme="{StaticResource Pill}" Margin="6,0,0,0" c:El.Visibility="{Binding IsExtra, Converter={StaticResource BoolVis}}">
+                                                            <w:TextBlock Text="EXTRA" Theme="{StaticResource PillText}" />
+                                                        </slate:SlateBorder>
+                                                        <slate:SlateBorder Theme="{StaticResource Pill}" Margin="6,0,0,0" ToolTip.Tip="Updates locked - Update all skips this mod" c:El.Visibility="{Binding IsUpdateLocked, Converter={StaticResource BoolVis}}">
+                                                            <w:TextBlock Text="LOCKED" Theme="{StaticResource PillText}" />
+                                                        </slate:SlateBorder>
+                                                        <slate:SlateBorder Theme="{StaticResource Pill}" Margin="6,0,0,0" ToolTip.Tip="Early access - left out of released packs" c:El.Visibility="{Binding IsEarlyAccess, Converter={StaticResource BoolVis}}">
+                                                            <w:TextBlock Text="EARLY" Theme="{StaticResource PillText}" />
+                                                        </slate:SlateBorder>
+                                                        
+                                                        <ItemsControl ItemsSource="{Binding Tags}" Focusable="False" VerticalAlignment="Center">
+                                                            <ItemsControl.ItemsPanel>
+                                                                <ItemsPanelTemplate>
+                                                                    <w:StackPanel Orientation="Horizontal" />
+                                                                </ItemsPanelTemplate>
+                                                            </ItemsControl.ItemsPanel>
+                                                            <ItemsControl.ItemTemplate>
+                                                                <DataTemplate>
+                                                                    <slate:SlateBorder Theme="{StaticResource Pill}" Margin="6,0,0,0" Background="{Binding Color, Converter={StaticResource TagPillBrush}, ConverterParameter=Background}">
+                                                                        <w:TextBlock Text="{Binding Name}" Theme="{StaticResource PillText}" MaxWidth="160" TextTrimming="CharacterEllipsis" Foreground="{Binding Color, Converter={StaticResource TagPillBrush}, ConverterParameter=Foreground}" />
+                                                                    </slate:SlateBorder>
+                                                                </DataTemplate>
+                                                            </ItemsControl.ItemTemplate>
+                                                        </ItemsControl>
+                                                        
+                                                        <slate:SlateBorder Theme="{StaticResource Pill}" Margin="6,0,0,0" ToolTip.Tip="{Binding ConflictLabel}" c:El.Visibility="{Binding HasConflict, Converter={StaticResource BoolVis}}">
+                                                            <w:TextBlock Text="CONFLICT" Theme="{StaticResource PillText}" Foreground="{c:Res DangerBrush}" />
+                                                        </slate:SlateBorder>
+                                                    </w:StackPanel>
+                                                    <w:StackPanel Orientation="Horizontal" Margin="0,3,0,0">
+                                                        <w:TextBlock Text="{Binding MetaLine}" Theme="{StaticResource Caption}" Foreground="{c:Res TextSecondaryBrush}" />
+                                                        <w:TextBlock Text="·" Theme="{StaticResource Caption}" Margin="8,0,8,0" Foreground="{c:Res TextTertiaryBrush}" c:El.Visibility="{Binding AddedLabel, Converter={StaticResource NotEmptyVis}}" />
+                                                        <w:TextBlock Text="{Binding AddedLabel}" Theme="{StaticResource Caption}" Foreground="{c:Res TextTertiaryBrush}" ToolTip.Tip="When this mod was first added to the pack" c:El.Visibility="{Binding AddedLabel, Converter={StaticResource NotEmptyVis}}" />
+                                                    </w:StackPanel>
+                                                    <w:TextBlock Text="{Binding CategoriesLabel}" Theme="{StaticResource Caption}" Foreground="{c:Res TextTertiaryBrush}" Margin="0,1,0,0" c:El.Visibility="{Binding CategoriesLabel, Converter={StaticResource NotEmptyVis}}" />
+                                                    <w:StackPanel Orientation="Horizontal" Margin="0,3,0,0" c:El.Visibility="{Binding HasNote, Converter={StaticResource BoolVis}}">
+                                                        <w:TextBlock Text="" FontFamily="{c:Res IconFont}" FontSize="10" Foreground="{c:Res AccentTextBrush}" VerticalAlignment="Center" Margin="0,0,5,0" />
+                                                        <w:TextBlock Text="{Binding NotePreview}" Theme="{StaticResource Caption}" Foreground="{c:Res TextSecondaryBrush}" FontStyle="Italic" TextTrimming="CharacterEllipsis" />
+                                                    </w:StackPanel>
+                                                </w:StackPanel>
+
+                                                
+                                                <w:StackPanel Grid.Column="4" Orientation="Horizontal" HorizontalAlignment="{c:Res ModRowActionsAlign}" VerticalAlignment="Center" Margin="0,0,14,0">
+                                                    <Button Content="{c:Res ModUpdateButtonLabel}" ToolTip.Tip="{c:Res ModUpdateButtonToolTip}" c:On.Click="OnUpdateClick" c:On.MouseRightButtonUp="OnUpdateRightClick" Padding="10,4" FontSize="11" MinHeight="0" Margin="0,0,8,0" c:El.Visibility="{Binding HasUpdate, Converter={StaticResource BoolVis}}" />
+                                                    <Button Theme="{StaticResource NoteButton}" Content="" FontSize="14" Margin="0,0,2,0" c:On.Click="OnNoteClick" />
+                                                    <ToggleButton IsChecked="{Binding Enabled, Mode=OneWay}" c:On.Click="OnToggleEnabled" Theme="{StaticResource ModToggleSwitch}" Width="36" Height="20" VerticalAlignment="Center" ToolTip.Tip="Enable or disable" />
+                                                    
+                                                    <Button Theme="{StaticResource IconButton}" Content="" FontFamily="{c:Res IconFont}" FontSize="14" Margin="8,0,0,0" c:On.Click="OnOptions" c:On.MouseRightButtonUp="OnOptionsRightClick" ToolTip.Tip="Quick actions - right-click for every option" />
+                                                </w:StackPanel>
+                                            </w:Grid>
+                                        </slate:SlateBorder>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            
+                            <w:StackPanel x:Name="EmptyState" HorizontalAlignment="Center" VerticalAlignment="Center" c:El.Visibility="Collapsed" IsHitTestVisible="True">
+                                <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="48" HorizontalAlignment="Center" Foreground="{DynamicResource TextTertiaryBrush}" />
+                                <w:TextBlock Theme="{StaticResource H2}" Text="No mods in this pack yet" HorizontalAlignment="Center" Margin="0,12,0,4" />
+                                <w:TextBlock Theme="{StaticResource Muted}" HorizontalAlignment="Center" TextWrapping="Wrap" MaxWidth="400" TextAlignment="Center" Text="Browse CurseForge and Modrinth from the Mod browsing tab, or add jars you already have - you can also drop them straight onto this list." />
+                                <w:StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,16,0,0">
+                                    <Button Content="Browse for mods" Theme="{StaticResource AccentButton}" c:On.Click="OnEmptyBrowse" />
+                                    <Button Content="Add file..." Margin="8,0,0,0" c:On.Click="OnAddFile" />
+                                </w:StackPanel>
+                            </w:StackPanel>
+
+                            
+                            <w:StackPanel x:Name="EmptyFilterState" HorizontalAlignment="Center" VerticalAlignment="Center" c:El.Visibility="Collapsed">
+                                <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="48" HorizontalAlignment="Center" Foreground="{DynamicResource TextTertiaryBrush}" />
+                                <w:TextBlock Theme="{StaticResource H2}" Text="Nothing matches your filters" HorizontalAlignment="Center" Margin="0,12,0,4" />
+                                <w:TextBlock x:Name="EmptyFilterDetail" Theme="{StaticResource Muted}" HorizontalAlignment="Center" TextWrapping="Wrap" MaxWidth="400" TextAlignment="Center" />
+                                <Button Content="Clear filters" Theme="{StaticResource AccentButton}" HorizontalAlignment="Center" Margin="0,16,0,0" c:On.Click="OnClearFilters" />
+                            </w:StackPanel>
+                        </w:Grid>
+                    </slate:SlateBorder>
+                </w:DockPanel>
+            </TabItem>
+
+            
+            <TabItem Header="Mod browsing">
+                <w:Frame x:Name="BrowseFrame" Margin="0,12,0,0" />
+            </TabItem>
+
+            
+            <TabItem Header="Graph view">
+                <w:Grid x:Name="GraphHost" Margin="0,12,0,0" />
+            </TabItem>
+
+            
+            <TabItem Header="Categories">
+                <w:Grid x:Name="CategoriesHost" Margin="0,12,0,0" />
+            </TabItem>
+
+            
+            <TabItem Header="Modpack planning">
+                <w:Grid x:Name="PlanHost" Margin="0,12,0,0" />
+            </TabItem>
+
+            
+            
+            <TabItem Header="Configs">
+                <w:Frame x:Name="ConfigsFrame" Margin="0,12,0,0" />
+            </TabItem>
+
+            
+            <TabItem Header="Advanced">
+                <ScrollViewer Margin="0,12,0,0" VerticalScrollBarVisibility="Auto">
+                    <w:StackPanel MaxWidth="600" HorizontalAlignment="Left" Margin="2">
+                        <w:TextBlock Text="Dependencies" Theme="{StaticResource H3}" Margin="0,0,0,8" />
+                        <CheckBox x:Name="AdvAutoDeps" Margin="0,4" c:On.Click="OnAdvChanged" Content="Auto-download and enable required dependencies" ToolTip.Tip="Off: installing a mod fetches only that mod, and enabling one leaves its dependencies as they are." />
+                        <CheckBox x:Name="AdvCascadeDependents" Margin="0,4" c:On.Click="OnAdvChanged" Content="Disabling a mod also disables mods that depend on it" />
+                        <CheckBox x:Name="AdvCascadeLibraries" Margin="0,4" c:On.Click="OnAdvChanged" Content="Clean up orphaned library mods when disabling" />
+
+                        <w:TextBlock Text="Updates" Theme="{StaticResource H3}" Margin="0,16,0,8" />
+                        <CheckBox x:Name="AdvWarnUpdate" Margin="0,4" c:On.Click="OnAdvChanged" Content="Warn before updating update-incompatible mods" />
+                        <w:DockPanel Margin="0,10,0,0">
+                            <w:TextBlock DockPanel.Dock="Left" Text="Version channel" Width="150" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
+                            <ComboBox x:Name="AdvChannelBox" Width="200" HorizontalAlignment="Left" c:On.SelectionChanged="OnAdvChannelChanged">
+                                <ComboBoxItem x:Name="AdvChannelDefaultItem" Content="Launcher default" ToolTip.Tip="Follow Settings &gt; Mods" />
+                                <ComboBoxItem Content="Release" ToolTip.Tip="Stable releases only" />
+                                <ComboBoxItem Content="Beta" ToolTip.Tip="Releases and betas" />
+                                <ComboBoxItem Content="Alpha" ToolTip.Tip="Every published version, including alphas" />
+                            </ComboBox>
+                        </w:DockPanel>
+                        <w:TextBlock Theme="{StaticResource Caption}" Foreground="{DynamicResource TextTertiaryBrush}" Margin="0,6,0,0" TextWrapping="Wrap" Text="Which release channel this pack's downloads and updates come from. Launcher default follows Settings &gt; Mods, so one switch changes every pack. Right-click a mod &gt; Update channel to give one mod its own channel." />
+
+                        <w:TextBlock Text="Stores" Theme="{StaticResource H3}" Margin="0,16,0,8" />
+                        <w:DockPanel>
+                            <w:TextBlock DockPanel.Dock="Left" Text="Default store" Width="150" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
+                            <ComboBox x:Name="AdvStoreBox" Width="200" HorizontalAlignment="Left" c:On.SelectionChanged="OnAdvStoreChanged">
+                                <ComboBoxItem x:Name="AdvStoreAutoItem" Content="Automatic" />
+                                <ComboBoxItem Content="CurseForge" />
+                                <ComboBoxItem Content="Modrinth" />
+                            </ComboBox>
+                        </w:DockPanel>
+                        <w:TextBlock x:Name="AdvStoreAutoNote" Theme="{StaticResource Caption}" Foreground="{DynamicResource TextSecondaryBrush}" Margin="150,6,0,0" TextWrapping="Wrap" />
+                        <w:TextBlock Theme="{StaticResource Caption}" Foreground="{DynamicResource TextTertiaryBrush}" Margin="0,6,0,0" TextWrapping="Wrap" Text="For mods published on both CurseForge and Modrinth: which listing to follow for the label, page link and updates. Automatic follows the store most of this pack's mods are exclusive to; a pack imported from CurseForge is set to CurseForge. Right-click a mod &gt; Store to override it for one mod." />
+
+                        <w:TextBlock Text="Graph" Theme="{StaticResource H3}" Margin="0,16,0,8" />
+                        <CheckBox x:Name="AdvShowLines" Margin="0,4" c:On.Click="OnAdvChanged" Content="Show dependency lines in the graph by default" />
+
+                        <w:TextBlock Theme="{StaticResource Caption}" Foreground="{DynamicResource TextTertiaryBrush}" Margin="0,16,0,0" TextWrapping="Wrap" Text="These settings are saved to the modpack and shared with collaborators." />
+                    </w:StackPanel>
+                </ScrollViewer>
+            </TabItem>
+        </TabControl>
+    </w:DockPanel>
+</w:Page>

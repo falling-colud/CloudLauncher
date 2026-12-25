@@ -1,0 +1,22 @@
+<!-- Ported from CloudLauncher/Views/AccountUsernameCard.xaml by tools/linux-port. Do not edit: change that file and run the tool. -->
+<w:UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" xmlns:slate="using:CloudLauncher.Controls" x:CompileBindings="False" x:Class="CloudLauncher.Views.AccountUsernameCard">
+    <slate:SlateBorder Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1" CornerRadius="12" Padding="24" MinWidth="380" MaxWidth="440">
+        <slate:SlateBorder.Effect>
+            <DropShadowDirectionEffect Color="#000000" Opacity="0.55" BlurRadius="28" ShadowDepth="6" />
+        </slate:SlateBorder.Effect>
+        <w:StackPanel>
+            <w:TextBlock Theme="{StaticResource H2}" Text="Change username" TextWrapping="Wrap" />
+            <w:TextBlock Theme="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,8,0,0" Text="People find you by this name when they share with you. You sign in with the new name from now on." />
+
+            <w:TextBlock Theme="{StaticResource Caption}" Text="New username" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,16,0,4" />
+            <TextBox x:Name="UsernameBox" c:On.TextChanged="OnTyping" />
+
+            <w:TextBlock x:Name="ErrorLabel" Theme="{StaticResource ErrorText}" TextWrapping="Wrap" Margin="0,12,0,0" c:El.Visibility="Collapsed" />
+
+            <w:StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
+                <Button x:Name="CancelButton" Content="Cancel" Theme="{StaticResource SubtleButton}" Margin="0,0,8,0" c:On.Click="OnCancel" />
+                <Button x:Name="SubmitButton" Content="Change username" Theme="{StaticResource AccentButton}" c:On.Click="OnSubmit" />
+            </w:StackPanel>
+        </w:StackPanel>
+    </slate:SlateBorder>
+</w:UserControl>

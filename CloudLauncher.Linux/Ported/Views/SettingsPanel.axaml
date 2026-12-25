@@ -1,0 +1,522 @@
+<!-- Ported from CloudLauncher/Views/SettingsPanel.xaml by tools/linux-port. Do not edit: change that file and run the tool. -->
+<w:Page xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" xmlns:slate="using:CloudLauncher.Controls" xmlns:local="using:CloudLauncher.Views" x:CompileBindings="False" x:Class="CloudLauncher.Views.SettingsPanel" Title="Settings" Background="{DynamicResource PageBackgroundBrush}">
+    <w:Page.Resources>
+        
+        <ControlTheme x:Key="AccentSwatchButton" TargetType="Button">
+<Setter Property="Width" Value="30" />
+<Setter Property="Height" Value="30" />
+<Setter Property="Margin" Value="0,0,8,8" />
+<Setter Property="Cursor" Value="Hand" />
+<Setter Property="FocusAdorner" Value="{x:Null}" />
+<Setter Property="Template"><ControlTemplate TargetType="Button">
+                        <slate:SlateBorder x:Name="ring" CornerRadius="6" BorderThickness="2" BorderBrush="Transparent" Background="Transparent" Padding="2">
+                            <slate:SlateBorder CornerRadius="4" Background="{TemplateBinding Background}" />
+                        </slate:SlateBorder>
+                        
+                    </ControlTemplate></Setter>
+<Style Selector="^:pointerover /template/ slate|SlateBorder#ring"><Setter Property="BorderBrush" Value="{DynamicResource BorderStrongBrush}" /></Style>
+<Setter Property="c:Dt.B0" Value="{Binding IsSelected}" />
+<Setter Property="c:Dt.V0" Value="True" />
+<Style Selector="^:d0 /template/ slate|SlateBorder#ring"><Setter Property="BorderBrush" Value="{DynamicResource TextPrimaryBrush}" /></Style>
+</ControlTheme>
+    </w:Page.Resources>
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <w:StackPanel x:Name="SettingsStack" Margin="22,18,22,28">
+
+            
+            <w:Grid Margin="0,0,34,0">
+                <w:Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" MinWidth="120" />
+                    <ColumnDefinition Width="*" MaxWidth="230" MinWidth="110" />
+                </w:Grid.ColumnDefinitions>
+                <w:TextBlock Grid.Column="0" Theme="{StaticResource H2}" Text="Settings" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                <TextBox x:Name="SettingsSearchBox" Grid.Column="1" VerticalAlignment="Center" c:On.TextChanged="OnSettingsSearchChanged" c:On.PreviewKeyDown="OnSettingsSearchKeyDown" ToolTip.Tip="Show only the sections mentioning what you type (Ctrl+F)" />
+            </w:Grid>
+
+            <w:TextBlock x:Name="NoSettingsMatchLabel" Theme="{StaticResource Muted}" c:El.Visibility="Collapsed" Margin="0,24,0,0" HorizontalAlignment="Center" Text="No settings matched that search." />
+
+            
+            <slate:SlateBorder Theme="{StaticResource Card}" Margin="0,18,0,16" Padding="22,18">
+                <w:StackPanel>
+                    <w:TextBlock Theme="{StaticResource H3}" Text="Default memory" Margin="0,0,0,4" />
+                    <w:TextBlock Theme="{StaticResource Muted}" Text="Maximum RAM allocated to new instances. You can override this per-instance on the instance's Options tab." TextWrapping="Wrap" Margin="0,0,0,18" />
+                    <w:DockPanel>
+                        <w:TextBlock x:Name="RamValueLabel" DockPanel.Dock="Right" Text="4096 MB" MinWidth="96" TextAlignment="Right" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="{DynamicResource AccentTextBrush}" />
+                        <Slider x:Name="RamSlider" Minimum="1024" Maximum="32768" TickFrequency="512" IsSnapToTickEnabled="True" Value="4096" c:On.ValueChanged="OnRamChanged" VerticalAlignment="Center" Margin="0,0,16,0" />
+                    </w:DockPanel>
+                    <w:TextBlock x:Name="RamHint" Theme="{StaticResource Caption}" Margin="0,16,0,0" Text="Recommended: 4-8 GB for modded play. Changes save automatically." />
+                </w:StackPanel>
+            </slate:SlateBorder>
+
+            
+            <slate:SlateBorder Theme="{StaticResource Card}" Margin="0,0,0,16" Padding="22,18">
+                <w:DockPanel>
+                    <slate:SlateBorder DockPanel.Dock="Left" Width="40" Height="40" CornerRadius="10" Background="{DynamicResource AccentSoftBrush}" VerticalAlignment="Center" Margin="0,0,16,0">
+                        <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="18" Foreground="{DynamicResource AccentTextBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </slate:SlateBorder>
+                    <Button DockPanel.Dock="Right" Content="Edit defaults..." Theme="{StaticResource AccentButton}" c:On.Click="OnOpenMcDefaults" VerticalAlignment="Center" />
+                    <w:StackPanel VerticalAlignment="Center">
+                        <w:TextBlock Theme="{StaticResource H3}" Text="Minecraft defaults" />
+                        <w:TextBlock Theme="{StaticResource Muted}" Text="FOV, render distance, brightness, volumes, keybindings - applied to new instances." TextWrapping="Wrap" Margin="0,4,16,0" />
+                    </w:StackPanel>
+                </w:DockPanel>
+            </slate:SlateBorder>
+
+            
+            <slate:SlateBorder Theme="{StaticResource Card}" Margin="0,0,0,16" Padding="22,18">
+                <w:StackPanel>
+                    <w:TextBlock Theme="{StaticResource H3}" Text="Java" Margin="0,0,0,4" />
+                    <w:TextBlock Theme="{StaticResource Muted}" Text="The Java runtime used for every instance that has no choice of its own (instance Options tab &gt; Java). Automatic picks the version each Minecraft release needs and downloads it when it is missing." TextWrapping="Wrap" Margin="0,0,0,14" />
+                    <w:DockPanel>
+                        <w:TextBlock DockPanel.Dock="Left" Text="Default runtime" Width="120" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                        <ComboBox x:Name="DefaultJavaBox" c:El.DisplayMember="Label" c:On.SelectionChanged="OnDefaultJavaChanged" />
+                    </w:DockPanel>
+                    <w:TextBlock x:Name="DefaultJavaHint" Theme="{StaticResource Caption}" Margin="0,10,0,0" TextWrapping="Wrap" />
+                </w:StackPanel>
+            </slate:SlateBorder>
+
+            
+            <slate:SlateBorder Theme="{StaticResource Card}" Margin="0,0,0,16" Padding="22,18">
+                <w:StackPanel>
+                    <w:TextBlock Theme="{StaticResource H3}" Text="Layout" Margin="0,0,0,4" />
+                    <w:TextBlock Theme="{StaticResource Muted}" Text="Choose how secondary pages (Settings, Worlds, instance details...) open." TextWrapping="Wrap" Margin="0,0,0,14" />
+                    <CheckBox x:Name="UseSidePanelBox" Content="Open pages on the right (next to the instance list)" c:On.Click="OnUseSidePanelToggled" />
+                    <w:TextBlock Theme="{StaticResource Caption}" TextWrapping="Wrap" Margin="26,4,0,0" Text="When off, pages cover the main content. Use the back arrow to return." />
+                </w:StackPanel>
+            </slate:SlateBorder>
+
+            
+            <slate:SlateBorder Theme="{StaticResource Card}" Margin="0,0,0,16" Padding="22,18">
+                <w:StackPanel>
+                    <w:TextBlock Theme="{StaticResource H3}" Text="Display scale" Margin="0,0,0,4" />
+                    <w:TextBlock Theme="{StaticResource Muted}" Text="Zoom the whole launcher, and separately make mod entries in the list and browse views larger or smaller." TextWrapping="Wrap" Margin="0,0,0,16" />
+
+                    <w:DockPanel Margin="0,0,0,4" ToolTip.Tip="Ctrl + / Ctrl - or Ctrl + mouse wheel, Ctrl 0 for 100%">
+                        <w:TextBlock DockPanel.Dock="Left" Text="Launcher" Width="150" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                        <w:TextBlock x:Name="LauncherScaleLabel" DockPanel.Dock="Right" MinWidth="56" TextAlignment="Right" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="{DynamicResource AccentTextBrush}" />
+                        <Slider x:Name="LauncherScaleSlider" Minimum="0.7" Maximum="1.6" TickFrequency="0.05" IsSnapToTickEnabled="True" c:On.ValueChanged="OnLauncherScaleChanged" VerticalAlignment="Center" Margin="0,0,16,0" />
+                    </w:DockPanel>
+
+                    <w:DockPanel Margin="0,8,0,0">
+                        <w:TextBlock DockPanel.Dock="Left" Text="Mods (list / browse)" Width="150" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                        <w:TextBlock x:Name="ModScaleLabel" DockPanel.Dock="Right" MinWidth="56" TextAlignment="Right" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="{DynamicResource AccentTextBrush}" />
+                        <Slider x:Name="ModScaleSlider" Minimum="0.7" Maximum="1.6" TickFrequency="0.05" IsSnapToTickEnabled="True" c:On.ValueChanged="OnModScaleChanged" VerticalAlignment="Center" Margin="0,0,16,0" />
+                    </w:DockPanel>
+
+                    <w:TextBlock Theme="{StaticResource Caption}" Margin="0,14,0,0" TextWrapping="Wrap" Text="100% is the default. Changes save and apply automatically; the mod size stacks on top of the launcher scale." />
+                </w:StackPanel>
+            </slate:SlateBorder>
+
+            
+            <slate:SlateBorder Theme="{StaticResource Card}" Margin="0,0,0,16" Padding="22,18">
+                <w:StackPanel>
+                    <w:TextBlock Theme="{StaticResource H3}" Text="Appearance" Margin="0,0,0,4" />
+                    <w:TextBlock Theme="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,0,0,16" Text="Slate is the look of the Slate Minecraft mods: warm near-black, pixel corners, pixel headings and pixel icons. Classic is the launcher's earlier look, with your own colours. Changes apply as you make them." />
+
+                    <w:DockPanel Margin="0,0,0,14">
+                        <w:TextBlock DockPanel.Dock="Left" Text="Style" Width="150" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                        <w:StackPanel Orientation="Horizontal">
+                            <RadioButton x:Name="StyleSlateRadio" Theme="{StaticResource SegmentRadio}" GroupName="LookStyle" Content="Slate" c:On.Checked="OnLookStyleChanged" ToolTip.Tip="The Slate mods' look (the default)" />
+                            <RadioButton x:Name="StyleClassicRadio" Theme="{StaticResource SegmentRadio}" GroupName="LookStyle" Content="Classic" c:On.Checked="OnLookStyleChanged" ToolTip.Tip="The launcher's look before Slate, with the colours you set for it" />
+                        </w:StackPanel>
+                    </w:DockPanel>
+
+                    
+                    <w:StackPanel x:Name="SlateOptionsPanel">
+                        <w:DockPanel Margin="0,0,0,14">
+                            <w:TextBlock DockPanel.Dock="Left" Text="Skin" Width="150" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                            <w:StackPanel Orientation="Horizontal">
+                                <RadioButton x:Name="SkinDarkRadio" Theme="{StaticResource SegmentRadio}" GroupName="LookSkin" Content="Dark" c:On.Checked="OnLookSkinChanged" ToolTip.Tip="Warm near-black with one accent colour" />
+                                <RadioButton x:Name="SkinVanillaRadio" Theme="{StaticResource SegmentRadio}" GroupName="LookSkin" Content="Vanilla" c:On.Checked="OnLookSkinChanged" ToolTip.Tip="Minecraft's grey stone: bevelled buttons, square corners, black text fields" />
+                            </w:StackPanel>
+                        </w:DockPanel>
+
+                        <w:DockPanel Margin="0,0,0,12">
+                            <w:TextBlock DockPanel.Dock="Left" Text="Accent" Width="150" Margin="0,6,0,0" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Top" />
+                            <w:StackPanel>
+                                <ItemsControl x:Name="AccentSwatches" Focusable="False">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <w:WrapPanel />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Button Theme="{StaticResource AccentSwatchButton}" Background="{Binding Fill}" ToolTip.Tip="{Binding Name}" c:On.Click="OnPickSlateAccent" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <w:StackPanel Orientation="Horizontal">
+                                    <w:TextBlock x:Name="AccentNameLabel" Theme="{StaticResource Caption}" VerticalAlignment="Center" />
+                                    <Button Content="Custom colour..." Theme="{StaticResource LinkButton}" Margin="10,0,0,0" VerticalAlignment="Center" c:On.Click="OnPickCustomSlateAccent" ToolTip.Tip="Any colour you like as the accent" />
+                                </w:StackPanel>
+                            </w:StackPanel>
+                        </w:DockPanel>
+
+                        <w:DockPanel Margin="0,0,0,8">
+                            <w:TextBlock DockPanel.Dock="Left" Text="Corners" Width="150" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                            <w:TextBlock x:Name="RadiusLabel" DockPanel.Dock="Right" MinWidth="90" TextAlignment="Right" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="{DynamicResource AccentTextBrush}" />
+                            <Slider x:Name="RadiusSlider" Minimum="0" Maximum="4" TickFrequency="1" IsSnapToTickEnabled="True" TickPlacement="BottomRight" c:On.ValueChanged="OnLookRadiusChanged" VerticalAlignment="Center" Margin="0,0,16,0" ToolTip.Tip="How many pixel steps round each corner" />
+                        </w:DockPanel>
+
+                        <w:DockPanel Margin="0,0,0,14">
+                            <w:TextBlock DockPanel.Dock="Left" Text="Motion" Width="150" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                            <w:TextBlock x:Name="MotionLabel" DockPanel.Dock="Right" MinWidth="90" TextAlignment="Right" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="{DynamicResource AccentTextBrush}" />
+                            <Slider x:Name="MotionSlider" Minimum="0" Maximum="2" TickFrequency="0.25" IsSnapToTickEnabled="True" c:On.ValueChanged="OnLookMotionChanged" VerticalAlignment="Center" Margin="0,0,16,0" ToolTip.Tip="Animation speed: all the way left turns motion off" />
+                        </w:DockPanel>
+
+                        <w:DockPanel Margin="0,0,0,14">
+                            <w:TextBlock DockPanel.Dock="Left" Text="Pixel font" Width="150" Margin="0,9,0,0" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Top" />
+                            
+                            <w:WrapPanel x:Name="PixelFontOptions" />
+                        </w:DockPanel>
+
+                        <w:WrapPanel Margin="150,0,0,4">
+                            <CheckBox x:Name="PixelHeadingsBox" Content="Pixel headings" c:On.Click="OnLookToggle" Margin="0,0,26,10" ToolTip.Tip="The pixel font for titles and headings, like the mod's screens" />
+                            <CheckBox x:Name="PixelTextBox" Content="Pixel text everywhere" c:On.Click="OnLookToggle" Margin="0,0,26,10" ToolTip.Tip="The pixel font for all text. Crispest at 100% launcher scale." />
+                            <CheckBox x:Name="PixelIconsBox" Content="Pixel icons" c:On.Click="OnLookToggle" Margin="0,0,26,10" ToolTip.Tip="The Slate pixel icon set instead of smooth icons" />
+                            <CheckBox x:Name="ShadowsBox" Content="Hard shadows" c:On.Click="OnLookToggle" Margin="0,0,26,10" ToolTip.Tip="Two-pixel drop shadows under buttons, menus and raised cards" />
+                            <CheckBox x:Name="TransitionsBox" Content="Page transitions" c:On.Click="OnLookToggle" Margin="0,0,26,10" ToolTip.Tip="Pages and tabs slide in when they open" />
+                            <CheckBox x:Name="UiSoundsBox" Content="Click sounds" c:On.Click="OnLookToggle" Margin="0,0,26,10" ToolTip.Tip="A soft click when you press a button" />
+                        </w:WrapPanel>
+
+                        <w:DockPanel>
+                            <Button DockPanel.Dock="Right" Content="Reset Slate options" c:On.Click="OnResetLook" Theme="{StaticResource SubtleButton}" />
+                            <w:TextBlock x:Name="LookHint" Theme="{StaticResource Caption}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0" />
+                        </w:DockPanel>
+                    </w:StackPanel>
+
+                    
+                    <w:StackPanel x:Name="ClassicColoursPanel">
+                        <w:TextBlock Theme="{StaticResource Caption}" TextWrapping="Wrap" Margin="150,0,0,14" Text="Pick a preset, or set the two colours the rest of the launcher is built from." />
+
+                        <w:DockPanel Margin="0,0,0,12">
+                            <w:TextBlock DockPanel.Dock="Left" Text="Preset" Width="150" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                            <ComboBox x:Name="ThemePresetBox" Width="260" HorizontalAlignment="Left" c:El.DisplayMember="Name" c:On.SelectionChanged="OnThemePresetChanged" />
+                        </w:DockPanel>
+
+                        <w:DockPanel Margin="0,0,0,10">
+                            <w:TextBlock DockPanel.Dock="Left" Text="Accent" Width="150" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                            <Button x:Name="AccentSwatch" Width="46" Height="26" c:On.Click="OnPickAccent" HorizontalAlignment="Left" Padding="0" ToolTip.Tip="Play, focus rings, links and the rail indicator" />
+                        </w:DockPanel>
+
+                        <w:DockPanel Margin="0,0,0,10">
+                            <w:TextBlock DockPanel.Dock="Left" Text="Background" Width="150" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                            <Button x:Name="SurfaceSwatch" Width="46" Height="26" c:On.Click="OnPickSurface" HorizontalAlignment="Left" Padding="0" ToolTip.Tip="The deepest surface. Every other panel, border and text tier is derived from it - pick a light colour for a light launcher." />
+                        </w:DockPanel>
+
+                        <w:TextBlock Theme="{StaticResource Caption}" Margin="0,2,0,10" TextWrapping="Wrap" Foreground="{DynamicResource TextTertiaryBrush}" Text="State colours. Leave one unset to derive it from the two above." />
+
+                        <w:WrapPanel Margin="0,0,0,4">
+                            <w:StackPanel Margin="0,0,20,10">
+                                <w:TextBlock Text="Danger" Theme="{StaticResource Caption}" Margin="0,0,0,4" />
+                                <Button x:Name="DangerSwatch" Width="46" Height="26" c:On.Click="OnPickDanger" Padding="0" ToolTip.Tip="Delete, Remove and every other destructive button" />
+                            </w:StackPanel>
+                            <w:StackPanel Margin="0,0,20,10">
+                                <w:TextBlock Text="Success" Theme="{StaticResource Caption}" Margin="0,0,0,4" />
+                                <Button x:Name="SuccessSwatch" Width="46" Height="26" c:On.Click="OnPickSuccess" Padding="0" ToolTip.Tip="Up-to-date badges, finished downloads, confirmations" />
+                            </w:StackPanel>
+                            <w:StackPanel Margin="0,0,20,10">
+                                <w:TextBlock Text="Warning" Theme="{StaticResource Caption}" Margin="0,0,0,4" />
+                                <Button x:Name="WarningSwatch" Width="46" Height="26" c:On.Click="OnPickWarning" Padding="0" ToolTip.Tip="Update-available badges and anything that needs attention but is not an error" />
+                            </w:StackPanel>
+                        </w:WrapPanel>
+
+                        <w:Border Height="1" Background="{DynamicResource BorderSubtleBrush}" Margin="0,8,0,14" />
+
+                        <w:TextBlock Theme="{StaticResource H3}" Text="Logs" FontSize="13" Margin="0,0,0,4" />
+                        <w:TextBlock Theme="{StaticResource Muted}" Text="Colours for the log views (an instance's Logs tab and the launcher log). Leave a colour unset to derive it from the two above." TextWrapping="Wrap" Margin="0,0,0,12" />
+
+                        <w:WrapPanel>
+                            <w:StackPanel Margin="0,0,20,10">
+                                <w:TextBlock Text="Background" Theme="{StaticResource Caption}" Margin="0,0,0,4" />
+                                <Button x:Name="LogBgSwatch" Width="46" Height="26" c:On.Click="OnPickLogBackground" Padding="0" />
+                            </w:StackPanel>
+                            <w:StackPanel Margin="0,0,20,10">
+                                <w:TextBlock Text="Text" Theme="{StaticResource Caption}" Margin="0,0,0,4" />
+                                <Button x:Name="LogTextSwatch" Width="46" Height="26" c:On.Click="OnPickLogText" Padding="0" />
+                            </w:StackPanel>
+                            <w:StackPanel Margin="0,0,20,10">
+                                <w:TextBlock Text="Warnings" Theme="{StaticResource Caption}" Margin="0,0,0,4" />
+                                <Button x:Name="LogWarnSwatch" Width="46" Height="26" c:On.Click="OnPickLogWarning" Padding="0" />
+                            </w:StackPanel>
+                            <w:StackPanel Margin="0,0,20,10">
+                                <w:TextBlock Text="Errors" Theme="{StaticResource Caption}" Margin="0,0,0,4" />
+                                <Button x:Name="LogErrorSwatch" Width="46" Height="26" c:On.Click="OnPickLogError" Padding="0" />
+                            </w:StackPanel>
+                            <w:StackPanel Margin="0,0,20,10">
+                                <w:TextBlock Text="Muted" Theme="{StaticResource Caption}" Margin="0,0,0,4" />
+                                <Button x:Name="LogMutedSwatch" Width="46" Height="26" c:On.Click="OnPickLogMuted" Padding="0" ToolTip.Tip="Timestamps and other low-priority log text" />
+                            </w:StackPanel>
+                            <w:StackPanel Margin="0,0,20,10">
+                                <w:TextBlock Text="Highlights" Theme="{StaticResource Caption}" Margin="0,0,0,4" />
+                                <Button x:Name="LogAccentSwatch" Width="46" Height="26" c:On.Click="OnPickLogAccent" Padding="0" ToolTip.Tip="Matches from the log search box and other highlighted lines" />
+                            </w:StackPanel>
+                        </w:WrapPanel>
+
+                        <w:DockPanel Margin="0,6,0,0">
+                            <Button DockPanel.Dock="Right" Content="Reset to default" c:On.Click="OnResetTheme" Theme="{StaticResource SubtleButton}" />
+                            <w:TextBlock x:Name="ThemeHint" Theme="{StaticResource Caption}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0" />
+                        </w:DockPanel>
+                    </w:StackPanel>
+
+                    
+                    <w:Border Height="1" Background="{DynamicResource BorderSubtleBrush}" Margin="0,12,0,16" />
+
+                    <w:DockPanel Margin="0,0,0,14">
+                        <w:TextBlock DockPanel.Dock="Left" Text="Background image" Width="150" Margin="0,4,0,0" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Top" />
+                        <w:DockPanel>
+                            
+                            <w:Border DockPanel.Dock="Left" Width="128" Height="72" Margin="0,0,14,0" VerticalAlignment="Top" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Background="{DynamicResource Surface0Brush}" ClipToBounds="True">
+                                <w:Grid>
+                                    <w:Image x:Name="BackgroundPreview" Stretch="UniformToFill" RenderOptions.BitmapInterpolationMode="HighQuality" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    <w:TextBlock x:Name="BackgroundPreviewNone" Text="None" Theme="{StaticResource Caption}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </w:Grid>
+                            </w:Border>
+                            <w:StackPanel VerticalAlignment="Center">
+                                <w:WrapPanel>
+                                    <Button x:Name="ChooseBackgroundButton" Content="Choose image..." c:On.Click="OnChooseBackground" Margin="0,0,8,6" ToolTip.Tip="A picture of your own behind the whole launcher. It is copied, so moving or deleting your file later does no harm." />
+                                    <Button x:Name="RemoveBackgroundButton" Content="Remove" c:On.Click="OnRemoveBackground" Theme="{StaticResource SubtleButton}" Margin="0,0,8,6" ToolTip.Tip="Back to the plain background. Your own file is not touched." />
+                                </w:WrapPanel>
+                                <w:TextBlock x:Name="BackgroundHint" Theme="{StaticResource Caption}" TextWrapping="Wrap" />
+                            </w:StackPanel>
+                        </w:DockPanel>
+                    </w:DockPanel>
+
+                    <w:StackPanel x:Name="BackgroundOptionsPanel">
+                        <w:DockPanel Margin="0,0,0,6">
+                            <w:TextBlock DockPanel.Dock="Left" Text="Fit" Width="150" Margin="0,7,0,0" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Top" />
+                            <w:WrapPanel x:Name="BackgroundFitOptions">
+                                <RadioButton Theme="{StaticResource SegmentRadio}" GroupName="BackgroundFit" Tag="Fill" Content="Fill" MinWidth="64" Margin="0,0,8,8" c:On.Checked="OnBackgroundFitChanged" ToolTip.Tip="Covers the whole window; whatever does not fit its shape is cut off" />
+                                <RadioButton Theme="{StaticResource SegmentRadio}" GroupName="BackgroundFit" Tag="Fit" Content="Fit" MinWidth="64" Margin="0,0,8,8" c:On.Checked="OnBackgroundFitChanged" ToolTip.Tip="All of the picture, with bands where the window is a different shape" />
+                                <RadioButton Theme="{StaticResource SegmentRadio}" GroupName="BackgroundFit" Tag="Stretch" Content="Stretch" MinWidth="64" Margin="0,0,8,8" c:On.Checked="OnBackgroundFitChanged" ToolTip.Tip="Covers the window, squeezed to its shape" />
+                                <RadioButton Theme="{StaticResource SegmentRadio}" GroupName="BackgroundFit" Tag="Tile" Content="Tile" MinWidth="64" Margin="0,0,8,8" c:On.Checked="OnBackgroundFitChanged" ToolTip.Tip="Repeated at its own size: for patterns and textures" />
+                                <RadioButton Theme="{StaticResource SegmentRadio}" GroupName="BackgroundFit" Tag="Center" Content="Center" MinWidth="64" Margin="0,0,8,8" c:On.Checked="OnBackgroundFitChanged" ToolTip.Tip="At its own size, in the middle of the window" />
+                            </w:WrapPanel>
+                        </w:DockPanel>
+
+                        <w:DockPanel Margin="0,0,0,8">
+                            <w:TextBlock DockPanel.Dock="Left" Text="Dim" Width="150" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                            <w:TextBlock x:Name="BackgroundDimLabel" DockPanel.Dock="Right" MinWidth="90" TextAlignment="Right" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="{DynamicResource AccentTextBrush}" />
+                            <Slider x:Name="BackgroundDimSlider" Minimum="0" Maximum="90" TickFrequency="5" IsSnapToTickEnabled="True" c:On.ValueChanged="OnBackgroundDimChanged" VerticalAlignment="Center" Margin="0,0,16,0" ToolTip.Tip="How much of the launcher's own colour lies over the picture. More is calmer and easier to read over." />
+                        </w:DockPanel>
+
+                        <w:DockPanel Margin="0,0,0,8">
+                            <w:TextBlock DockPanel.Dock="Left" Text="Blur" Width="150" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                            <w:TextBlock x:Name="BackgroundBlurLabel" DockPanel.Dock="Right" MinWidth="90" TextAlignment="Right" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="{DynamicResource AccentTextBrush}" />
+                            <Slider x:Name="BackgroundBlurSlider" Minimum="0" Maximum="10" TickFrequency="1" IsSnapToTickEnabled="True" TickPlacement="BottomRight" c:On.ValueChanged="OnBackgroundBlurChanged" VerticalAlignment="Center" Margin="0,0,16,0" ToolTip.Tip="Softens the picture so it stays in the background, the way Minecraft blurs the world behind its menus" />
+                        </w:DockPanel>
+
+                        <w:TextBlock Theme="{StaticResource Caption}" TextWrapping="Wrap" Margin="150,0,0,0" Foreground="{DynamicResource TextTertiaryBrush}" Text="Pages, the sidebar and the title bar show the picture; cards and menus stay solid so their text stays easy to read." />
+                    </w:StackPanel>
+                </w:StackPanel>
+            </slate:SlateBorder>
+
+            
+            <slate:SlateBorder Theme="{StaticResource Card}" Margin="0,0,0,16" Padding="22,18">
+                <w:StackPanel>
+                    <w:TextBlock Theme="{StaticResource H3}" Text="Downloads" Margin="0,0,0,4" />
+                    <w:TextBlock Theme="{StaticResource Muted}" Text="How many mod files download at the same time - during Update all, when installing a mod with its dependencies, and while a modpack is being installed." TextWrapping="Wrap" Margin="0,0,0,16" />
+                    <w:DockPanel>
+                        <w:TextBlock DockPanel.Dock="Left" Text="At once" Width="150" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                        <w:TextBlock x:Name="ConcurrencyLabel" DockPanel.Dock="Right" MinWidth="56" TextAlignment="Right" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="{DynamicResource AccentTextBrush}" />
+                        <Slider x:Name="ConcurrencySlider" Minimum="1" Maximum="9" TickFrequency="1" IsSnapToTickEnabled="True" TickPlacement="BottomRight" c:On.ValueChanged="OnConcurrencyChanged" VerticalAlignment="Center" Margin="0,0,16,0" />
+                    </w:DockPanel>
+                    <w:TextBlock Theme="{StaticResource Caption}" Foreground="{DynamicResource TextTertiaryBrush}" Margin="150,8,0,0" TextWrapping="Wrap" Text="Three is a good default. Higher is faster on a quick connection, but the mod stores answer a burst of requests from one address with refusals - which everyone using this launcher shares." />
+                </w:StackPanel>
+            </slate:SlateBorder>
+
+            
+            <slate:SlateBorder Theme="{StaticResource Card}" Margin="0,0,0,16" Padding="22,18">
+                <w:StackPanel>
+                    <w:TextBlock Theme="{StaticResource H3}" Text="Mod stores" Margin="0,0,0,4" />
+                    <w:TextBlock Theme="{StaticResource Muted}" Text="The launcher normally uses its own CurseForge key, shared by everyone. Put your own key here and your mod searches, update checks and downloads use your quota instead of the shared one." TextWrapping="Wrap" Margin="0,0,0,14" />
+                    <w:DockPanel Margin="0,0,0,8">
+                        <w:TextBlock DockPanel.Dock="Left" Text="CurseForge key" Width="150" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                        <Button DockPanel.Dock="Right" Content="Get a key" Theme="{StaticResource LinkButton}" c:On.Click="OnOpenCurseForgeConsole" Margin="10,0,0,0" VerticalAlignment="Center" ToolTip.Tip="Opens console.curseforge.com, where a free API key can be created" />
+                        <Button DockPanel.Dock="Right" x:Name="TestCurseForgeKeyButton" Content="Test key" c:On.Click="OnTestCurseForgeKey" Margin="8,0,0,0" VerticalAlignment="Center" ToolTip.Tip="Ask CurseForge whether it accepts this key" />
+                        <Button DockPanel.Dock="Right" x:Name="RevealCurseForgeKeyButton" Theme="{StaticResource IconButton}" Content="" FontSize="14" Margin="6,0,0,0" VerticalAlignment="Center" c:On.Click="OnRevealCurseForgeKey" ToolTip.Tip="Show the key" />
+                        <w:Grid VerticalAlignment="Center">
+                            <w:PasswordBox x:Name="CurseForgeKeyBox" c:On.PasswordChanged="OnCurseForgeKeyChanged" ToolTip.Tip="Leave empty to use the launcher's shared key" />
+                            <TextBox x:Name="CurseForgeKeyTextBox" c:El.Visibility="Collapsed" c:On.TextChanged="OnCurseForgeKeyTextChanged" FontFamily="{DynamicResource MonoFont}" ToolTip.Tip="Leave empty to use the launcher's shared key" />
+                        </w:Grid>
+                    </w:DockPanel>
+                    <w:TextBlock x:Name="CurseForgeKeyHint" Theme="{StaticResource Caption}" Margin="150,0,0,0" TextWrapping="Wrap" />
+                    <CheckBox x:Name="CurseForgeDirectBox" Margin="150,12,0,0" c:On.Click="OnCurseForgeDirectToggled" Content="Talk to CurseForge directly with this key" />
+                    <w:TextBlock Theme="{StaticResource Caption}" Foreground="{DynamicResource TextTertiaryBrush}" Margin="176,4,0,0" TextWrapping="Wrap" Text="Skips the launcher server, which queues everyone's CurseForge requests behind one address. Your key has its own quota, so only the queue is lost. Off sends them through the server as before." />
+                </w:StackPanel>
+            </slate:SlateBorder>
+
+            
+            <slate:SlateBorder Theme="{StaticResource Card}" Margin="0,0,0,16" Padding="22,18">
+                <w:StackPanel>
+                    <w:TextBlock Theme="{StaticResource H3}" Text="Mods" Margin="0,0,0,4" />
+                    <w:TextBlock Theme="{StaticResource Muted}" Text="How mods are downloaded, updated and listed. An instance can override the channel on its Mods Management &gt; Advanced tab." TextWrapping="Wrap" Margin="0,0,0,16" />
+
+                    <w:DockPanel>
+                        <w:TextBlock DockPanel.Dock="Left" Text="Version channel" Width="150" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                        <ComboBox x:Name="ModChannelBox" Width="260" HorizontalAlignment="Left" c:On.SelectionChanged="OnModChannelChanged">
+                            <ComboBoxItem Content="Latest version" ToolTip.Tip="Whatever was published last, including betas and alphas" />
+                            <ComboBoxItem Content="Latest beta or release" ToolTip.Tip="Skips alphas" />
+                            <ComboBoxItem Content="Latest release only" ToolTip.Tip="Stable releases only" />
+                        </ComboBox>
+                    </w:DockPanel>
+                    <w:TextBlock Theme="{StaticResource Caption}" Foreground="{DynamicResource TextTertiaryBrush}" Margin="150,8,0,0" TextWrapping="Wrap" Text="Applies to downloading a mod, to Update all, and to required dependencies. A mod that only ever publishes betas still installs whatever this is set to." />
+
+                    <CheckBox x:Name="UpdateButtonPicksVersionBox" Margin="150,14,0,0" c:On.Click="OnUpdateButtonPicksVersionChanged" Content="The Update button lets me pick the version" />
+                    <w:TextBlock Theme="{StaticResource Caption}" Foreground="{DynamicResource TextTertiaryBrush}" Margin="150,6,0,0" TextWrapping="Wrap" Text="On, a mod's Update button opens its version list, with each version's changelog, and right-clicking it updates to the newest. Update all still takes every mod to its newest version." />
+
+                    <w:DockPanel Margin="0,16,0,0">
+                        <w:TextBlock DockPanel.Dock="Left" Text="Update checks" Width="150" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                        <w:TextBlock x:Name="UpdateRateLabel" DockPanel.Dock="Right" MinWidth="56" TextAlignment="Right" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="{DynamicResource AccentTextBrush}" />
+                        <Slider x:Name="UpdateRateSlider" Minimum="1" Maximum="100" TickFrequency="1" IsSnapToTickEnabled="True" c:On.ValueChanged="OnUpdateRateChanged" VerticalAlignment="Center" Margin="0,0,16,0" />
+                    </w:DockPanel>
+                    <w:TextBlock Theme="{StaticResource Caption}" Foreground="{DynamicResource TextTertiaryBrush}" Margin="150,8,0,0" TextWrapping="Wrap" Text="How fast the launcher asks about mods one at a time during an update check, across both stores. Most mods are checked together in a few requests and do not wait on this. If the stores ask the launcher to slow down, the check pauses and carries on." />
+
+                    <w:DockPanel Margin="0,16,0,0">
+                        <w:TextBlock DockPanel.Dock="Left" Text="Row text width" Width="150" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                        <w:TextBlock x:Name="ModRowWidthLabel" DockPanel.Dock="Right" MinWidth="56" TextAlignment="Right" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="{DynamicResource AccentTextBrush}" />
+                        <Slider x:Name="ModRowWidthSlider" Minimum="360" Maximum="2000" TickFrequency="20" IsSnapToTickEnabled="True" c:On.ValueChanged="OnModRowWidthChanged" VerticalAlignment="Center" Margin="0,0,16,0" />
+                    </w:DockPanel>
+                    <w:TextBlock Theme="{StaticResource Caption}" Foreground="{DynamicResource TextTertiaryBrush}" Margin="150,8,0,0" TextWrapping="Wrap" Text="How far a mod's name and version may run in the List view before it is trimmed." />
+
+                    <CheckBox x:Name="ModRowActionsRightBox" Margin="150,14,0,0" c:On.Click="OnModRowActionsChanged" Content="Keep row buttons at the right edge" />
+                    <w:TextBlock Theme="{StaticResource Caption}" Foreground="{DynamicResource TextTertiaryBrush}" Margin="150,6,0,0" TextWrapping="Wrap" Text="On gives every row one straight column of controls down the right of the list. Off tucks them in right after the mod's name, a shorter mouse hop away on a wide monitor." />
+                </w:StackPanel>
+            </slate:SlateBorder>
+
+            
+            <slate:SlateBorder Theme="{StaticResource Card}" Margin="0,0,0,16" Padding="22,18">
+                <w:StackPanel>
+                    <w:TextBlock Theme="{StaticResource H3}" Text="Minecraft game window" Margin="0,0,0,4" />
+                    <w:TextBlock Theme="{StaticResource Muted}" Text="Launcher-started Minecraft instances open in a custom window with a bottom play-time bar and a right instance panel." TextWrapping="Wrap" Margin="0,0,0,14" />
+                    <CheckBox x:Name="UseCustomGameWindowBox" Content="Launch the game in CloudLauncher's custom window" c:On.Click="OnUseCustomGameWindowToggled" />
+                    <w:TextBlock Theme="{StaticResource Caption}" TextWrapping="Wrap" Margin="26,4,0,14" Text="When off, Minecraft opens in its own native window and the options below don't apply." />
+                    <w:StackPanel x:Name="CustomGameWindowOptions">
+                        <local:KeybindRow x:Name="MinecraftWindowKey" Label="Collapse shortcut" Margin="0,0,0,8" BoundChanged="OnMinecraftWindowKeyChanged" />
+                        <local:KeybindRow x:Name="MinecraftWindowFullscreenKey" Label="Fullscreen shortcut" Margin="0,0,0,12" BoundChanged="OnMinecraftWindowFullscreenKeyChanged" />
+                        <CheckBox x:Name="MinecraftWindowPackPageCollapsedBox" Content="Start with launcher chrome hidden" c:On.Click="OnMinecraftWindowPackPageCollapsedToggled" />
+                        <w:TextBlock Theme="{StaticResource Caption}" TextWrapping="Wrap" Margin="26,4,0,10" Text="Opens with the title bar, instance page, and play-time bar collapsed - same result as pressing the collapse shortcut once. Press it again to bring chrome back." />
+                        <CheckBox x:Name="MinecraftWindowBorderlessFullscreenBox" Content="Open borderless fullscreen by default" c:On.Click="OnMinecraftWindowBorderlessFullscreenToggled" />
+                        <w:TextBlock Theme="{StaticResource Caption}" TextWrapping="Wrap" Margin="26,4,0,12" Text="Instances can override this default on their Options tab." />
+                        <w:TextBlock x:Name="MinecraftWindowKeyHint" Theme="{StaticResource Caption}" TextWrapping="Wrap" Text="Keyboard shortcuts are saved when selected and registered while the game wrapper is open." />
+                    </w:StackPanel>
+                </w:StackPanel>
+            </slate:SlateBorder>
+
+            
+            <slate:SlateBorder Theme="{StaticResource Card}" Margin="0,0,0,16" Padding="22,18">
+                <w:StackPanel>
+                    <w:TextBlock Theme="{StaticResource H3}" Text="Storage" Margin="0,0,0,4" />
+                    <w:TextBlock Theme="{StaticResource Muted}" Text="Where instances and the Minecraft runtime are stored on this machine." TextWrapping="Wrap" Margin="0,0,0,16" />
+
+                    <w:DockPanel Margin="0,0,0,4">
+                        <w:TextBlock DockPanel.Dock="Left" Text="Instances folder" Width="120" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                        
+                        <Button DockPanel.Dock="Right" Content="Open" c:On.Click="OnOpenPacksFolder" ToolTip.Tip="Open this folder in the file manager" />
+                        <Button DockPanel.Dock="Right" x:Name="ChangePacksFolderButton" Content="Change..." c:On.Click="OnChangePacksFolder" Margin="0,0,8,0" ToolTip.Tip="Put your instances on another drive. You choose whether the existing ones move with it." />
+                        <w:TextBlock x:Name="PacksFolderLabel" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" FontFamily="{DynamicResource MonoFont}" FontSize="11" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,16,0" />
+                    </w:DockPanel>
+                    <w:TextBlock x:Name="PacksFolderHint" Theme="{StaticResource Caption}" Margin="120,0,0,10" TextWrapping="Wrap" Foreground="{DynamicResource TextTertiaryBrush}" />
+
+                    <w:DockPanel>
+                        <w:TextBlock DockPanel.Dock="Left" Text="Runtime" Width="120" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                        <Button DockPanel.Dock="Right" Content="Open" c:On.Click="OnOpenRuntimeFolder" />
+                        <w:TextBlock x:Name="RuntimeFolderLabel" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" FontFamily="{DynamicResource MonoFont}" FontSize="11" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,16,0" />
+                    </w:DockPanel>
+                </w:StackPanel>
+            </slate:SlateBorder>
+
+            
+            <slate:SlateBorder Theme="{StaticResource Card}" Margin="0,0,0,16" Padding="22,18">
+                <w:StackPanel>
+                    <w:TextBlock Theme="{StaticResource H3}" Text="Files that never leave this PC" Margin="0,0,0,4" />
+                    <w:TextBlock Theme="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,0,0,10" Text="Anything matching one of these paths is left out when a shared instance is uploaded, and a sync from the server is never allowed to overwrite or delete it. Use it for large local-only assets that everyone else does not need." />
+                    <w:TextBlock Theme="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,0,0,12" Foreground="{DynamicResource TextTertiaryBrush}">
+                        Paths are relative to an instance's <Run FontFamily="{DynamicResource MonoFont}">game/</Run> folder.
+                        A trailing <Run FontFamily="{DynamicResource MonoFont}">/</Run> means the whole folder
+                        (<Run FontFamily="{DynamicResource MonoFont}">config/mymod/bundle/</Run>); otherwise it is an exact
+                        path or a glob (<Run FontFamily="{DynamicResource MonoFont}">saves/**</Run>).
+                    </w:TextBlock>
+
+                    <slate:SlateBorder Background="{DynamicResource Surface1Brush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="6" MinHeight="60">
+                        <ItemsControl x:Name="PrivatePathsList">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <w:DockPanel Margin="4,3">
+                                        
+                                        <Button DockPanel.Dock="Right" Theme="{StaticResource IconButton}" Content="" FontFamily="{c:Res IconFont}" FontSize="12" Foreground="{c:Res DangerBrush}" c:El.Visibility="{Binding RemoveVisibility}" c:On.Click="OnRemovePrivatePath" ToolTip.Tip="Stop protecting this path" />
+                                        <slate:SlateBorder DockPanel.Dock="Right" Theme="{StaticResource Pill}" VerticalAlignment="Center" Margin="8,0,0,0" c:El.Visibility="{Binding BuiltInVisibility}" ToolTip.Tip="Shipped with the launcher and always applied">
+                                            <w:TextBlock Text="built-in" Theme="{StaticResource PillText}" />
+                                        </slate:SlateBorder>
+                                        <w:TextBlock Text="{Binding Pattern}" VerticalAlignment="Center" FontFamily="{c:Res MonoFont}" FontSize="11" TextTrimming="CharacterEllipsis" />
+                                    </w:DockPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </slate:SlateBorder>
+
+                    <w:DockPanel Margin="0,10,0,0">
+                        <Button DockPanel.Dock="Right" Content="Add pattern..." c:On.Click="OnAddPrivatePath" Theme="{StaticResource AccentButton}" />
+                        <w:TextBlock x:Name="PrivatePathsHint" Theme="{StaticResource Caption}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0" Foreground="{DynamicResource TextTertiaryBrush}" />
+                    </w:DockPanel>
+                </w:StackPanel>
+            </slate:SlateBorder>
+
+            
+            <slate:SlateBorder Theme="{StaticResource Card}" Margin="0,0,0,16" Padding="22,18">
+                <w:StackPanel>
+                    <w:DockPanel>
+                        <Button DockPanel.Dock="Right" x:Name="CheckUpdateButton" Content="Check for updates" Theme="{StaticResource AccentButton}" c:On.Click="OnCheckForUpdates" VerticalAlignment="Center" />
+                        <Button DockPanel.Dock="Right" x:Name="ChangelogButton" Content="What's new" c:On.Click="OnOpenChangelog" VerticalAlignment="Center" Margin="0,0,8,0" ToolTip.Tip="Read the release notes for this and every earlier version" />
+                        <w:StackPanel VerticalAlignment="Center">
+                            <w:TextBlock Theme="{StaticResource H3}" Text="Launcher updates" />
+                            <w:TextBlock x:Name="VersionLabel" Theme="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,4,16,0" />
+                        </w:StackPanel>
+                    </w:DockPanel>
+                    <w:TextBlock x:Name="UpdateStatusLabel" Theme="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,12,0,0" Foreground="{DynamicResource TextSecondaryBrush}" />
+                </w:StackPanel>
+            </slate:SlateBorder>
+
+            
+            <slate:SlateBorder Theme="{StaticResource Card}" Padding="22,18">
+                <w:StackPanel>
+                    <w:TextBlock Theme="{StaticResource H3}" Text="About" Margin="0,0,0,12" />
+
+                    <w:DockPanel>
+                        
+                        <w:Grid DockPanel.Dock="Left" Width="48" Height="48" Margin="0,0,16,0" VerticalAlignment="Top">
+                            <slate:SlateBorder x:Name="AboutIconFallback" CornerRadius="10" c:El.Visibility="Collapsed" Background="{DynamicResource AccentSoftBrush}">
+                                <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="22" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource AccentTextBrush}" />
+                            </slate:SlateBorder>
+                            <w:Image x:Name="AboutIcon" RenderOptions.BitmapInterpolationMode="HighQuality" />
+                        </w:Grid>
+                        <w:StackPanel VerticalAlignment="Center">
+                            <w:TextBlock Text="CloudLauncher" FontSize="16" FontWeight="SemiBold" />
+                            <w:TextBlock x:Name="AboutVersionLabel" Theme="{StaticResource Muted}" Margin="0,2,0,0" />
+                            <w:TextBlock Theme="{StaticResource Caption}" Margin="0,6,0,0" TextWrapping="Wrap" Text="© 2026 falling_colud" />
+                            <w:TextBlock Theme="{StaticResource Caption}" TextWrapping="Wrap" Text="Source available. All rights reserved." />
+                        </w:StackPanel>
+                    </w:DockPanel>
+
+                    <w:WrapPanel Margin="0,14,0,0">
+                        <Button x:Name="AboutWebsiteButton" Content="Website" Theme="{StaticResource LinkButton}" c:On.Click="OnOpenWebsite" Margin="0,0,16,8" />
+                        <Button x:Name="AboutDiscordButton" Content="Discord" Theme="{StaticResource LinkButton}" c:On.Click="OnOpenDiscord" Margin="0,0,16,8" ToolTip.Tip="Join the CloudLauncher Discord for help, news and feedback" />
+                        <Button x:Name="AboutPrivacyButton" Content="Privacy" Theme="{StaticResource LinkButton}" c:On.Click="OnOpenPrivacy" Margin="0,0,16,8" />
+                        <Button x:Name="AboutTermsButton" Content="Terms" Theme="{StaticResource LinkButton}" c:On.Click="OnOpenTerms" Margin="0,0,16,8" />
+                        <Button Content="Third-party notices" Theme="{StaticResource LinkButton}" c:On.Click="OnOpenThirdPartyNotices" Margin="0,0,16,8" ToolTip.Tip="Licences of the libraries CloudLauncher is built with" />
+                    </w:WrapPanel>
+
+                    <w:WrapPanel Margin="0,4,0,0">
+                        <Button Content="Open logs folder" c:On.Click="OnOpenLogsFolder" Margin="0,0,8,8" ToolTip.Tip="The launcher's own log files, useful when reporting a problem" />
+                        <Button Content="Report a problem" c:On.Click="OnReportProblem" Margin="0,0,8,8" ToolTip.Tip="Starts an email to the developer with your version details filled in" />
+                    </w:WrapPanel>
+
+                    <w:TextBlock Theme="{StaticResource Caption}" Foreground="{DynamicResource TextTertiaryBrush}" TextWrapping="Wrap" Margin="0,6,0,0" Text="Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft." />
+                </w:StackPanel>
+            </slate:SlateBorder>
+
+            <w:TextBlock x:Name="StatusLabel" Theme="{StaticResource Caption}" Margin="0,16,0,0" Foreground="{DynamicResource TextSecondaryBrush}" />
+        </w:StackPanel>
+    </ScrollViewer>
+</w:Page>

@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- Renders the Linux launcher's pages to PNG with Avalonia's headless platform: no window, no screen,
-       on Windows or Linux. Run it against the showcase fake server (tools/linux-shots/shots.ps1). -->
+  <!-- Runs the scenarios of tools/smoke/showcase on the Linux launcher's pages, with Avalonia's headless platform: no
+       window, no screen, on Windows or Linux. shots.ps1 has tools/linux-port write the scenarios to $(Scenarios) first. -->
 
   <PropertyGroup>
     <OutputType>Exe</OutputType>
@@ -10,7 +10,14 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>ClLinuxShots</AssemblyName>
     <NoWarn>$(NoWarn);CA1416</NoWarn>
+    <Scenarios Condition="'$(Scenarios)' == ''">obj/scenarios</Scenarios>
   </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="obj/**" />
+    <Compile Include="$(Scenarios)/*.cs" Link="Scenarios/%(Filename)%(Extension)" />
+    <Compile Include="../smoke/showcase/FakeWorld.cs;../smoke/showcase/FakeServer.cs;../smoke/showcase/FakeStores.cs;../smoke/showcase/Seed.cs;../smoke/showcase/TourSeed.cs" Link="%(Filename)%(Extension)" />
+  </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\..\CloudLauncher.Linux\CloudLauncher.Linux.csproj" />

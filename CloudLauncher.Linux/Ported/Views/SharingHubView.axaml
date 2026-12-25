@@ -1,0 +1,75 @@
+<!-- Ported from CloudLauncher/Views/SharingHubView.xaml by tools/linux-port. Do not edit: change that file and run the tool. -->
+<w:Page xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" x:CompileBindings="False" x:Class="CloudLauncher.Views.SharingHubView" Title="Sharing" Background="{DynamicResource PageBackgroundBrush}">
+    
+    <w:Grid>
+        <w:Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </w:Grid.RowDefinitions>
+
+        
+                <w:DockPanel Grid.Row="0" Theme="{StaticResource PageHeaderPanel}">
+            <w:StackPanel>
+                <w:TextBlock Text="Sharing" Theme="{StaticResource H1}" />
+                <w:TextBlock Theme="{StaticResource PageSubtitle}" Text="What you share, what other people share with you, and who can reach it." />
+            </w:StackPanel>
+        </w:DockPanel>
+
+        
+        
+        <w:Grid Grid.Row="1" Theme="{StaticResource PageFilterBar}">
+            <w:Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </w:Grid.ColumnDefinitions>
+
+            <w:WrapPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,-3,0,-3">
+                
+                <Button x:Name="ShareButton" Content="Share..." Theme="{StaticResource AccentButton}" c:On.Click="OnShare" ToolTip.Tip="Share an instance, or something you host, with other people" Margin="0,3,8,3" />
+                
+                <Button x:Name="RedeemButton" Theme="{StaticResource HeaderActionButton}" c:On.Click="OnRedeem" ToolTip.Tip="Paste a share link or invite code somebody sent you" Margin="0,3,8,3">
+                    <w:StackPanel Orientation="Horizontal">
+                        <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="12" Margin="0,0,7,0" VerticalAlignment="Center" />
+                        <w:TextBlock Text="Redeem a link" VerticalAlignment="Center" />
+                    </w:StackPanel>
+                </Button>
+            </w:WrapPanel>
+
+            <w:StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                <w:TextBlock x:Name="ConnectionNote" Theme="{StaticResource Muted}" VerticalAlignment="Center" Margin="0,0,8,0" c:El.Visibility="Collapsed" Text="Offline - sharing lives on the server, so this is its last known state." />
+                
+                <Button x:Name="RefreshButton" Theme="{StaticResource HeaderIconButton}" FontFamily="{DynamicResource IconFont}" Content="" c:On.Click="OnRefresh" ToolTip.Tip="Reload this tab" />
+            </w:StackPanel>
+        </w:Grid>
+
+        <w:Border Grid.Row="2" Theme="{StaticResource PageDivider}" />
+
+        
+        <w:Grid Grid.Row="3" Margin="28,0,28,16">
+            <TabControl x:Name="Tabs" c:On.SelectionChanged="OnTabChanged">
+                
+                <TabItem Header="Overview">
+                    <w:Grid x:Name="OverviewHost" />
+                </TabItem>
+                <TabItem Header="People &amp; teams">
+                    <w:Grid x:Name="PeopleHost" />
+                </TabItem>
+                <TabItem Header="Activity">
+                    <w:Grid x:Name="ActivityHost" />
+                </TabItem>
+                
+                <TabItem Header="Cloud storage">
+                    <w:Grid x:Name="CloudStorageHost" />
+                </TabItem>
+            </TabControl>
+        </w:Grid>
+
+        
+        <w:Border Grid.Row="4" Theme="{StaticResource PageStatusBar}">
+            <w:TextBlock x:Name="StatusLabel" Theme="{StaticResource Muted}" Text="Sharing" />
+        </w:Border>
+    </w:Grid>
+</w:Page>

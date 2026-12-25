@@ -1,0 +1,40 @@
+<!-- Ported from CloudLauncher/Views/UploadResourcePackVersionDialog.xaml by tools/linux-port. Do not edit: change that file and run the tool. -->
+<ww:Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" x:CompileBindings="False" x:Class="CloudLauncher.Views.UploadResourcePackVersionDialog" Title="Upload version" Width="560" Height="540" WindowStartupLocation="CenterOwner" Background="{DynamicResource Surface0Brush}" Foreground="{DynamicResource TextPrimaryBrush}">
+    <w:Grid Margin="22">
+        <w:Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </w:Grid.RowDefinitions>
+
+        <w:StackPanel Grid.Row="0" Margin="0,0,0,16">
+            <w:TextBlock Theme="{StaticResource H2}" Text="Upload a version" />
+            <w:TextBlock x:Name="FileLabel" Theme="{StaticResource Muted}" TextTrimming="CharacterEllipsis" />
+        </w:StackPanel>
+
+        <w:StackPanel Grid.Row="1">
+            <w:TextBlock Theme="{StaticResource Caption}" Text="Version string" Margin="0,0,0,4" />
+            <TextBox x:Name="VersionBox" Margin="0,0,0,12" MaxLength="64" c:On.TextChanged="OnFormTextChanged" ToolTip.Tip="What collaborators see in the version list, e.g. 1.2.0" />
+
+            <w:TextBlock Theme="{StaticResource Caption}" Text="Release channel" Margin="0,0,0,4" />
+            <ComboBox x:Name="ChannelBox" Margin="0,0,0,12" ToolTip.Tip="Beta and alpha are still downloadable - the label is how somebody knows what they are taking" SelectedIndex="0">
+                <ComboBoxItem Content="release" />
+                <ComboBoxItem Content="beta" />
+                <ComboBoxItem Content="alpha" />
+            </ComboBox>
+
+            <w:TextBlock Theme="{StaticResource Caption}" Text="Minecraft versions" Margin="0,0,0,4" />
+            <TextBox x:Name="McVersionsBox" Margin="0,0,0,12" MaxLength="256" ToolTip.Tip="Comma-separated, e.g. 1.21.1, 1.21 - decides which instances are offered this version" />
+
+            <w:TextBlock Theme="{StaticResource Caption}" Text="Changelog" Margin="0,0,0,4" />
+            <TextBox x:Name="ChangelogBox" Margin="0,0,0,12" AcceptsReturn="True" TextWrapping="Wrap" ScrollViewer.VerticalScrollBarVisibility="Auto" MinHeight="120" MaxLength="4096" ToolTip.Tip="What changed in this build. Optional, but it is the only thing that tells a collaborator whether to update." />
+
+            <w:TextBlock x:Name="StatusLabel" Theme="{StaticResource Caption}" />
+        </w:StackPanel>
+
+        <w:StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+            <Button Content="Cancel" c:On.Click="OnCancel" Margin="0,0,8,0" Padding="14,5" IsCancel="True" />
+            <Button x:Name="UploadButton" Content="Upload" Theme="{StaticResource AccentButton}" c:On.Click="OnUpload" Padding="14,5" IsDefault="True" />
+        </w:StackPanel>
+    </w:Grid>
+</ww:Window>

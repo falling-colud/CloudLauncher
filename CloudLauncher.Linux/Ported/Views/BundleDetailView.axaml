@@ -1,0 +1,264 @@
+<!-- Ported from CloudLauncher/Views/BundleDetailView.xaml by tools/linux-port. Do not edit: change that file and run the tool. -->
+<w:UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" xmlns:slate="using:CloudLauncher.Controls" xmlns:v="using:CloudLauncher.Views" xmlns:anim="using:CloudLauncher.Animations" x:CompileBindings="False" x:Class="CloudLauncher.Views.BundleDetailView" Background="Transparent">
+    <w:UserControl.Resources>
+        
+        <DataTemplate x:Key="VersionRowTemplate">
+            <w:Grid Margin="0,5">
+                <w:Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </w:Grid.ColumnDefinitions>
+
+                <RadioButton Grid.Column="0" GroupName="BundleVersion" VerticalAlignment="Center" Margin="0,0,10,0" IsChecked="{Binding IsChosen, Mode=TwoWay}" ToolTip.Tip="Install this version" />
+
+                <w:StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <w:StackPanel Orientation="Horizontal">
+                        <w:TextBlock Text="{Binding VersionString}" Theme="{StaticResource H3}" />
+                        <slate:SlateBorder Theme="{StaticResource Pill}" Margin="8,0,0,0" VerticalAlignment="Center">
+                            <w:TextBlock Text="{Binding Channel}" Theme="{StaticResource PillText}" />
+                        </slate:SlateBorder>
+                    </w:StackPanel>
+                    <w:TextBlock Text="{Binding Facts}" Theme="{StaticResource Caption}" />
+                    <w:TextBlock Text="{Binding Changelog}" Theme="{StaticResource Caption}" Foreground="{c:Res TextTertiaryBrush}" TextWrapping="Wrap" c:El.Visibility="{Binding ChangelogVisibility}" MaxWidth="520" HorizontalAlignment="Left" />
+                </w:StackPanel>
+
+                <w:StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button c:On.Click="OnDownloadVersion" Content="Save as zip..." Padding="10,4" Margin="0,0,6,0" IsEnabled="{Binding CanDownload}" ToolTip.Tip="{Binding DownloadHint}" ToolTip.ShowOnDisabled="True" />
+                    <Button Theme="{StaticResource IconButton}" c:On.Click="OnDeleteVersion" Content="" FontFamily="{c:Res IconFont}" FontSize="13" IsEnabled="{Binding CanDelete}" ToolTip.Tip="{Binding DeleteHint}" ToolTip.ShowOnDisabled="True" />
+                </w:StackPanel>
+            </w:Grid>
+        </DataTemplate>
+
+        
+        <DataTemplate x:Key="InstanceRowTemplate">
+            <CheckBox Margin="0,3" IsChecked="{Binding IsChecked, Mode=TwoWay}" IsEnabled="{Binding CanInstall}" ToolTip.Tip="{Binding Hint}" ToolTip.ShowOnDisabled="True">
+                <w:StackPanel>
+                    <w:TextBlock Text="{Binding Name}" />
+                    <w:TextBlock Text="{Binding Note}" Theme="{StaticResource Caption}" />
+                </w:StackPanel>
+            </CheckBox>
+        </DataTemplate>
+
+        
+        <DataTemplate x:Key="AccessRowTemplate">
+            <w:Grid Margin="0,4">
+                <w:Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </w:Grid.ColumnDefinitions>
+                <w:TextBlock Grid.Column="0" Text="{Binding Glyph}" FontFamily="{c:Res IconFont}" FontSize="12" VerticalAlignment="Center" Margin="0,0,9,0" Foreground="{c:Res TextSecondaryBrush}" />
+                <w:StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <w:TextBlock Text="{Binding Name}" />
+                    <w:TextBlock Text="{Binding Note}" Theme="{StaticResource Caption}" />
+                </w:StackPanel>
+                
+                <w:Grid Grid.Column="2" VerticalAlignment="Center" Margin="0,0,10,0">
+                    <w:TextBlock Text="{Binding PermissionLabel}" Theme="{StaticResource Caption}" VerticalAlignment="Center" c:El.Visibility="{Binding LabelVisibility}" />
+                    <ComboBox Width="190" ItemsSource="{Binding Choices}" c:El.DisplayMember="Label" SelectedItem="{Binding Selected, Mode=OneTime}" c:El.Visibility="{Binding EditVisibility}" c:On.SelectionChanged="OnAccessGrantChanged" ToolTip.Tip="What they may do. A change is saved straight away." />
+                </w:Grid>
+                <Button Grid.Column="3" Theme="{StaticResource IconButton}" c:On.Click="OnRemoveAccess" Content="" FontFamily="{c:Res IconFont}" FontSize="12" IsEnabled="{Binding CanRemove}" ToolTip.Tip="{Binding RemoveHint}" ToolTip.ShowOnDisabled="True" />
+            </w:Grid>
+        </DataTemplate>
+
+        
+        <DataTemplate x:Key="PendingInviteTemplate">
+            <w:Grid Margin="0,4">
+                <w:Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </w:Grid.ColumnDefinitions>
+                <w:TextBlock Grid.Column="0" Text="" FontFamily="{c:Res IconFont}" FontSize="12" VerticalAlignment="Center" Margin="0,0,9,0" Foreground="{c:Res TextSecondaryBrush}" />
+                <w:StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <w:TextBlock Text="{Binding Name}" />
+                    <w:TextBlock Text="{Binding Note}" Theme="{StaticResource Caption}" />
+                </w:StackPanel>
+                <w:TextBlock Grid.Column="2" Text="{Binding PermissionLabel}" Theme="{StaticResource Caption}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                <Button Grid.Column="3" Content="Copy link" Padding="10,3" FontSize="11" Margin="0,0,6,0" c:On.Click="OnCopyInviteLink" IsEnabled="{Binding CanCopy}" ToolTip.Tip="{Binding CopyHint}" ToolTip.ShowOnDisabled="True" />
+                <Button Grid.Column="4" Theme="{StaticResource IconButton}" c:On.Click="OnRevokeInvite" Content="" FontFamily="{c:Res IconFont}" FontSize="12" IsEnabled="{Binding CanRevoke}" ToolTip.Tip="{Binding RevokeHint}" ToolTip.ShowOnDisabled="True" />
+            </w:Grid>
+        </DataTemplate>
+    </w:UserControl.Resources>
+
+    <w:Grid Margin="0,12,0,0">
+        <w:Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </w:Grid.RowDefinitions>
+
+        
+        <w:StackPanel Grid.Row="0" Margin="0,0,0,10">
+            <w:DockPanel Margin="0,0,20,0">
+                <Button x:Name="BackButton" DockPanel.Dock="Left" Theme="{StaticResource ToolbarIconButton}" Content="" FontFamily="{DynamicResource IconFont}" Margin="0,0,10,0" c:On.Click="OnBack" ToolTip.Tip="Back" c:El.Visibility="Collapsed" />
+                
+                <w:TextBlock x:Name="TitleLabel" Theme="{StaticResource H2}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+            </w:DockPanel>
+            <w:StackPanel Orientation="Horizontal" Margin="0,2,20,0">
+                <slate:SlateBorder Theme="{StaticResource Pill}" Margin="0,0,10,0" VerticalAlignment="Center">
+                    <w:TextBlock x:Name="KindChipText" Theme="{StaticResource PillText}" />
+                </slate:SlateBorder>
+                <w:TextBlock x:Name="SubLabel" Theme="{StaticResource PageSubtitle}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+            </w:StackPanel>
+
+            
+            <w:WrapPanel Orientation="Horizontal" Margin="0,7,0,-3">
+                <Button x:Name="PrimaryButton" Theme="{StaticResource AccentButton}" Margin="0,3,6,3" Content="Install into instances" c:On.Click="OnPrimary" ToolTip.ShowOnDisabled="True" />
+                <Button x:Name="PublishButton" c:On.Click="OnPublishVersion" Margin="0,3,6,3" Padding="12,6" ToolTip.ShowOnDisabled="True">
+                    <w:StackPanel Orientation="Horizontal">
+                        <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="12" Margin="0,0,6,0" VerticalAlignment="Center" />
+                        <w:TextBlock Text="Publish a version" VerticalAlignment="Center" />
+                    </w:StackPanel>
+                </Button>
+                <Button x:Name="DeleteBundleButton" Theme="{StaticResource ToolbarIconButton}" Content="" FontFamily="{DynamicResource IconFont}" Margin="0,3,0,3" c:On.Click="OnDeleteBundle" ToolTip.Tip="Delete it from the server" ToolTip.ShowOnDisabled="True" />
+                <Button x:Name="ReloadButton" Theme="{StaticResource ToolbarIconButton}" Margin="0,3,0,3" Content="" FontFamily="{DynamicResource IconFont}" c:On.Click="OnReload" ToolTip.Tip="Read it again from the server" ToolTip.ShowOnDisabled="True" />
+            </w:WrapPanel>
+        </w:StackPanel>
+
+        
+        <w:Grid Grid.Row="1">
+            <ScrollViewer x:Name="ContentScroller" VerticalScrollBarVisibility="Auto" anim:Animate.SmoothScroll="True">
+                <w:StackPanel Margin="0,0,10,0">
+
+                    
+                    <slate:SlateBorder Theme="{StaticResource Card}" Margin="0,0,0,14">
+                        <w:StackPanel>
+                            <w:TextBlock Text="About" Theme="{StaticResource H3}" Margin="0,0,0,10" />
+
+                            <w:Grid>
+                                <w:Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </w:Grid.ColumnDefinitions>
+                                <w:StackPanel Grid.Column="0" Margin="0,0,14,0">
+                                    <w:TextBlock Text="Name" Theme="{StaticResource Caption}" Margin="0,0,0,4" />
+                                    <TextBox x:Name="NameBox" MaxLength="128" Margin="0,0,0,10" c:On.TextChanged="OnFormChanged" />
+
+                                    <w:TextBlock Text="One-line summary" Theme="{StaticResource Caption}" Margin="0,0,0,4" />
+                                    <TextBox x:Name="SummaryBox" MaxLength="512" Margin="0,0,0,10" c:On.TextChanged="OnFormChanged" ToolTip.Tip="The line shown under the name wherever it is listed" />
+                                </w:StackPanel>
+
+                                <w:StackPanel Grid.Column="1" Width="230">
+                                    <w:TextBlock Text="Kind" Theme="{StaticResource Caption}" Margin="0,0,0,4" />
+                                    <ComboBox x:Name="KindBox" Margin="0,0,0,10" c:On.SelectionChanged="OnKindChanged" ToolTip.ShowOnDisabled="True" ToolTip.Tip="The kind decides where it unpacks and where it is listed, so it is fixed once it exists." />
+
+                                    <w:TextBlock Text="Who can see it" Theme="{StaticResource Caption}" Margin="0,0,0,4" />
+                                    <ComboBox x:Name="VisibilityBox" Margin="0,0,0,10" c:On.SelectionChanged="OnFormSelectionChanged" />
+
+                                    <w:TextBlock Text="Unpacks into" Theme="{StaticResource Caption}" Margin="0,0,0,4" />
+                                    <TextBox x:Name="TargetRootBox" MaxLength="128" c:On.TextChanged="OnFormChanged" ToolTip.Tip="A folder inside the instance, e.g. config or kubejs. Never an absolute path." />
+                                </w:StackPanel>
+                            </w:Grid>
+
+                            <w:TextBlock x:Name="FormError" Theme="{StaticResource ErrorText}" Margin="0,4,0,0" c:El.Visibility="Collapsed" />
+
+                            <w:StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                                <Button x:Name="SaveButton" Content="Save changes" Padding="14,5" c:On.Click="OnSaveMetadata" IsEnabled="False" ToolTip.ShowOnDisabled="True" />
+                                <w:TextBlock x:Name="OwnerNote" Theme="{StaticResource Caption}" VerticalAlignment="Center" Margin="12,0,0,0" />
+                            </w:StackPanel>
+                        </w:StackPanel>
+                    </slate:SlateBorder>
+
+                    
+                    <slate:SlateBorder x:Name="InstallCard" Theme="{StaticResource Card}" Margin="0,0,0,14">
+                        <w:StackPanel>
+                            <w:TextBlock Text="Install into instances" Theme="{StaticResource H3}" Margin="0,0,0,4" />
+                            <w:TextBlock x:Name="InstallHint" Theme="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,0,0,10" />
+
+                            <ItemsControl x:Name="InstanceList" ItemTemplate="{StaticResource InstanceRowTemplate}" />
+
+                            <w:StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                                <Button x:Name="SelectAllInstances" Content="Select all" Padding="10,4" Margin="0,0,6,0" c:On.Click="OnSelectAllInstances" />
+                                <Button x:Name="SelectNoInstances" Content="Clear" Padding="10,4" c:On.Click="OnSelectNoInstances" />
+                            </w:StackPanel>
+                        </w:StackPanel>
+                    </slate:SlateBorder>
+
+                    
+                    <slate:SlateBorder x:Name="VersionsCard" Theme="{StaticResource Card}" Margin="0,0,0,14">
+                        <w:StackPanel>
+                            <w:DockPanel Margin="0,0,0,10">
+                                <w:TextBlock x:Name="VersionsCount" DockPanel.Dock="Right" Theme="{StaticResource Caption}" VerticalAlignment="Center" />
+                                <w:TextBlock Text="Versions" Theme="{StaticResource H3}" />
+                            </w:DockPanel>
+                            <ItemsControl x:Name="VersionList" ItemTemplate="{StaticResource VersionRowTemplate}" />
+                            <w:TextBlock x:Name="NoVersionsLabel" Theme="{StaticResource Caption}" c:El.Visibility="Collapsed" TextWrapping="Wrap" Text="Nothing uploaded yet. Publish a version and it becomes something people can install." />
+                        </w:StackPanel>
+                    </slate:SlateBorder>
+
+                    
+                    <slate:SlateBorder x:Name="AccessCard" Theme="{StaticResource Card}">
+                        <w:StackPanel>
+                            <w:TextBlock Text="Who has access" Theme="{StaticResource H3}" Margin="0,0,0,4" />
+                            <w:TextBlock Theme="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,0,0,10" Text="The owner always has full access. Everyone below was added on top of whatever the visibility already allows." />
+
+                            <ItemsControl x:Name="AccessList" ItemTemplate="{StaticResource AccessRowTemplate}" />
+                            <w:TextBlock x:Name="NoAccessLabel" Theme="{StaticResource Caption}" c:El.Visibility="Collapsed" Text="Nobody else has been added yet." />
+
+                            <w:Grid Margin="0,12,0,0">
+                                <w:Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </w:Grid.ColumnDefinitions>
+                                <ComboBox x:Name="GrantBox" Grid.Column="0" Width="200" Margin="0,0,8,0" ToolTip.Tip="What the person or team you add may do" />
+                                <Button x:Name="AddPersonButton" Grid.Column="1" Padding="12,5" Margin="0,0,6,0" c:On.Click="OnAddPerson" Content="Add a person..." ToolTip.ShowOnDisabled="True" />
+                                <Button x:Name="InvitePersonButton" Grid.Column="2" Padding="12,5" Margin="0,0,6,0" c:On.Click="OnInvitePerson" Content="Invite..." ToolTip.ShowOnDisabled="True" />
+                                <Button x:Name="AddTeamButton" Grid.Column="3" Padding="12,5" c:On.Click="OnAddTeam" ToolTip.ShowOnDisabled="True">
+                                    <w:StackPanel Orientation="Horizontal">
+                                        <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="12" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                        <w:TextBlock Text="Add a team..." VerticalAlignment="Center" />
+                                    </w:StackPanel>
+                                </Button>
+                            </w:Grid>
+
+                            <w:Grid Margin="0,8,0,0">
+                                <w:Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </w:Grid.ColumnDefinitions>
+                                <Button x:Name="ShareLinkButton" Grid.Column="0" Padding="12,5" Margin="0,0,6,0" c:On.Click="OnShareLink" Content="Create a share link" ToolTip.ShowOnDisabled="True" />
+                                <Button x:Name="RevokeShareLinkButton" Grid.Column="1" Padding="12,5" Margin="0,0,8,0" c:On.Click="OnRevokeShareLink" Content="Revoke link" c:El.Visibility="Collapsed" ToolTip.ShowOnDisabled="True" />
+                                <w:TextBlock x:Name="ShareLinkLabel" Grid.Column="2" Theme="{StaticResource Caption}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                            </w:Grid>
+
+                            
+                            <w:StackPanel x:Name="PendingPanel" Margin="0,16,0,0" c:El.Visibility="Collapsed">
+                                <w:TextBlock Text="Waiting for an answer" Theme="{StaticResource H3}" Margin="0,0,0,4" />
+                                <ItemsControl x:Name="PendingList" ItemTemplate="{StaticResource PendingInviteTemplate}" />
+                                <w:TextBlock x:Name="NoPendingLabel" Theme="{StaticResource Caption}" c:El.Visibility="Collapsed" Text="No invitation is waiting to be accepted." />
+                            </w:StackPanel>
+
+                            
+                            <w:StackPanel x:Name="LeavePanel" Orientation="Horizontal" Margin="0,16,0,0" c:El.Visibility="Collapsed">
+                                <Button x:Name="LeaveButton" Content="Leave..." Padding="12,5" Theme="{StaticResource SubtleButton}" c:On.Click="OnLeave" ToolTip.ShowOnDisabled="True" />
+                                <w:TextBlock x:Name="LeaveNote" Theme="{StaticResource Caption}" VerticalAlignment="Center" Margin="10,0,0,0" TextWrapping="Wrap" />
+                            </w:StackPanel>
+                        </w:StackPanel>
+                    </slate:SlateBorder>
+                </w:StackPanel>
+            </ScrollViewer>
+
+            <v:PageStateView x:Name="PageStateHost" />
+        </w:Grid>
+
+        
+        <w:Border Grid.Row="2" Theme="{StaticResource PageStatusBar}" Margin="0,10,0,0">
+            <w:DockPanel>
+                <w:StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <ProgressBar x:Name="BusyBar" Width="140" Height="4" IsIndeterminate="True" c:El.Visibility="Collapsed" VerticalAlignment="Center" />
+                    <Button x:Name="BusyCancelButton" Content="Cancel" Padding="10,3" FontSize="11" Margin="10,0,0,0" c:El.Visibility="Collapsed" VerticalAlignment="Center" />
+                </w:StackPanel>
+                <w:TextBlock x:Name="StatusLabel" Theme="{StaticResource Caption}" VerticalAlignment="Center" />
+            </w:DockPanel>
+        </w:Border>
+    </w:Grid>
+</w:UserControl>

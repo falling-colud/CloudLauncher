@@ -1,73 +1,53 @@
 # CloudLauncher for Linux
 
-An Avalonia 11 front end over the **same services as the Windows launcher**. Sync, launching, mods,
-modpack imports, downloads and accounts are the Windows code, compiled from `../CloudLauncher/Services`
-(see the `<Compile Include>` items in `CloudLauncher.Linux.csproj`); only the UI is new.
+The Linux launcher runs **the Windows launcher's own pages** over **the same services**, on Avalonia 11. A page that changes on
+Windows changes here with it; nothing is written twice.
 
-## How the sharing works
+| Folder | What it holds |
+|---|---|
+| `Ported/` | The Windows pages, controls, dialogs and themes, written by `tools/linux-port`. **Never edit these by hand**: change the Windows file and run the tool. |
+| `Wpf/` | The part of WPF the pages use, under WPF's own names, on top of Avalonia: windows, frames, tables, dialogs, animations, layout. |
+| `Wpf/Themes/` | Templates of the controls that are built differently in WPF and Avalonia (text box, scroll bar, menu, table...), and the system's own looks. |
+| `Html/` | A small HTML and CSS engine for descriptions, change logs and store pages, where Windows uses WebView2. |
+| `Platform/` | What a Linux desktop does its own way: updates, sign-in by code, the app menu, one running copy, window places. |
+| `Views/` | The few views Linux has of its own: the sign-in card, the description viewer and its editor, the settings' extras. |
+| `Assets/Fonts/` | Letters as wide as Windows' (`tools/ui-font`) and the pixel icons (`tools/slate-icons`). |
 
-- The service files are linked, not copied. Code that only works on Windows sits behind `#if WINDOWS`
-  in those files (the SDK defines `WINDOWS` for the `net10.0-windows` WPF project only), with a Linux
-  branch in `#else`, or behind `OperatingSystem.IsWindows()` at run time. The WPF project fails to build
-  if `WINDOWS` is ever missing (`App.xaml.cs`).
-- `Platform/WpfThreadingCompat.cs` provides WPF's `Application.Current.Dispatcher`, `DispatcherTimer` and
-  `DispatcherPriority` on top of Avalonia's UI thread, under WPF's own names, so the services that hop to
-  the UI thread compile unchanged. Linux views never use those types: they use `Avalonia.Threading`.
-- `UiThread` (`Services/UiThread.cs`) is the neutral way for shared code to reach the UI thread.
-- Image decoding in `PackAssetService`/`ResourcePackService` uses Skia through Avalonia on Linux:
-  `BitmapImage` there is an alias for `Avalonia.Media.Imaging.Bitmap`.
-- Data lives in `$XDG_DATA_HOME/CloudLauncher` (`~/.local/share/CloudLauncher`); secrets are 0600 files
-  (no DPAPI); the recycle bin is the freedesktop trash (`Services/XdgTrash.cs`); folders open with
-  `xdg-open` (`SafeLaunch`); Microsoft sign-in is the device-code flow (`Platform/DeviceCodeSignIn.cs`).
+## Services
 
-**Do not change files under `../CloudLauncher` from Linux work** unless the change is additive and
-keeps the Windows behaviour byte for byte (an `#if WINDOWS` around existing code with a Linux `#else`).
-When a shared service needs more than that, say so instead of editing it.
+- The service files are linked from `../CloudLauncher/Services`, not copied. Code that only works on Windows sits behind `#if WINDOWS`
+  in those files (the SDK defines `WINDOWS` for the `net10.0-windows` project only), with a Linux branch in `#else`, or behind
+  `OperatingSystem.IsWindows()` at run time. The Windows project fails to build if `WINDOWS` is ever missing (`App.xaml.cs`).
+- Data lives in `$XDG_DATA_HOME/CloudLauncher` (`~/.local/share/CloudLauncher`); secrets are 0600 files (no DPAPI); the recycle bin is
+  the freedesktop trash (`Services/XdgTrash.cs`); folders open with `xdg-open` (`SafeLaunch`).
 
-## UI conventions
+**Do not change files under `../CloudLauncher` from Linux work** unless the change is additive and keeps the Windows behaviour byte for
+byte (an `#if WINDOWS` around existing code with a Linux `#else`).
 
-- A page is a `UserControl` implementing `IShellPage` (`Nav` says which rail item lights up;
-  `OnShown()` runs each time it comes on screen). Navigate with `MainWindow.Current.Navigate(page)`;
-  `GoBack()`; the rail items clear the history.
-- Popups are cards over the page: `await MainWindow.Current.ShowCardAsync(card, tcs.Task, cancel)`.
-  `MessageCard.ConfirmAsync/AlertAsync` (or `MainWindow.Current.ConfirmAsync`) for questions.
-  `MainWindow.Current.Toast(text)` for a short line on the status bar.
-- Services: `App.State.<Service>` exactly as the Windows views use them. Read the Windows view that does
-  the same job (`../CloudLauncher/Views/*.xaml.cs`) and follow its calls, checks and wording.
-- Service events (ProgressHub, ManualDownloads, MinecraftAccounts, ConnectivityChanged ...) arrive on the
-  UI thread. Unsubscribe when the page goes away (`DetachedFromVisualTree`).
-- Slow work (disk scans, hashing) goes through `Task.Run`; never block the UI thread.
-- Errors: show a sentence in the page's status text (`TextBlock` with class `danger`), log with
-  `AppLog.LogError("<area>", ex)`. `ApiClient.ServerSentence(ex)` turns a server error into words;
-  `StoreRequestException.PlainFor(ex)` does the same for the mod stores.
-- Compiled bindings are on by default: a `DataTemplate` needs `x:DataType`.
-- Files and folders: `TopLevel.GetTopLevel(this)!.StorageProvider` for pickers,
-  `SafeLaunch.OpenFolder/OpenUrl/OpenFile` to hand things to the desktop, `TopLevel.Clipboard` to copy.
+## Pages
 
-### Words
+1. Change the Windows page.
+2. `linux-port <repo>` (`tools/linux-port`) writes `Ported/` again; `--check` says whether it is up to date. Warnings name what it could
+   not carry over.
+3. Build. A WPF member the layer does not have yet is a compile error: add it to `Wpf/`, with WPF's behaviour.
 
-Like the Windows launcher and the Slate menus: buttons and labels are 1-3 words in Title Case
-("Add Mods", "Max Memory"); at most one short line of explanation where it is really needed; no
-"Click here to"... Status lines are plain sentences ("Downloaded 3 mods.").
+`tools/linux-port/README.md` lists what the tool changes. The few texts that name a part of Windows and say something else here are in
+its `Words.cs`.
 
-### Look (Themes/Slate.axaml)
+### Layout
 
-- Text: `h1` (pixel font, 27), `h2` (pixel font, 18), `h3`, `muted`, `caption`, `danger`, `success`,
-  `icon` (Slate pixel icons, Segoe MDL2 codepoints).
-- Surfaces: `Border.card`, `Border.well` (inset list area), `Border.dialog` (cards), `Border.pill`
-  (+ `warning`, `success`, `accent`), `Rectangle.divider`.
-- Buttons: `primary` (the accent; one per screen), `destructive`, `danger` (red text), `ghost`, `link`,
-  `icon` (32x32, put a codepoint in Content), `nav` (rail).
-- Brushes: `Surface0..4Brush`, `SurfaceHoverBrush`, `BorderSubtleBrush`, `BorderBrush`,
-  `BorderStrongBrush`, `TextPrimary/Secondary/Tertiary/DisabledBrush`, `AccentBrush`, `AccentSoftBrush`,
-  `AccentTextBrush` (accent readable as text), `DangerBrush`, `SuccessBrush`, `WarningBrush`, `InfoBrush`.
-- Icons in `SlateIcons.ttf` (codepoint: meaning): E700 menu, E710 add, E711 close, E712 more, E713
-  settings, E716 people, E718 pin, E71C filter, E721 search, E72B back, E72C refresh, E72D share, E734
-  star, E73E check, E74D delete, E74E save, E753 cloud, E756 console, E768 play, E769 pause, E76B/E76C
-  chevrons, E774 globe, E77B person, E783 error, E7BA warning, E7C3 page/instance, E81C history, E838
-  open folder, E895 sync, E896 download, E897 help, E898 upload, E8A5 document, E8A7 open in new, E8AC
-  rename, E8B7 folder, E8B9 picture, E8BB close, E8C8 copy, E8CB sort, E8D7 lock, E8EC tag, E8F1
-  library, E8F4 new folder, E8FD list, E909 world, E943 code, E946 info, EC4A puzzle (mods).
+WPF lays a page out in fractions of a pixel and rounds only while it draws; Avalonia rounds as it lays out, and squeezes what does not
+fit where WPF lets it stand over the edge and cuts it off. `Wpf/Exact.cs` and `Wpf/Layout.cs` give the pages WPF's rules, so that a
+text stands on the same pixel on both systems. In hand-written XAML use the layer's `w:Border`, `w:Grid`, `w:StackPanel`,
+`w:TextBlock`..., not Avalonia's.
+
+`Wpf/Letters.cs` draws letters as heavy as Windows does: fitted to the pixels from top to bottom only, and light ones no bolder than
+dark ones. It reaches into Avalonia.Skia's own classes; with a version where they look different, letters fall back to Avalonia's way.
+
+### Files
+
+Windows lists a folder by name and finds `a.JAR` for `*.jar`; Linux does neither. In this project `Directory` is
+`Platform/WindowsOrder.cs`, which does both. `DirectoryInfo` is the system's: sort what it returns before showing it.
 
 ## Building and checking
 
@@ -75,21 +55,27 @@ Build at idle priority, with two nodes and no shared compiler server, so a build
 
     dotnet build CloudLauncher.Linux/CloudLauncher.Linux.csproj -nologo -v q -m:2 -p:UseSharedCompilation=false --artifacts-path <your own folder>
 
-(start it with idle priority, e.g. through `Start-Process` and `PriorityClass = 'Idle'`).
+Never run the launcher with a window and never start Minecraft. Look at pages without one instead:
 
-Never run the launcher with a window and never start Minecraft. Look at pages with the headless
-harness instead; it renders the real window to PNG against the showcase fake server:
+    tools/linux-shots/shots.ps1 -Out <folder> -Scenarios tour-pages,tour-dialogs -Windows
 
-    tools/linux-shots/shots.ps1 -Out <folder> -Scenarios shell,instances -Port 5091 -Profile showcase-a
-
-Each area adds its scenarios to its own file (`tools/linux-shots/Shots*.cs`). Use your own `-Out`,
-`-Port` and `-Profile` so runs can go side by side. The fake account is "mara" with six instances
-(`tools/smoke/showcase/FakeWorld.cs`); the stores are not reachable from it (CurseForge points at a dead
-port), so store pages show their error states unless a scenario feeds them data.
+runs the same scenarios on both launchers against a fake server, saves a picture of every step, and `compare.py` lists every text, box
+and picture that stands elsewhere or has another size, colour or weight. A page is done when that list is empty.
 
 ## Releases
 
 `tools/release/build-linux.ps1` publishes a self-contained single file for linux-x64 and packs
-`CloudLauncher-<version>-linux-x64.tar.gz` (the launcher, `install.sh`, the icon, the licence). The
+`CloudLauncher-<version>-linux-x64.tar.gz` (the launcher, `install.sh`, the icon, the licences). The
 server serves it at `/download/linux`, and the launcher updates itself from `/launcher/linux/latest`,
-signed like the Windows packages (`UpdateVerifier`).
+signed like the Windows packages (`UpdateVerifier`). After a change of packages or fonts, write the licence file again
+(`tools/licenses/build_notices.py ... --linux`).
+
+`cloudlauncher --update` installs the newest version without a window, and a start whose window never came up makes the next one look
+for an update first (`Platform/StartGuard.cs`): a release that cannot start can still be replaced.
+
+## Not here yet
+
+- The window that holds the game with the instance beside it (`Views/MinecraftHostWindow.cs` stands in; its setting is hidden).
+- The description editor shows Markdown instead of the finished page.
+- Files dropped in from the file manager: Avalonia 11 takes no drops from other programs on X11.
+- Smooth icons: with "Pixel icons" off (the Classic look) the pixel icons stay.

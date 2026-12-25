@@ -1,0 +1,330 @@
+<!-- Ported from CloudLauncher/Views/PackListView.xaml by tools/linux-port. Do not edit: change that file and run the tool. -->
+<w:Page xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" xmlns:slate="using:CloudLauncher.Controls" xmlns:anim="using:CloudLauncher.Animations" xmlns:views="using:CloudLauncher.Views" x:CompileBindings="False" x:Class="CloudLauncher.Views.PackListView" Title="Instances" Background="{DynamicResource PageBackgroundBrush}">
+    
+    <w:Page.Resources>
+        
+        <w:ContextMenu x:Key="PackContextMenu" x:Shared="False">
+            <MenuItem Header="Play" c:On.Click="OnCtxPlay" />
+            <MenuItem Header="Open instance" c:On.Click="OnCtxOpen" />
+            <MenuItem Header="Rename instance" c:On.Click="OnCtxRename" />
+            <MenuItem Header="Change image..." c:On.Click="OnCtxChangeImage" />
+            <MenuItem Header="{Binding PlacementTarget.DataContext.PinMenuHeader, RelativeSource={RelativeSource AncestorType=w:ContextMenu}}" ToggleType="CheckBox" IsChecked="{Binding PlacementTarget.DataContext.IsPinned, RelativeSource={RelativeSource AncestorType=w:ContextMenu}, Mode=OneWay}" c:On.Click="OnCtxTogglePin" />
+            <Separator />
+            <MenuItem Header="Open game folder" c:On.Click="OnCtxOpenGameFolder" />
+            <MenuItem Header="Instance management" c:On.Click="OnCtxPackManagement" />
+            <MenuItem Header="Mod browser" c:On.Click="OnCtxBrowseMods" />
+            <MenuItem Header="Duplicate..." c:On.Click="OnCtxDuplicate" ToolTip.Tip="Make a new instance with the same mods, configs and settings" />
+            <MenuItem Header="Export..." c:On.Click="OnCtxExport" ToolTip.Tip="Save this instance as a CurseForge .zip or Modrinth .mrpack" />
+            <Separator />
+            
+            <MenuItem Header="Add to folder" c:On.SubmenuOpened="OnCtxAddToFolderOpened">
+                <MenuItem Header="(reading...)" IsEnabled="False" />
+            </MenuItem>
+            <Separator />
+            <MenuItem Header="Add to my account..." c:On.Click="OnCtxAddToAccount" ToolTip.Tip="Keep this instance on your CloudLauncher account, so it can be shared and synced" c:El.Visibility="{Binding PlacementTarget.DataContext.AddToAccountVisibility, RelativeSource={RelativeSource AncestorType=w:ContextMenu}}" />
+            <MenuItem Header="Copy instance ID" c:On.Click="OnCtxCopyId" />
+            <MenuItem Header="Delete..." c:On.Click="OnCtxDelete" />
+        </w:ContextMenu>
+
+        <ItemsPanelTemplate x:Key="PackGridPanel">
+            <wp:UniformGrid x:Name="PackGrid" Columns="4" c:On.Loaded="OnPackGridLoaded" />
+        </ItemsPanelTemplate>
+        <ItemsPanelTemplate x:Key="PackRowsPanel">
+            <w:StackPanel />
+        </ItemsPanelTemplate>
+
+        
+        <DataTemplate x:Key="PackPlayCluster">
+            <w:Grid>
+                <Button x:Name="PlayBtn" Theme="{StaticResource PlayButton}" c:On.Click="OnCardPlay" Tag="{Binding Source.Id}" Padding="12,5" MinHeight="30" MinWidth="0" IsEnabled="{Binding IsPlayable}" c:El.Visibility="{Binding PlayVisibility}">
+                    <w:StackPanel Orientation="Horizontal">
+                        <w:TextBlock Text="" FontFamily="{c:Res IconFont}" FontSize="11" Margin="0,0,6,0" VerticalAlignment="Center" />
+                        <w:TextBlock Text="Play" VerticalAlignment="Center" FontWeight="SemiBold" />
+                    </w:StackPanel>
+                </Button>
+                <Button Theme="{StaticResource KillInstanceButton}" c:On.Click="OnCardKill" Tag="{Binding Source.Id}" Padding="12,5" MinHeight="30" MinWidth="0" ToolTip.Tip="Kill instance" c:El.Visibility="{Binding KillVisibility}">
+                    <w:StackPanel Orientation="Horizontal">
+                        <w:TextBlock Text="" FontFamily="{c:Res IconFont}" FontSize="11" Margin="0,0,6,0" VerticalAlignment="Center" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                        <w:TextBlock Text="Kill" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                    </w:StackPanel>
+                </Button>
+                <w:Grid c:El.Visibility="{Binding ProgressVisibility}" ToolTip.Tip="{Binding ProgressToolTip}">
+                    <ProgressBar Theme="{StaticResource PlayProgressBar}" Value="{Binding ProgressPercent, Mode=OneWay}" Tag="{Binding ProgressPercentLabel, Mode=OneWay}" IsIndeterminate="{Binding IsIndeterminate}" />
+                    
+                    <w:StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" c:El.Visibility="{Binding TransferControlsVisibility}">
+                        <w:StackPanel.Theme><ControlTheme TargetType="w:StackPanel">
+<Setter Property="Opacity" Value="0" />
+<Setter Property="IsHitTestVisible" Value="False" />
+<Setter Property="c:Dt.B0" Value="{Binding IsPointerOver, RelativeSource={RelativeSource AncestorType=w:Grid}}" />
+<Setter Property="c:Dt.V0" Value="True" />
+<Style Selector="^:d0"><Setter Property="Opacity" Value="1" /><Setter Property="IsHitTestVisible" Value="True" /></Style>
+</ControlTheme></w:StackPanel.Theme>
+                        <Button Theme="{StaticResource TransferMiniButton}" Content="{Binding PauseGlyph}" ToolTip.Tip="{Binding PauseToolTip}" IsEnabled="{Binding CanPauseJob}" c:On.Click="OnCardPauseJob" Tag="{Binding Source.Id}" />
+                        <Button Theme="{StaticResource TransferMiniButton}" Content="" Margin="4,0,0,0" ToolTip.Tip="{Binding StopToolTip}" IsEnabled="{Binding CanStopJob}" c:On.Click="OnCardStopJob" Tag="{Binding Source.Id}" />
+                    </w:StackPanel>
+                </w:Grid>
+            </w:Grid>
+        </DataTemplate>
+
+        <DataTemplate x:Key="PackCardTemplate">
+            <slate:SlateBorder x:Name="CardRoot" Margin="6" Cursor="Hand" Height="260" VerticalAlignment="Top" anim:Animate.HoverLift="True" Background="{c:Res Surface2Brush}" BorderBrush="{c:Res BorderBrush}" BorderThickness="1" CornerRadius="10" c:On.MouseLeftButtonUp="OnCardClick" c:On.MouseRightButtonUp="OnCardRightClick" ContextMenu="{StaticResource PackContextMenu}">
+                <w:Grid ClipToBounds="True">
+                    <w:Grid.RowDefinitions>
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </w:Grid.RowDefinitions>
+
+                    
+                    <slate:SlateBorder Grid.Row="0" Background="{Binding CoverBackground}" CornerRadius="9,9,0,0" ClipToBounds="True" MinHeight="120">
+                        <w:Grid>
+                            <w:Border Background="{c:Res AccentGlowBrush}" Opacity="0.05" />
+                            <w:Image Source="{Binding CoverImage, Converter={x:Static wmi:AnyPicture.Instance}}" Stretch="UniformToFill" c:El.Visibility="{Binding CoverImageVisibility}" />
+                            <w:TextBlock Text="{Binding Initial}" FontFamily="{c:Res HeadingFont}" FontSize="64" FontWeight="Bold" Foreground="White" Opacity="0.92" HorizontalAlignment="Center" VerticalAlignment="Center" c:El.Visibility="{Binding InitialVisibility}" />
+                            
+                            <slate:SlateBorder Theme="{StaticResource Pill}" Background="{Binding TagBackground}" Margin="0,10,10,0" HorizontalAlignment="Right" VerticalAlignment="Top">
+                                <w:TextBlock Text="{Binding TagText}" Theme="{StaticResource PillText}" Foreground="{Binding TagForeground}" />
+                            </slate:SlateBorder>
+                            
+                            <Button Content="" FontFamily="{c:Res IconFont}" FontSize="13" Width="28" Height="28" Padding="0" Margin="10,10,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" c:On.Click="OnPinToggle" Tag="{Binding Source.Id}" ToolTip.Tip="{Binding PinToolTip}">
+                                <Button.Theme><ControlTheme TargetType="Button" BasedOn="{StaticResource IconButton}">
+<Setter Property="Opacity" Value="0" />
+<Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+<Setter Property="Background" Value="#66000000" />
+<Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+<Setter Property="BorderThickness" Value="1" />
+<Setter Property="c:Dt.B0" Value="{Binding IsPointerOver, ElementName=CardRoot}" />
+<Setter Property="c:Dt.V0" Value="True" />
+<Style Selector="^:d0"><Setter Property="Opacity" Value="0.82" /></Style>
+<Setter Property="c:Dt.B1" Value="{Binding IsPinned}" />
+<Setter Property="c:Dt.V1" Value="True" />
+<Style Selector="^:d1"><Setter Property="Opacity" Value="1" /><Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" /><Setter Property="Background" Value="Transparent" /><Setter Property="BorderBrush" Value="Transparent" /><Setter Property="BorderThickness" Value="0" /></Style>
+</ControlTheme></Button.Theme>
+                            </Button>
+                            
+                            <slate:SlateBorder Background="#66000000" CornerRadius="4" Margin="10,0,0,10" Padding="6,2" HorizontalAlignment="Left" VerticalAlignment="Bottom" c:El.Visibility="{Binding LoaderBadgeVisibility}">
+                                <w:TextBlock Text="{Binding LoaderBadge}" FontSize="10" FontWeight="SemiBold" Foreground="White" />
+                            </slate:SlateBorder>
+                        </w:Grid>
+                    </slate:SlateBorder>
+
+                    
+                    <w:Grid Grid.Row="1" Margin="12,10,12,12">
+                        <w:Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </w:Grid.RowDefinitions>
+                        <w:TextBlock Grid.Row="0" Text="{Binding Name}" FontWeight="SemiBold" FontSize="14" TextTrimming="CharacterEllipsis" Foreground="{c:Res TextPrimaryBrush}" />
+                        <w:TextBlock Grid.Row="1" Text="{Binding VersionLabel}" Theme="{StaticResource Caption}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis" />
+                        <w:DockPanel Grid.Row="2" Margin="0,10,0,0">
+                            <ContentControl DockPanel.Dock="Right" MinWidth="110" Content="{Binding}" Focusable="False" IsTabStop="False" ContentTemplate="{StaticResource PackPlayCluster}" />
+                            <Button DockPanel.Dock="Right" Theme="{StaticResource IconButton}" Content="" FontFamily="{c:Res IconFont}" FontSize="13" ToolTip.Tip="Update available" c:On.Click="OnCardUpdate" Tag="{Binding Source.Id}" Foreground="{c:Res AccentTextBrush}" c:El.Visibility="{Binding UpdateButtonVisibility}" />
+                            <w:TextBlock Text="{Binding OwnerShortLabel}" Theme="{StaticResource Caption}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                        </w:DockPanel>
+                    </w:Grid>
+                </w:Grid>
+            </slate:SlateBorder>
+        </DataTemplate>
+
+        
+        <DataTemplate x:Key="PackRowTemplate">
+            <slate:SlateBorder Margin="6,0,6,6" Height="58" Cursor="Hand" BorderBrush="{c:Res BorderBrush}" BorderThickness="1" CornerRadius="8" c:On.MouseLeftButtonUp="OnCardClick" c:On.MouseRightButtonUp="OnCardRightClick" ContextMenu="{StaticResource PackContextMenu}">
+                <slate:SlateBorder.Theme><ControlTheme TargetType="slate:SlateBorder">
+<Setter Property="Background" Value="{DynamicResource Surface2Brush}" />
+<Style Selector="^:pointerover"><Setter Property="Background" Value="{DynamicResource SurfaceHoverBrush}" /></Style>
+</ControlTheme></slate:SlateBorder.Theme>
+                <w:Grid Margin="7,0,12,0">
+                    <w:Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </w:Grid.ColumnDefinitions>
+
+                    <slate:SlateBorder Grid.Column="0" Width="42" Height="42" CornerRadius="6" Background="{Binding CoverBackground}" ClipToBounds="True" VerticalAlignment="Center">
+                        <w:Grid>
+                            <w:Image Source="{Binding CoverImage, Converter={x:Static wmi:AnyPicture.Instance}}" Stretch="UniformToFill" c:El.Visibility="{Binding CoverImageVisibility}" />
+                            <w:TextBlock Text="{Binding Initial}" FontFamily="{c:Res HeadingFont}" FontSize="20" FontWeight="Bold" Foreground="White" Opacity="0.92" HorizontalAlignment="Center" VerticalAlignment="Center" c:El.Visibility="{Binding InitialVisibility}" />
+                        </w:Grid>
+                    </slate:SlateBorder>
+
+                    <w:StackPanel Grid.Column="1" Margin="12,0,12,0" VerticalAlignment="Center">
+                        <w:DockPanel LastChildFill="True">
+                            <w:TextBlock DockPanel.Dock="Left" Text="" FontFamily="{c:Res IconFont}" FontSize="11" Margin="0,0,6,0" VerticalAlignment="Center" Foreground="{c:Res AccentTextBrush}" c:El.Visibility="{Binding PinnedVisibility}" ToolTip.Tip="Pinned" />
+                            <w:TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="14" TextTrimming="CharacterEllipsis" Foreground="{c:Res TextPrimaryBrush}" />
+                        </w:DockPanel>
+                        <w:TextBlock Text="{Binding RowSubtitle}" Theme="{StaticResource Caption}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis" />
+                    </w:StackPanel>
+
+                    <w:TextBlock Grid.Column="2" Text="{Binding LastPlayedLabel}" Theme="{StaticResource Caption}" VerticalAlignment="Center" Margin="0,0,16,0" MinWidth="110" TextAlignment="Right" TextTrimming="CharacterEllipsis" />
+
+                    <slate:SlateBorder Grid.Column="3" Theme="{StaticResource Pill}" Background="{Binding TagBackground}" Margin="0,0,10,0" VerticalAlignment="Center">
+                        <w:TextBlock Text="{Binding TagText}" Theme="{StaticResource PillText}" Foreground="{Binding TagForeground}" />
+                    </slate:SlateBorder>
+
+                    <Button Grid.Column="4" Theme="{StaticResource IconButton}" Content="" FontFamily="{c:Res IconFont}" FontSize="13" ToolTip.Tip="Update available" Margin="0,0,6,0" c:On.Click="OnCardUpdate" Tag="{Binding Source.Id}" Foreground="{c:Res AccentTextBrush}" c:El.Visibility="{Binding UpdateButtonVisibility}" />
+
+                    <ContentControl Grid.Column="5" MinWidth="110" VerticalAlignment="Center" Content="{Binding}" Focusable="False" IsTabStop="False" ContentTemplate="{StaticResource PackPlayCluster}" />
+                </w:Grid>
+            </slate:SlateBorder>
+        </DataTemplate>
+
+        
+        <Geometry x:Key="CardsGlyph">M0,0 H5 V5 H0 Z M7,0 H12 V5 H7 Z M0,7 H5 V12 H0 Z M7,7 H12 V12 H7 Z</Geometry>
+        <Geometry x:Key="RowsGlyph">M0,1 H2 V3 H0 Z M4,1 H12 V3 H4 Z M0,5 H2 V7 H0 Z M4,5 H12 V7 H4 Z M0,9 H2 V11 H0 Z M4,9 H12 V11 H4 Z</Geometry>
+    </w:Page.Resources>
+
+    <w:Grid>
+        <w:Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </w:Grid.RowDefinitions>
+
+        
+        <w:DockPanel Grid.Row="0" Theme="{StaticResource PageHeaderPanel}">
+            <w:StackPanel>
+                <w:TextBlock Theme="{StaticResource H1}" Text="Instances" />
+                <w:TextBlock Theme="{StaticResource PageSubtitle}" Text="Minecraft instances you own, are shared with you, or have downloaded." />
+            </w:StackPanel>
+        </w:DockPanel>
+
+        
+        <w:Grid Grid.Row="1" Theme="{StaticResource PageFilterBar}">
+            <w:Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </w:Grid.ColumnDefinitions>
+
+            <w:WrapPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,-3,0,-3">
+                
+                <Button Theme="{StaticResource AccentButton}" c:On.Click="OnCreatePack" Margin="0,3,8,3">
+                    <w:StackPanel Orientation="Horizontal">
+                        <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="13" Margin="0,0,6,0" VerticalAlignment="Center" />
+                        <w:TextBlock Text="Create instance" VerticalAlignment="Center" />
+                    </w:StackPanel>
+                </Button>
+                <Button Theme="{StaticResource HeaderActionButton}" c:On.Click="OnDownloadPack" ToolTip.Tip="Browse CurseForge, Modrinth and CloudLauncher for a modpack" Margin="0,3,8,3">
+                    <w:StackPanel Orientation="Horizontal">
+                        <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="13" Margin="0,0,6,0" VerticalAlignment="Center" />
+                        <w:TextBlock Text="Browse" VerticalAlignment="Center" />
+                    </w:StackPanel>
+                </Button>
+                <Button Theme="{StaticResource HeaderActionButton}" c:On.Click="OnImportModpack" ToolTip.Tip="Import a .mrpack or CurseForge .zip from this PC" Margin="0,3,8,3">
+                    <w:StackPanel Orientation="Horizontal">
+                        <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="13" Margin="0,0,6,0" VerticalAlignment="Center" />
+                        <w:TextBlock Text="Import" VerticalAlignment="Center" />
+                    </w:StackPanel>
+                </Button>
+            </w:WrapPanel>
+
+            <w:StackPanel Grid.Column="1" Orientation="Horizontal">
+                <views:CompactSearchBox x:Name="SearchBox" Margin="0,0,8,0" Placeholder="Search instances" SearchToolTip="Filter instances by name, summary or description" />
+                
+                <Button x:Name="OpenFolderButton" Theme="{StaticResource HeaderIconButton}" c:On.Click="OnOpenInstancesFolder" Content="" ToolTip.Tip="Open the folder your instances live in" />
+                <Button x:Name="RefreshButton" Theme="{StaticResource HeaderIconButton}" c:On.Click="OnRefresh" Content="" ToolTip.Tip="Refresh" />
+            </w:StackPanel>
+        </w:Grid>
+
+        <w:Border Grid.Row="2" Theme="{StaticResource PageDivider}" />
+
+        
+        <w:Grid Grid.Row="3" Margin="28,4,28,16">
+            <w:Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </w:Grid.ColumnDefinitions>
+
+            <Button x:Name="SortButton" Grid.Column="0" VerticalAlignment="Center" Theme="{StaticResource ToolbarIconButton}" c:On.Click="OnSortButtonClick" Content="" ToolTip.Tip="Sort instances">
+                <Button.ContextMenu>
+                    <w:ContextMenu c:On.Opened="OnSortMenuOpened">
+                        <MenuItem x:Name="SortLastPlayedMenuItem" Header="Last played" Tag="LastPlayed" ToggleType="CheckBox" c:On.Click="OnSortMenuItemClick" />
+                        <MenuItem x:Name="SortVersionMenuItem" Header="Version" Tag="Version" ToggleType="CheckBox" c:On.Click="OnSortMenuItemClick" />
+                        <MenuItem x:Name="SortPlayCountMenuItem" Header="Times played" Tag="PlayCount" ToggleType="CheckBox" c:On.Click="OnSortMenuItemClick" />
+                        <MenuItem x:Name="SortTimePlayedMenuItem" Header="Time played" Tag="TimePlayed" ToggleType="CheckBox" c:On.Click="OnSortMenuItemClick" />
+                    </w:ContextMenu>
+                </Button.ContextMenu>
+            </Button>
+
+            <ScrollViewer Grid.Column="1" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                <ItemsControl x:Name="FolderStrip">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <w:StackPanel Orientation="Horizontal" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <slate:SlateBorder Theme="{StaticResource FolderChipBorder}" ToolTip.Tip="{Binding ToolTipText}" c:On.MouseLeftButtonUp="OnFolderChipClick" c:On.MouseRightButtonUp="OnFolderChipRightClick">
+                                <slate:SlateBorder.ContextMenu>
+                                    <w:ContextMenu>
+                                        <MenuItem Header="Rename folder" c:On.Click="OnFolderRename" />
+                                        <MenuItem Header="Delete folder" c:On.Click="OnFolderDelete" />
+                                    </w:ContextMenu>
+                                </slate:SlateBorder.ContextMenu>
+                                <w:StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <w:TextBlock Text="{Binding Icon}" Theme="{StaticResource FolderChipGlyph}" />
+                                    <w:TextBlock Text="{Binding Label}" Theme="{StaticResource FolderChipLabel}" />
+                                    <w:TextBlock Text="{Binding CountLabel}" Theme="{StaticResource FolderChipCount}" />
+                                </w:StackPanel>
+                            </slate:SlateBorder>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+
+            
+            <w:StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="8,0,0,0">
+                <RadioButton x:Name="LayoutCardsButton" GroupName="PackListLayout" Theme="{StaticResource ToolbarToggleButton}" Margin="0,0,4,0" ToolTip.Tip="Show instances as cards" AutomationProperties.Name="Cards" c:On.Click="OnLayoutCardsClick">
+                    <Path Data="{StaticResource CardsGlyph}" Width="12" Height="12" UseLayoutRounding="True" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}" />
+                </RadioButton>
+                <RadioButton x:Name="LayoutListButton" GroupName="PackListLayout" Theme="{StaticResource ToolbarToggleButton}" Margin="0" ToolTip.Tip="Show instances as a list" AutomationProperties.Name="List" c:On.Click="OnLayoutListClick">
+                    <Path Data="{StaticResource RowsGlyph}" Width="12" Height="12" UseLayoutRounding="True" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}" />
+                </RadioButton>
+            </w:StackPanel>
+        </w:Grid>
+
+        
+        <w:Grid Grid.Row="4">
+            <ScrollViewer Margin="22,0,22,10" VerticalScrollBarVisibility="Auto" c:On.SizeChanged="OnPackListContainerSizeChanged">
+                
+                <ItemsControl x:Name="PackList" HorizontalAlignment="Stretch" anim:Animate.EntranceStagger="True" ItemsPanel="{StaticResource PackGridPanel}" ItemTemplate="{StaticResource PackCardTemplate}" />
+            </ScrollViewer>
+
+            
+            <views:PageStateView x:Name="PageStateHost" />
+        </w:Grid>
+
+        
+        <w:Border Grid.Row="5" Theme="{StaticResource PageStatusBar}">
+            <w:Grid>
+                <w:Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </w:Grid.ColumnDefinitions>
+                <w:StackPanel x:Name="BottomProgressArea" Grid.Column="0" VerticalAlignment="Center" c:El.Visibility="Collapsed">
+                    <w:StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <w:TextBlock x:Name="BottomProgressLabel" Theme="{StaticResource Caption}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="320" />
+                        <ProgressBar x:Name="BottomProgressBar" Width="180" Height="8" Margin="12,0,0,0" Maximum="100" VerticalAlignment="Center" />
+                        <w:TextBlock x:Name="BottomProgressPercent" Theme="{StaticResource Caption}" Margin="8,0,0,0" VerticalAlignment="Center" Foreground="{DynamicResource AccentTextBrush}" />
+                    </w:StackPanel>
+                    <w:StackPanel x:Name="BottomCurrentProgressArea" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,4,0,0" c:El.Visibility="Collapsed">
+                        <w:TextBlock x:Name="BottomCurrentProgressLabel" Theme="{StaticResource Caption}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="320" Foreground="{DynamicResource TextTertiaryBrush}" />
+                        <ProgressBar x:Name="BottomCurrentProgressBar" Width="180" Height="4" Margin="12,0,0,0" Maximum="100" VerticalAlignment="Center" />
+                        <w:TextBlock x:Name="BottomCurrentProgressPercent" Theme="{StaticResource Caption}" Margin="8,0,0,0" VerticalAlignment="Center" />
+                    </w:StackPanel>
+                </w:StackPanel>
+                
+                <w:TextBlock x:Name="StatusLabel" Theme="{StaticResource Caption}" Grid.Column="1" VerticalAlignment="Center" TextWrapping="Wrap" MaxWidth="560" />
+                <w:TextBlock x:Name="CountLabel" Theme="{StaticResource Caption}" Grid.Column="2" VerticalAlignment="Center" Margin="16,0,0,0" TextTrimming="CharacterEllipsis" />
+            </w:Grid>
+        </w:Border>
+    </w:Grid>
+</w:Page>

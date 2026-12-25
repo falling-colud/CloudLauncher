@@ -1,0 +1,168 @@
+<!-- Ported from CloudLauncher/Themes/Palette.xaml by tools/linux-port. Do not edit: change that file and run the tool. -->
+<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+
+    
+    <Color x:Key="Surface0Color">#FF0B0D11</Color>
+    <Color x:Key="Surface1Color">#FF11141B</Color>
+    <Color x:Key="Surface2Color">#FF181C25</Color>
+    <Color x:Key="Surface3Color">#FF1F2430</Color>
+    <Color x:Key="Surface4Color">#FF272D3B</Color>
+    <Color x:Key="SurfaceHoverColor">#FF2D3445</Color>
+    <Color x:Key="SurfaceActiveColor">#FF353C50</Color>
+
+    <SolidColorBrush x:Key="Surface0Brush" Color="{StaticResource Surface0Color}" />
+    <SolidColorBrush x:Key="Surface1Brush" Color="{StaticResource Surface1Color}" />
+    <SolidColorBrush x:Key="Surface2Brush" Color="{StaticResource Surface2Color}" />
+    <SolidColorBrush x:Key="Surface3Brush" Color="{StaticResource Surface3Color}" />
+    <SolidColorBrush x:Key="Surface4Brush" Color="{StaticResource Surface4Color}" />
+    <SolidColorBrush x:Key="SurfaceHoverBrush" Color="{StaticResource SurfaceHoverColor}" />
+    <SolidColorBrush x:Key="SurfaceActiveBrush" Color="{StaticResource SurfaceActiveColor}" />
+
+    
+    <Color x:Key="BorderSubtleColor">#FF242938</Color>
+    <Color x:Key="BorderColor">#FF2E3445</Color>
+    <Color x:Key="BorderStrongColor">#FF3A4254</Color>
+    <Color x:Key="BorderFocusColor">#FF6B1212</Color>
+
+    <SolidColorBrush x:Key="BorderSubtleBrush" Color="{StaticResource BorderSubtleColor}" />
+    <SolidColorBrush x:Key="BorderBrush" Color="{StaticResource BorderColor}" />
+    <SolidColorBrush x:Key="BorderStrongBrush" Color="{StaticResource BorderStrongColor}" />
+    <SolidColorBrush x:Key="BorderFocusBrush" Color="{StaticResource BorderFocusColor}" />
+
+    
+    <Color x:Key="TextPrimaryColor">#FFEEF1F7</Color>
+    <Color x:Key="TextSecondaryColor">#FFA8B0BF</Color>
+    <Color x:Key="TextTertiaryColor">#FF7C8597</Color>
+    <Color x:Key="TextDisabledColor">#FF555C6C</Color>
+    <Color x:Key="TextOnAccentColor">#FFFFFFFF</Color>
+
+    <SolidColorBrush x:Key="TextPrimaryBrush" Color="{StaticResource TextPrimaryColor}" />
+    <SolidColorBrush x:Key="TextSecondaryBrush" Color="{StaticResource TextSecondaryColor}" />
+    <SolidColorBrush x:Key="TextTertiaryBrush" Color="{StaticResource TextTertiaryColor}" />
+    <SolidColorBrush x:Key="TextDisabledBrush" Color="{StaticResource TextDisabledColor}" />
+    <SolidColorBrush x:Key="TextOnAccentBrush" Color="{StaticResource TextOnAccentColor}" />
+
+    
+    <Color x:Key="AccentColor">#FF6B1212</Color>
+    <Color x:Key="AccentHoverColor">#FF871A1A</Color>
+    <Color x:Key="AccentPressedColor">#FF4F0C0C</Color>
+    <Color x:Key="AccentSoftColor">#336B1212</Color>
+    <Color x:Key="AccentGlowColor">#1A6B1212</Color>
+
+    <SolidColorBrush x:Key="AccentBrush" Color="{StaticResource AccentColor}" />
+    <SolidColorBrush x:Key="AccentHoverBrush" Color="{StaticResource AccentHoverColor}" />
+    <SolidColorBrush x:Key="AccentPressedBrush" Color="{StaticResource AccentPressedColor}" />
+    <SolidColorBrush x:Key="AccentSoftBrush" Color="{StaticResource AccentSoftColor}" />
+    <SolidColorBrush x:Key="AccentGlowBrush" Color="{StaticResource AccentGlowColor}" />
+
+    
+    <SolidColorBrush x:Key="AccentTextBrush" Color="#FFD36A6A" />
+
+    
+    <SolidColorBrush x:Key="TextSelectionBrush" Color="#FFD36A6A" />
+
+    
+    <SolidColorBrush x:Key="PlayBrush" Color="{StaticResource AccentColor}" />
+    <SolidColorBrush x:Key="PlayHoverBrush" Color="{StaticResource AccentHoverColor}" />
+    <SolidColorBrush x:Key="PlayPressedBrush" Color="{StaticResource AccentPressedColor}" />
+
+    
+    <Color x:Key="InfoBlueColor">#FF5B9DF9</Color>
+    <SolidColorBrush x:Key="InfoBlueBrush" Color="{StaticResource InfoBlueColor}" />
+
+    
+    <Color x:Key="SuccessColor">#FF3FB950</Color>
+    <Color x:Key="WarningColor">#FFE3B341</Color>
+    <Color x:Key="DangerColor">#FF8A1C1C</Color>
+    <Color x:Key="DangerHoverColor">#FFA32828</Color>
+    <Color x:Key="InfoColor">#FF5B9DF9</Color>
+
+    <SolidColorBrush x:Key="SuccessBrush" Color="{StaticResource SuccessColor}" />
+    <SolidColorBrush x:Key="WarningBrush" Color="{StaticResource WarningColor}" />
+    <SolidColorBrush x:Key="DangerBrush" Color="{StaticResource DangerColor}" />
+    <SolidColorBrush x:Key="DangerHoverBrush" Color="{StaticResource DangerHoverColor}" />
+    <SolidColorBrush x:Key="InfoBrush" Color="{StaticResource InfoColor}" />
+
+    
+    <SolidColorBrush x:Key="TagSharedBgBrush" Color="#336B1212" />
+    <SolidColorBrush x:Key="TagSharedFgBrush" Color="#FFD36A6A" />
+    <SolidColorBrush x:Key="TagTeamBgBrush" Color="#33A855F7" />
+    <SolidColorBrush x:Key="TagTeamFgBrush" Color="#FFCFAEFF" />
+    <SolidColorBrush x:Key="TagPublicBgBrush" Color="#3310B981" />
+    <SolidColorBrush x:Key="TagPublicFgBrush" Color="#FF7EE2B5" />
+    <SolidColorBrush x:Key="TagEmptyBgBrush" Color="#33808896" />
+    <SolidColorBrush x:Key="TagEmptyFgBrush" Color="#FFB4BCC9" />
+    <SolidColorBrush x:Key="TagModrinthBgBrush" Color="#3318A0FF" />
+    <SolidColorBrush x:Key="TagModrinthFgBrush" Color="#FF7FC7FF" />
+
+    
+    <LinearGradientBrush x:Key="TitleBarBrush" StartPoint="0%,0%" EndPoint="100%,0%">
+        <GradientStop Color="#FF12151D" Offset="0" />
+        <GradientStop Color="#FF161014" Offset="1" />
+    </LinearGradientBrush>
+
+    
+    <SolidColorBrush x:Key="PageBackgroundBrush" Color="{StaticResource Surface0Color}" />
+    <SolidColorBrush x:Key="WindowTitleBarBrush" Color="#FF12151D" />
+    <SolidColorBrush x:Key="SidebarBrush" Color="{StaticResource Surface1Color}" />
+    <SolidColorBrush x:Key="StatusBarBrush" Color="{StaticResource Surface1Color}" />
+    <SolidColorBrush x:Key="BackdropScrimBrush" Color="Transparent" />
+
+    
+    <SolidColorBrush x:Key="LogBackgroundBrush" Color="#FF07090C" />
+    <SolidColorBrush x:Key="LogTextBrush" Color="#FFA8B0BF" />
+    <SolidColorBrush x:Key="LogMutedBrush" Color="#FF6B7484" />
+    <SolidColorBrush x:Key="LogAccentBrush" Color="#FF5B9DF9" />
+    <SolidColorBrush x:Key="LogWarningBrush" Color="#FFE3B341" />
+    <SolidColorBrush x:Key="LogErrorBrush" Color="#FFFF6B6B" />
+    <SolidColorBrush x:Key="LogSuccessBrush" Color="#FF3FB950" />
+    <SolidColorBrush x:Key="LogSelectionBrush" Color="#556B1212" />
+
+    
+    <SolidColorBrush x:Key="ScrollThumbBrush" Color="#FF3A4254" />
+    <SolidColorBrush x:Key="ScrollThumbHoverBrush" Color="#FF505A70" />
+    <SolidColorBrush x:Key="ScrollTrackBrush" Color="#FF14171F" />
+
+    
+    <SolidColorBrush x:Key="ButtonBrush" Color="{StaticResource Surface3Color}" />
+    <SolidColorBrush x:Key="ButtonHoverBrush" Color="{StaticResource SurfaceHoverColor}" />
+    <SolidColorBrush x:Key="ButtonPressedBrush" Color="{StaticResource SurfaceActiveColor}" />
+    <SolidColorBrush x:Key="ButtonBorderBrush" Color="{StaticResource BorderColor}" />
+    <SolidColorBrush x:Key="ButtonBorderHoverBrush" Color="{StaticResource BorderStrongColor}" />
+    <SolidColorBrush x:Key="InputBrush" Color="{StaticResource Surface1Color}" />
+    <SolidColorBrush x:Key="InputBorderBrush" Color="{StaticResource BorderColor}" />
+    <SolidColorBrush x:Key="PopupBrush" Color="{StaticResource Surface3Color}" />
+    <SolidColorBrush x:Key="PopupBorderBrush" Color="{StaticResource BorderStrongColor}" />
+
+    
+    <SolidColorBrush x:Key="CaptionCloseHoverBrush" Color="#FF8A1C1C" />
+
+    
+    <DropShadowDirectionEffect x:Key="PopupShadowEffect" Color="#000000" Opacity="0.5" BlurRadius="14" ShadowDepth="2" />
+
+    
+    <CornerRadius x:Key="NavItemRadius">0</CornerRadius>
+    <Thickness x:Key="NavItemInset">0</Thickness>
+    <sys:Double x:Key="NavIndicatorWidth">3</sys:Double>
+    <Thickness x:Key="NavIndicatorMargin">0,8</Thickness>
+    <SolidColorBrush x:Key="SliderThumbBrush" Color="White" />
+    <SolidColorBrush x:Key="SliderThumbBorderBrush" Color="{StaticResource AccentColor}" />
+    <Thickness x:Key="SliderThumbBorderThickness">3</Thickness>
+
+    
+    <sys:Double x:Key="H1FontSize">28</sys:Double>
+    <sys:Double x:Key="H2FontSize">20</sys:Double>
+    <sys:Double x:Key="H3FontSize">14</sys:Double>
+    <FontWeight x:Key="HeadingWeight">SemiBold</FontWeight>
+
+    
+    <FontFamily x:Key="UiFont">avares://cloudlauncher/Assets/Fonts#CloudLauncher Text, $Default</FontFamily>
+    <FontFamily x:Key="HeadingFont">avares://cloudlauncher/Assets/Fonts#CloudLauncher Display, avares://cloudlauncher/Assets/Fonts#CloudLauncher Text, $Default</FontFamily>
+    <FontFamily x:Key="MonoFont">avares://cloudlauncher/Assets/Fonts#CloudLauncher Mono, DejaVu Sans Mono, Liberation Mono, Noto Sans Mono, $Default</FontFamily>
+    <FontFamily x:Key="IconFont">avares://cloudlauncher/Assets/Fonts#Slate Icons</FontFamily>
+    
+    <FontFamily x:Key="BrandFont">avares://cloudlauncher/Assets/Fonts#CloudLauncher Text, $Default</FontFamily>
+    <sys:Double x:Key="BrandFontSize">13</sys:Double>
+    <FontWeight x:Key="BrandFontWeight">SemiBold</FontWeight>
+    <sys:Double x:Key="NavIconSize">15</sys:Double>
+</ResourceDictionary>

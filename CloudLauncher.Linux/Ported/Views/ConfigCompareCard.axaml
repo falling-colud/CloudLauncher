@@ -1,0 +1,104 @@
+<!-- Ported from CloudLauncher/Views/ConfigCompareCard.xaml by tools/linux-port. Do not edit: change that file and run the tool. -->
+<w:UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" xmlns:slate="using:CloudLauncher.Controls" xmlns:anim="using:CloudLauncher.Animations" x:CompileBindings="False" x:Class="CloudLauncher.Views.ConfigCompareCard">
+    <w:UserControl.Resources>
+        
+        <ControlTheme x:Key="DiffTint" TargetType="Rectangle">
+<Setter Property="Fill" Value="Transparent" />
+<Setter Property="Opacity" Value="0.18" />
+<Setter Property="c:Dt.B0" Value="{Binding KindName}" />
+<Setter Property="c:Dt.V0" Value="Added" />
+<Style Selector="^:d0"><Setter Property="Fill" Value="{DynamicResource SuccessBrush}" /></Style>
+<Setter Property="c:Dt.B1" Value="{Binding KindName}" />
+<Setter Property="c:Dt.V1" Value="Removed" />
+<Style Selector="^:d1"><Setter Property="Fill" Value="{DynamicResource DangerBrush}" /></Style>
+</ControlTheme>
+        <ControlTheme x:Key="DiffSign" TargetType="TextBlock">
+<Setter Property="FontFamily" Value="avares://cloudlauncher/Assets/Fonts#CloudLauncher Console, DejaVu Sans Mono, Liberation Mono, Noto Sans Mono, $Default" />
+<Setter Property="FontSize" Value="12" />
+<Setter Property="Width" Value="16" />
+<Setter Property="Foreground" Value="{DynamicResource TextTertiaryBrush}" />
+<Setter Property="c:Dt.B0" Value="{Binding KindName}" />
+<Setter Property="c:Dt.V0" Value="Added" />
+<Style Selector="^:d0"><Setter Property="Foreground" Value="{DynamicResource SuccessBrush}" /><Setter Property="FontWeight" Value="Bold" /></Style>
+<Setter Property="c:Dt.B1" Value="{Binding KindName}" />
+<Setter Property="c:Dt.V1" Value="Removed" />
+<Style Selector="^:d1"><Setter Property="Foreground" Value="{DynamicResource DangerBrush}" /><Setter Property="FontWeight" Value="Bold" /></Style>
+</ControlTheme>
+    </w:UserControl.Resources>
+
+    
+    <slate:SlateBorder x:Name="CardRoot" Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1" CornerRadius="12" Padding="22" Width="1040" Height="680">
+        <slate:SlateBorder.Effect>
+            <DropShadowDirectionEffect Color="#000000" Opacity="0.55" BlurRadius="28" ShadowDepth="6" />
+        </slate:SlateBorder.Effect>
+        <w:DockPanel>
+            <w:DockPanel DockPanel.Dock="Top">
+                <Button x:Name="CloseIconButton" DockPanel.Dock="Right" Theme="{StaticResource IconButton}" Content="" FontFamily="{DynamicResource IconFont}" FontSize="13" c:On.Click="OnClose" VerticalAlignment="Top" ToolTip.Tip="Close (Esc)" />
+                <w:StackPanel>
+                    <w:TextBlock x:Name="TitleLabel" Theme="{StaticResource H2}" TextTrimming="CharacterEllipsis" />
+                    <w:TextBlock x:Name="PathLabel" Theme="{StaticResource Caption}" Margin="0,2,0,0" Foreground="{DynamicResource TextTertiaryBrush}" TextWrapping="Wrap" />
+                </w:StackPanel>
+            </w:DockPanel>
+
+            
+            <w:Grid DockPanel.Dock="Top" Margin="0,16,0,0">
+                <w:Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="44" />
+                    <ColumnDefinition Width="*" />
+                </w:Grid.ColumnDefinitions>
+                <w:StackPanel Grid.Column="0">
+                    <w:TextBlock Theme="{StaticResource Caption}" Text="LEFT - the file as it is here" FontWeight="SemiBold" Foreground="{DynamicResource DangerBrush}" />
+                    <ComboBox x:Name="LeftBox" Margin="0,4,0,0" c:El.DisplayMember="Label" c:On.SelectionChanged="OnSideChanged" ToolTip.Tip="Removed lines come from this instance" />
+                </w:StackPanel>
+                <Button Grid.Column="1" Theme="{StaticResource IconButton}" Content="" FontFamily="{DynamicResource IconFont}" FontSize="13" c:On.Click="OnSwap" VerticalAlignment="Bottom" Margin="0,0,0,2" ToolTip.Tip="Swap the two sides" />
+                <w:StackPanel Grid.Column="2">
+                    <w:TextBlock Theme="{StaticResource Caption}" Text="RIGHT - compared against this" FontWeight="SemiBold" Foreground="{DynamicResource SuccessBrush}" />
+                    <ComboBox x:Name="RightBox" Margin="0,4,0,0" c:El.DisplayMember="Label" c:On.SelectionChanged="OnSideChanged" ToolTip.Tip="Added lines come from this instance" />
+                </w:StackPanel>
+            </w:Grid>
+
+            
+            <w:Grid DockPanel.Dock="Bottom" Margin="0,14,0,0">
+                <w:TextBlock x:Name="SummaryLabel" Theme="{StaticResource Caption}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,420,0" />
+                <w:StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button x:Name="CopyLeftButton" Content="Copy left over right" c:On.Click="OnCopyLeftToRight" Margin="0,0,8,0" Padding="12,5" ToolTip.Tip="Replace the right instance's file with the left one. The replaced file is backed up first." />
+                    <Button x:Name="CopyRightButton" Content="Copy right over left" c:On.Click="OnCopyRightToLeft" Margin="0,0,8,0" Padding="12,5" ToolTip.Tip="Replace the left instance's file with the right one. The replaced file is backed up first." />
+                    <Button x:Name="CloseButton" Content="Close" Theme="{StaticResource AccentButton}" c:On.Click="OnClose" Padding="16,5" />
+                </w:StackPanel>
+            </w:Grid>
+
+            
+            <slate:SlateBorder Margin="0,14,0,0" CornerRadius="8" Background="{DynamicResource LogBackgroundBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1">
+                <w:Grid>
+                    <ListBox x:Name="DiffList" Background="Transparent" BorderThickness="0" Padding="4,6" SelectionMode="Multiple" ScrollViewer.HorizontalScrollBarVisibility="Auto" anim:Animate.SmoothScroll="True">
+                        <ListBox.ItemContainerTheme><ControlTheme TargetType="ListBoxItem" BasedOn="{StaticResource System.ListBoxItem}">
+<Setter Property="HorizontalContentAlignment" Value="Stretch" />
+<Setter Property="Padding" Value="0" />
+<Setter Property="Margin" Value="0" />
+</ControlTheme></ListBox.ItemContainerTheme>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <w:Grid>
+                                    <Rectangle Theme="{StaticResource DiffTint}" />
+                                    <w:DockPanel Margin="6,0">
+                                        <w:TextBlock DockPanel.Dock="Left" Text="{Binding LeftNumberLabel}" FontFamily="avares://cloudlauncher/Assets/Fonts#CloudLauncher Console, DejaVu Sans Mono, Liberation Mono, Noto Sans Mono, $Default" FontSize="11" Width="42" TextAlignment="Right" Margin="0,0,8,0" Foreground="{c:Res TextTertiaryBrush}" />
+                                        <w:TextBlock DockPanel.Dock="Left" Text="{Binding RightNumberLabel}" FontFamily="avares://cloudlauncher/Assets/Fonts#CloudLauncher Console, DejaVu Sans Mono, Liberation Mono, Noto Sans Mono, $Default" FontSize="11" Width="42" TextAlignment="Right" Margin="0,0,8,0" Foreground="{c:Res TextTertiaryBrush}" />
+                                        <w:TextBlock DockPanel.Dock="Left" Text="{Binding Sign}" Theme="{StaticResource DiffSign}" />
+                                        <w:TextBlock Text="{Binding Text}" FontFamily="avares://cloudlauncher/Assets/Fonts#CloudLauncher Console, DejaVu Sans Mono, Liberation Mono, Noto Sans Mono, $Default" FontSize="12" Foreground="{c:Res LogTextBrush}" TextWrapping="NoWrap" />
+                                    </w:DockPanel>
+                                </w:Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+
+                    <w:StackPanel x:Name="SameState" HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="440" c:El.Visibility="Collapsed">
+                        <w:TextBlock x:Name="SameGlyph" Text="" FontFamily="{DynamicResource IconFont}" FontSize="30" HorizontalAlignment="Center" Foreground="{DynamicResource SuccessBrush}" />
+                        <w:TextBlock x:Name="SameTitle" Theme="{StaticResource H3}" Text="These files are identical" HorizontalAlignment="Center" Margin="0,12,0,6" TextAlignment="Center" />
+                        <w:TextBlock x:Name="SameBody" Theme="{StaticResource Muted}" TextWrapping="Wrap" TextAlignment="Center" />
+                    </w:StackPanel>
+                </w:Grid>
+            </slate:SlateBorder>
+        </w:DockPanel>
+    </slate:SlateBorder>
+</w:UserControl>

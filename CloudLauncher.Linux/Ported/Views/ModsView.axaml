@@ -1,0 +1,491 @@
+<!-- Ported from CloudLauncher/Views/ModsView.xaml by tools/linux-port. Do not edit: change that file and run the tool. -->
+<w:Page xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" xmlns:slate="using:CloudLauncher.Controls" xmlns:views="using:CloudLauncher.Views" xmlns:anim="using:CloudLauncher.Animations" x:CompileBindings="False" x:Class="CloudLauncher.Views.ModsView" Title="Mods" Background="{DynamicResource PageBackgroundBrush}">
+
+    
+    <w:Grid>
+        <w:Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </w:Grid.RowDefinitions>
+
+        
+        <w:DockPanel Grid.Row="0" Theme="{StaticResource PageHeaderPanel}">
+            <w:StackPanel>
+                <w:TextBlock Theme="{StaticResource H1}" Text="Mods" />
+                <w:TextBlock Theme="{StaticResource PageSubtitle}" Text="Your default mods, and every mod installed across your instances." />
+            </w:StackPanel>
+        </w:DockPanel>
+
+        
+        <w:Grid Grid.Row="1" Theme="{StaticResource PageFilterBar}">
+            <w:Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </w:Grid.ColumnDefinitions>
+
+            <w:WrapPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,-3,0,-3">
+                
+                <Button x:Name="ImportButton" Theme="{StaticResource AccentButton}" Margin="0,3,8,3" c:On.Click="OnImport" ToolTip.Tip="Import a jar - into instances, into your defaults, and optionally published">
+                    <w:StackPanel Orientation="Horizontal">
+                        <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="13" Margin="0,0,6,0" VerticalAlignment="Center" />
+                        <w:TextBlock Text="Import" VerticalAlignment="Center" FontWeight="SemiBold" />
+                    </w:StackPanel>
+                </Button>
+                
+            </w:WrapPanel>
+
+            <w:StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                <views:CompactSearchBox x:Name="SearchBox" Margin="0,0,8,0" Placeholder="Search mods" SearchToolTip="Search by name, file, version, category or note (Ctrl+F)" />
+                <Button x:Name="OpenFolderButton" Theme="{StaticResource HeaderIconButton}" c:On.Click="OnOpenFolder" Content="" FontFamily="{DynamicResource IconFont}" ToolTip.Tip="Open the folder this list is showing" />
+                <Button x:Name="RefreshButton" Theme="{StaticResource HeaderIconButton}" c:On.Click="OnRefresh" Content="" FontFamily="{DynamicResource IconFont}" ToolTip.Tip="Read every instance's mods folder again (F5)" />
+            </w:StackPanel>
+        </w:Grid>
+
+        <w:Border Grid.Row="2" Theme="{StaticResource PageDivider}" />
+
+        
+        <w:Grid x:Name="FilterStrip" Grid.Row="3" Margin="28,0,28,10">
+            <w:Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </w:Grid.ColumnDefinitions>
+
+            <w:StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,12,0">
+                <Button x:Name="SortButton" Theme="{StaticResource ToolbarIconButton}" c:On.Click="OnSortButtonClick" Content="" FontFamily="{DynamicResource IconFont}" ToolTip.Tip="Sort mods" ToolTip.ShowOnDisabled="True">
+                    <Button.ContextMenu>
+                        <w:ContextMenu c:On.Opened="OnSortMenuOpened">
+                            <MenuItem x:Name="SortNameMenuItem" Header="Name" Tag="name" ToggleType="CheckBox" c:On.Click="OnSortMenuItemClick" />
+                            <MenuItem x:Name="SortPriorityMenuItem" Header="Priority" Tag="priority" ToggleType="CheckBox" c:On.Click="OnSortMenuItemClick" />
+                            <MenuItem x:Name="SortInstancesMenuItem" Header="Instances" Tag="instances" ToggleType="CheckBox" c:On.Click="OnSortMenuItemClick" ToolTip.Tip="The mods you have in the most instances first" />
+                            <MenuItem x:Name="SortAddedMenuItem" Header="Add date" Tag="added" ToggleType="CheckBox" c:On.Click="OnSortMenuItemClick" />
+                            <MenuItem x:Name="SortSizeMenuItem" Header="Content size" Tag="size" ToggleType="CheckBox" c:On.Click="OnSortMenuItemClick" />
+                            <Separator />
+                            <MenuItem x:Name="SortReverseMenuItem" Header="Reverse" ToggleType="CheckBox" c:On.Click="OnSortReverseClick" />
+                            <Separator />
+                            
+                            <MenuItem x:Name="SortUpdatedMenuItem" Header="Recently updated (browse)" Tag="updated" ToggleType="CheckBox" c:On.Click="OnSortMenuItemClick" />
+                            <MenuItem x:Name="SortCreatedMenuItem" Header="Newest (browse)" Tag="created" ToggleType="CheckBox" c:On.Click="OnSortMenuItemClick" />
+                        </w:ContextMenu>
+                    </Button.ContextMenu>
+                </Button>
+
+                
+                <ToggleButton x:Name="FiltersButton" Theme="{StaticResource ToolbarToggleButton}" c:On.Click="OnFiltersClick" Content="" ToolTip.Tip="Filters" ToolTip.ShowOnDisabled="True" />
+
+                
+                <ComboBox x:Name="PackScopeBox" Width="240" Margin="0,0,8,0" c:On.SelectionChanged="OnPackScopeChanged" ToolTip.Tip="Narrow the list to one instance" ToolTip.ShowOnDisabled="True" />
+
+                <ToggleButton x:Name="DefaultsOnlyButton" Theme="{StaticResource ToolbarToggleButton}" c:On.Click="OnDefaultsOnlyClick" Content="" ToolTip.Tip="Show only your defaults" ToolTip.ShowOnDisabled="True" />
+                <ToggleButton x:Name="GroupByCategoryButton" Theme="{StaticResource ToolbarToggleButton}" c:On.Click="OnGroupByCategoryClick" Content="" ToolTip.Tip="Group the list by category" ToolTip.ShowOnDisabled="True" />
+
+                <wp:Popup x:Name="FiltersPopup" PlacementTarget="{Binding ElementName=FiltersButton}" Placement="Bottom" StaysOpen="False" HorizontalOffset="0" VerticalOffset="6" c:On.Closed="OnFiltersPopupClosed">
+                    <slate:SlateBorder Background="{DynamicResource Surface3Brush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="14" MinWidth="260">
+                        <w:StackPanel>
+                            <w:TextBlock Theme="{StaticResource H3}" Text="Filters" Margin="0,0,0,10" />
+                            <CheckBox x:Name="FilterHideDisabled" Content="Hide disabled" c:On.Checked="OnFilterChanged" c:On.Unchecked="OnFilterChanged" Margin="0,0,0,6" />
+                            <CheckBox x:Name="FilterShadowedOnly" Content="Only where an instance has its own copy" c:On.Checked="OnFilterChanged" c:On.Unchecked="OnFilterChanged" Margin="0,0,0,6" ToolTip.Tip="The instance's own jar wins at launch, so your default is present and unused" />
+                            <CheckBox x:Name="FilterNotesOnly" Content="Only mods with a note" c:On.Checked="OnFilterChanged" c:On.Unchecked="OnFilterChanged" Margin="0,0,0,10" />
+                            <w:TextBlock Theme="{StaticResource Caption}" Text="Store" Margin="0,0,0,4" />
+                            <ComboBox x:Name="FilterSourceBox" Margin="0,0,0,10" c:On.SelectionChanged="OnFilterSourceChanged" SelectedIndex="0">
+                                <ComboBoxItem Content="All stores" />
+                                <ComboBoxItem Content="CurseForge" />
+                                <ComboBoxItem Content="Modrinth" />
+                                <ComboBoxItem Content="External" />
+                            </ComboBox>
+                            
+                            <w:TextBlock Theme="{StaticResource Caption}" Text="Minecraft version (browse)" />
+                            <TextBox x:Name="FilterMcBox" Margin="0,4,0,10" ToolTip.Tip="e.g. 1.20.1 - leave empty for any" />
+                            <w:TextBlock Theme="{StaticResource Caption}" Text="Loader (browse)" />
+                            <ComboBox x:Name="FilterLoaderBox" Margin="0,4,0,10" SelectedIndex="0">
+                                <ComboBoxItem Content="(any)" />
+                                <ComboBoxItem Content="fabric" />
+                                <ComboBoxItem Content="forge" />
+                                <ComboBoxItem Content="neoforge" />
+                                <ComboBoxItem Content="quilt" />
+                            </ComboBox>
+                            <w:StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                <Button Content="Clear" c:On.Click="OnClearFilters" Padding="14,5" Margin="0,0,8,0" />
+                                <Button Content="Apply" Theme="{StaticResource AccentButton}" c:On.Click="OnApplyFilters" Padding="14,5" />
+                            </w:StackPanel>
+                        </w:StackPanel>
+                    </slate:SlateBorder>
+                </wp:Popup>
+
+                
+                <wp:Popup x:Name="RulesPopup" PlacementTarget="{Binding ElementName=PackScopeBox}" Placement="Bottom" StaysOpen="False" VerticalOffset="6">
+                    <slate:SlateBorder Background="{DynamicResource Surface3Brush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="16" MinWidth="380" MaxWidth="440">
+                        <w:StackPanel>
+                            <w:TextBlock x:Name="RulesTitle" Theme="{StaticResource H3}" Margin="0,0,0,2" TextTrimming="CharacterEllipsis" />
+                            <w:TextBlock Theme="{StaticResource Caption}" Margin="0,0,0,12" TextWrapping="Wrap" Foreground="{DynamicResource TextSecondaryBrush}" Text="A default is placed into every instance these rules admit, and taken back out of the ones they stop admitting. An instance can still turn it off for itself." />
+                            <CheckBox x:Name="RulesEnabled" Margin="0,0,0,10" Content="Put this in every compatible instance automatically" c:On.Checked="OnRulesFieldChanged" c:On.Unchecked="OnRulesFieldChanged" />
+                            <w:TextBlock Theme="{StaticResource Caption}" Text="Minecraft versions" />
+                            <TextBox x:Name="RulesMcBox" Margin="0,4,0,10" c:On.TextChanged="OnRulesTextChanged" ToolTip.Tip="1.21.1, or 1.21 for the whole family, or 1.21.* - empty means any" />
+                            <w:TextBlock Theme="{StaticResource Caption}" Text="Loaders" />
+                            <TextBox x:Name="RulesLoaderBox" Margin="0,4,0,10" c:On.TextChanged="OnRulesTextChanged" ToolTip.Tip="neoforge, fabric - empty means any" />
+                            <CheckBox x:Name="RulesKeepLocal" Margin="0,0,0,8" Content="Keep on this machine (never upload to collaborators)" c:On.Checked="OnRulesFieldChanged" c:On.Unchecked="OnRulesFieldChanged" ToolTip.Tip="A shared instance's mods folder is uploaded; this holds your own copy back" />
+                            <w:TextBlock x:Name="RulesReach" Theme="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,0,0,12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                            <w:StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                <Button Content="Cancel" c:On.Click="OnRulesCancel" Padding="14,5" Margin="0,0,8,0" />
+                                <Button Content="Save and apply" Theme="{StaticResource AccentButton}" c:On.Click="OnRulesSave" Padding="14,5" />
+                            </w:StackPanel>
+                        </w:StackPanel>
+                    </slate:SlateBorder>
+                </wp:Popup>
+
+                
+                <wp:Popup x:Name="InstancesPopup" PlacementTarget="{Binding ElementName=PackScopeBox}" Placement="Bottom" StaysOpen="False" VerticalOffset="6">
+                    <slate:SlateBorder Background="{DynamicResource Surface3Brush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="16" MinWidth="420" MaxWidth="520">
+                        <w:StackPanel>
+                            <w:TextBlock x:Name="InstancesTitle" Theme="{StaticResource H3}" Margin="0,0,0,2" TextTrimming="CharacterEllipsis" />
+                            <w:TextBlock Theme="{StaticResource Caption}" Margin="0,0,0,12" TextWrapping="Wrap" Foreground="{DynamicResource TextSecondaryBrush}" Text="Ticked instances get the shared copy - one copy of the bytes, however many instances hold it. An instance that already has its own copy keeps it." />
+                            <ScrollViewer MaxHeight="260" VerticalScrollBarVisibility="Auto">
+                                <ItemsControl x:Name="InstancePickList">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <CheckBox IsChecked="{Binding Chosen, Mode=TwoWay}" IsEnabled="{Binding CanChoose}" Margin="0,0,0,8" c:On.Click="OnInstancePickToggled" ToolTip.Tip="{Binding ToolTipText}" ToolTip.ShowOnDisabled="True">
+                                                <w:StackPanel Margin="4,0,0,0">
+                                                    <w:TextBlock Text="{Binding Label}" Foreground="{c:Res TextPrimaryBrush}" />
+                                                    <w:TextBlock Text="{Binding Detail}" Theme="{StaticResource Caption}" Foreground="{c:Res TextTertiaryBrush}" />
+                                                </w:StackPanel>
+                                            </CheckBox>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                            <w:TextBlock x:Name="InstancesReach" Theme="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,10,0,12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                            <w:StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                <Button Content="Cancel" c:On.Click="OnInstancesCancel" Padding="14,5" Margin="0,0,8,0" />
+                                <Button x:Name="InstancesApplyButton" Content="Add to instances" Theme="{StaticResource AccentButton}" c:On.Click="OnInstancesApply" Padding="14,5" />
+                            </w:StackPanel>
+                        </w:StackPanel>
+                    </slate:SlateBorder>
+                </wp:Popup>
+            </w:StackPanel>
+
+            
+            <ScrollViewer x:Name="FolderScroller" Grid.Column="1" VerticalAlignment="Center" Margin="0,0,10,0" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" ToolTip.ShowOnDisabled="True">
+                <ItemsControl x:Name="FolderStrip">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <w:StackPanel Orientation="Horizontal" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            
+                            <slate:SlateBorder Theme="{StaticResource FolderChipBorder}" ToolTip.Tip="{Binding ToolTipText}" c:On.MouseLeftButtonUp="OnFolderChipClick" c:On.MouseRightButtonUp="OnFolderChipRightClick">
+                                <w:StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <w:TextBlock Text="{Binding Icon}" Theme="{StaticResource FolderChipGlyph}" />
+                                    <w:TextBlock Text="{Binding Label}" Theme="{StaticResource FolderChipLabel}" />
+                                    <w:TextBlock Text="{Binding CountLabel}" Theme="{StaticResource FolderChipCount}" />
+                                </w:StackPanel>
+                            </slate:SlateBorder>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </w:Grid>
+
+        
+        <TabControl x:Name="Tabs" Grid.Row="4" Margin="28,2,28,12" c:On.SelectionChanged="OnTabChanged">
+
+            
+            <TabItem Header="List view">
+                <w:DockPanel Margin="0,12,0,0">
+                    <w:Grid x:Name="ManageHost">
+                        <views:ModListPane x:Name="ListPane" />
+                        
+                        <views:PageStateView x:Name="PageStateHost" />
+                    </w:Grid>
+                </w:DockPanel>
+            </TabItem>
+
+            
+            <TabItem Header="Mod browsing">
+                <w:DockPanel Margin="0,12,0,0">
+                    
+                    <w:Grid DockPanel.Dock="Top" Margin="0,0,0,12">
+                        <w:Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </w:Grid.ColumnDefinitions>
+
+                        <ScrollViewer Grid.Column="0" Margin="0,0,10,0" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                            <ItemsControl x:Name="SourceStrip">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <w:StackPanel Orientation="Horizontal" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <slate:SlateBorder Padding="0" Margin="0,2,8,2" Cursor="{Binding CursorHint}" Background="{Binding Background}" BorderBrush="{Binding BorderColor}" BorderThickness="1" CornerRadius="14" c:On.MouseLeftButtonUp="OnSourceChipClick" c:El.Visibility="{Binding ChipVisibility}">
+                                            <w:StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                <w:TextBlock Text="{Binding Icon}" FontFamily="{c:Res IconFont}" FontSize="11" Margin="12,0,6,0" VerticalAlignment="Center" Foreground="{Binding Foreground}" c:El.Visibility="{Binding IconVisibility}" />
+                                                <w:TextBlock Text="{Binding Label}" Margin="0,0,12,0" Padding="0,5,0,5" VerticalAlignment="Center" Foreground="{Binding Foreground}" FontWeight="{Binding FontWeight}" />
+                                            </w:StackPanel>
+                                        </slate:SlateBorder>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+
+                        
+                        <w:TextBlock x:Name="BrowseScopeNote" Grid.Column="1" Theme="{StaticResource Caption}" VerticalAlignment="Center" MaxWidth="440" TextWrapping="Wrap" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    </w:Grid>
+
+                    <w:Grid x:Name="BrowseHost">
+                        <w:Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="5*" />
+                            <ColumnDefinition Width="14" />
+                            <ColumnDefinition Width="4*" />
+                        </w:Grid.ColumnDefinitions>
+
+                        <slate:SlateBorder Grid.Column="0" Background="{DynamicResource Surface1Brush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8">
+                            <w:Grid>
+                                <ListBox x:Name="ResultsList" c:On.SelectionChanged="OnResultSelected" c:On.MouseDoubleClick="OnResultDoubleClick" Background="Transparent" BorderThickness="0" anim:Animate.EntranceStagger="True" ScrollViewer.HorizontalScrollBarVisibility="Disabled" c:On.ScrollChanged="OnResultsScroll">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            
+                                            <w:Border Padding="10" Background="Transparent" anim:Animate.HoverLift="True" c:On.MouseRightButtonUp="OnRowRightButtonUp" ToolTip.Tip="{Binding RowToolTip}">
+                                                <w:Grid>
+                                                    <w:Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="56" />
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </w:Grid.ColumnDefinitions>
+
+                                                    <slate:SlateBorder Grid.Column="0" Width="44" Height="44" Background="{c:Res Surface3Brush}" BorderBrush="{c:Res BorderBrush}" BorderThickness="1" CornerRadius="8" ClipToBounds="True" VerticalAlignment="Top">
+                                                        <w:Grid>
+                                                            <w:TextBlock Text="{Binding Initial}" Theme="{StaticResource H3}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                            
+                                                            <w:Image views:IconLoader.Url="{Binding IconUrl}" views:IconLoader.DecodeWidth="44" Stretch="Uniform" />
+                                                        </w:Grid>
+                                                    </slate:SlateBorder>
+
+                                                    <w:StackPanel Grid.Column="1" Margin="0,0,12,0">
+                                                        <w:DockPanel>
+                                                            <slate:SlateBorder DockPanel.Dock="Right" Theme="{StaticResource Pill}" Background="{Binding SourceBadgeBackground}" Margin="6,0,0,0">
+                                                                <w:TextBlock Text="{Binding SourceBadge}" Theme="{StaticResource PillText}" Foreground="{Binding SourceBadgeForeground}" />
+                                                            </slate:SlateBorder>
+                                                            <w:TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="13" TextTrimming="CharacterEllipsis" Foreground="{c:Res TextPrimaryBrush}" />
+                                                        </w:DockPanel>
+                                                        <w:TextBlock Text="{Binding Summary}" Theme="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0" MaxHeight="36" TextTrimming="CharacterEllipsis" />
+                                                        <w:TextBlock Text="{Binding MetaLabel}" Theme="{StaticResource Caption}" Margin="0,4,0,0" Foreground="{c:Res TextTertiaryBrush}" />
+                                                    </w:StackPanel>
+
+                                                    
+                                                    <Button Grid.Column="2" Content="Install" Theme="{StaticResource AccentButton}" c:On.Click="OnQuickInstallMod" Tag="{Binding}" Padding="12,5" MinHeight="30" MinWidth="0" VerticalAlignment="Center" c:El.Visibility="{Binding InstallVisibility}" IsEnabled="{Binding IsInstallable}" ToolTip.Tip="{Binding InstallToolTip}" ToolTip.ShowOnDisabled="True" />
+                                                </w:Grid>
+                                            </w:Border>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+
+                                <views:PageStateView x:Name="BrowseStateHost" />
+                            </w:Grid>
+                        </slate:SlateBorder>
+
+                        <w:Border Grid.Column="1" Width="1" Background="{DynamicResource BorderSubtleBrush}" HorizontalAlignment="Center" />
+
+                        <slate:SlateBorder Grid.Column="2" Background="{DynamicResource Surface1Brush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="18">
+                            <w:Grid>
+                                <w:TextBlock x:Name="DetailPlaceholder" Text="Select a mod to see overview, screenshots, links, versions, and profile-specific install options." Theme="{StaticResource Muted}" TextWrapping="Wrap" HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center" MaxWidth="420" />
+
+                                <w:Grid x:Name="DetailPanel" c:El.Visibility="Collapsed">
+                                    <w:Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="*" />
+                                        <RowDefinition Height="Auto" />
+                                    </w:Grid.RowDefinitions>
+
+                                    <w:Grid Grid.Row="0" Margin="0,0,0,12">
+                                        <w:Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="56" />
+                                            <ColumnDefinition Width="*" />
+                                        </w:Grid.ColumnDefinitions>
+                                        <w:Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                        </w:Grid.RowDefinitions>
+                                        <slate:SlateBorder Grid.Column="0" Width="44" Height="44" Background="{DynamicResource Surface3Brush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" ClipToBounds="True" VerticalAlignment="Top">
+                                            <w:Grid>
+                                                <w:TextBlock x:Name="SelectedIconFallback" Theme="{StaticResource H3}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                <w:Image x:Name="SelectedIconImage" Stretch="UniformToFill" />
+                                            </w:Grid>
+                                        </slate:SlateBorder>
+                                        <w:StackPanel Grid.Column="1">
+                                            
+                                            <w:TextBlock x:Name="ModNameLabel" Theme="{StaticResource H2}" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxHeight="54" />
+                                            <w:TextBlock x:Name="ModMetaLabel" Theme="{StaticResource Muted}" Margin="0,2,0,0" TextWrapping="Wrap" />
+                                        </w:StackPanel>
+
+                                        
+                                        <w:WrapPanel Grid.Row="1" Grid.ColumnSpan="2" HorizontalAlignment="Right" Margin="0,10,0,0">
+                                            <Button x:Name="OpenProjectButton" Content="Open page" c:On.Click="OnOpenSelectedProject" Padding="10,4" MinWidth="0" MinHeight="0" />
+                                            <Button x:Name="ManageHostedButton" Content="Manage" Theme="{StaticResource AccentButton}" c:On.Click="OnManageHostedMod" Padding="10,4" MinWidth="0" MinHeight="0" />
+                                            <Button x:Name="InstallSelectedButton" Content="Install" Theme="{StaticResource AccentButton}" c:On.Click="OnInstallSelectedMod" Padding="10,4" MinWidth="0" MinHeight="0" />
+                                        </w:WrapPanel>
+                                    </w:Grid>
+
+                                    <TabControl Grid.Row="1" x:Name="ModTabs" anim:Animate.TabTransition="True">
+                                        <TabItem Header="Overview">
+                                            <slate:SlateBorder CornerRadius="8" ClipToBounds="True" Margin="0,12,0,0" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
+                                                <w:Border x:Name="OverviewHost" ClipToBounds="True" Background="{DynamicResource Surface0Brush}">
+                                                    <views:RichDescriptionView x:Name="OverviewBrowser" />
+                                                </w:Border>
+                                            </slate:SlateBorder>
+                                        </TabItem>
+
+                                        <TabItem x:Name="ScreenshotsTab" Header="Screenshots">
+                                            <w:Grid Margin="0,12,0,0">
+                                                <w:TextBlock x:Name="ScreenshotsEmptyText" Theme="{StaticResource Muted}" Text="No screenshots are available for this mod." HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" />
+                                                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                                    <ItemsControl x:Name="ScreenshotList">
+                                                        <ItemsControl.ItemsPanel>
+                                                            <ItemsPanelTemplate>
+                                                                <w:WrapPanel />
+                                                            </ItemsPanelTemplate>
+                                                        </ItemsControl.ItemsPanel>
+                                                        <ItemsControl.ItemTemplate>
+                                                            <DataTemplate>
+                                                                <slate:SlateBorder Width="210" Margin="0,0,10,10" Theme="{StaticResource Card}" Padding="8" Cursor="Hand" ToolTip.Tip="Open screenshot" c:On.MouseLeftButtonUp="OnOpenScreenshot">
+                                                                    <w:StackPanel>
+                                                                        <slate:SlateBorder Height="112" Background="{c:Res Surface0Brush}" BorderBrush="{c:Res BorderBrush}" BorderThickness="1" CornerRadius="6" ClipToBounds="True">
+                                                                            <w:Image Source="{Binding ImageUrl, Converter={x:Static wmi:AnyPicture.Instance}}" Stretch="UniformToFill" />
+                                                                        </slate:SlateBorder>
+                                                                        <w:TextBlock Text="{Binding Title}" Theme="{StaticResource Caption}" Margin="0,6,0,0" TextWrapping="Wrap" />
+                                                                    </w:StackPanel>
+                                                                </slate:SlateBorder>
+                                                            </DataTemplate>
+                                                        </ItemsControl.ItemTemplate>
+                                                    </ItemsControl>
+                                                </ScrollViewer>
+                                            </w:Grid>
+                                        </TabItem>
+
+                                        <TabItem x:Name="LinksTab" Header="Links">
+                                            <w:StackPanel Margin="0,14,0,0">
+                                                <w:TextBlock Text="Project links" Theme="{StaticResource H3}" Margin="0,0,0,8" />
+                                                <w:WrapPanel Margin="0,2,0,0">
+                                                    <Button x:Name="ProjectPageButton" Content="Project page" c:On.Click="OnOpenLink" Margin="0,0,14,12" Padding="18,8" />
+                                                    <Button x:Name="IssuesButton" Content="Issues" c:On.Click="OnOpenLink" Margin="0,0,14,12" Padding="18,8" />
+                                                    <Button x:Name="SourceButton" Content="Source" c:On.Click="OnOpenLink" Margin="0,0,14,12" Padding="18,8" />
+                                                    <Button x:Name="WikiButton" Content="Wiki" c:On.Click="OnOpenLink" Margin="0,0,14,12" Padding="18,8" />
+                                                    <Button x:Name="DiscordButton" Content="Discord" c:On.Click="OnOpenLink" Margin="0,0,14,12" Padding="18,8" />
+                                                </w:WrapPanel>
+                                                <w:TextBlock x:Name="LinksEmptyText" Theme="{StaticResource Muted}" Text="This project has not published extra links through the selected provider." TextWrapping="Wrap" Margin="0,4,0,0" />
+                                            </w:StackPanel>
+                                        </TabItem>
+
+                                        <TabItem Header="Versions">
+                                            <w:Grid Margin="0,12,0,0">
+                                                
+                                                <w:Grid.RowDefinitions>
+                                                    <RowDefinition Height="Auto" />
+                                                    <RowDefinition Height="3*" MinHeight="110" />
+                                                    <RowDefinition Height="Auto" />
+                                                    <RowDefinition Height="2*" MinHeight="120" />
+                                                </w:Grid.RowDefinitions>
+                                                <w:Grid Grid.Row="0" Margin="0,0,0,6">
+                                                    <w:Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </w:Grid.ColumnDefinitions>
+                                                    <w:StackPanel Grid.Column="0" Orientation="Horizontal" Margin="0,0,12,0">
+                                                        <w:TextBlock Text="Versions" Theme="{StaticResource H3}" />
+                                                        <w:TextBlock x:Name="VersionFilterNote" Theme="{StaticResource Caption}" Margin="8,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                                    </w:StackPanel>
+                                                    <CheckBox x:Name="ShowAllVersionsBox" Grid.Column="1" Content="Show all" VerticalAlignment="Center" c:On.Checked="OnShowAllVersionsChanged" c:On.Unchecked="OnShowAllVersionsChanged" />
+                                                </w:Grid>
+                                                <slate:SlateBorder Grid.Row="1" Background="{DynamicResource Surface0Brush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6">
+                                                    
+                                                    <w:DataGrid x:Name="VersionsGrid" AutoGenerateColumns="False" CanUserAddRows="False" HeadersVisibility="Column" RowHeaderWidth="0" SelectionMode="Single" IsReadOnly="True" Background="Transparent" BorderThickness="0" c:On.PreviewMouseRightButtonDown="OnVersionsGridPreviewRightDown" c:On.MouseRightButtonUp="OnVersionsGridRightClick" c:On.SelectionChanged="OnVersionSelected">
+                                                        
+                                                        <w:DataGrid.RowTheme><ControlTheme TargetType="w:DataGridRow" BasedOn="{StaticResource {x:Type w:DataGridRow}}">
+<Setter Property="ToolTip.Tip" Value="{Binding ChangelogToolTip}" />
+</ControlTheme></w:DataGrid.RowTheme>
+                                                        <w:DataGrid.Columns>
+                                                            <w:DataGridTextColumn Header="Version" Binding="{Binding VersionNumber}" Width="*" />
+                                                            <w:DataGridTextColumn Header="MC" Binding="{Binding McVersions}" Width="120" />
+                                                            <w:DataGridTextColumn Header="Loader" Binding="{Binding LoaderList}" Width="96" />
+                                                            <w:DataGridTextColumn Header="Channel" Binding="{Binding ReleaseChannel}" Width="74" />
+                                                            <w:DataGridTextColumn Header="Date" Binding="{Binding DateLabel}" Width="96" />
+                                                            <w:DataGridTextColumn Header="Size" Binding="{Binding SizeLabel}" Width="74" />
+                                                            
+                                                            <w:DataGridTemplateColumn Width="34">
+                                                                <w:DataGridTemplateColumn.CellTemplate>
+                                                                    <DataTemplate>
+                                                                        <Button Theme="{StaticResource IconButton}" Content="" FontFamily="{c:Res IconFont}" FontSize="12" Width="26" Height="24" Padding="0" c:On.Click="OnShowChangelog" Tag="{Binding}" c:El.Visibility="{Binding ChangelogButtonVisibility}" ToolTip.Tip="Show this version's changelog" />
+                                                                    </DataTemplate>
+                                                                </w:DataGridTemplateColumn.CellTemplate>
+                                                            </w:DataGridTemplateColumn>
+                                                            <w:DataGridTemplateColumn Width="88">
+                                                                <w:DataGridTemplateColumn.CellTemplate>
+                                                                    <DataTemplate>
+                                                                        <Button Content="Install" Theme="{StaticResource AccentButton}" Padding="6,2" MinWidth="0" MinHeight="0" FontSize="11" c:On.Click="OnDownloadVersion" />
+                                                                    </DataTemplate>
+                                                                </w:DataGridTemplateColumn.CellTemplate>
+                                                            </w:DataGridTemplateColumn>
+                                                        </w:DataGrid.Columns>
+                                                    </w:DataGrid>
+                                                </slate:SlateBorder>
+
+                                                <w:Border Grid.Row="2" Height="1" Margin="2,6" VerticalAlignment="Center" IsHitTestVisible="False" Background="{DynamicResource BorderBrush}" />
+                                                <GridSplitter Grid.Row="2" Height="13" Background="Transparent" HorizontalAlignment="Stretch" VerticalAlignment="Center" ResizeBehavior="PreviousAndNext" ResizeDirection="Rows" FocusAdorner="{x:Null}" ToolTip.Tip="Drag to give the versions or the changelog more room" />
+
+                                                <views:VersionChangelogPane x:Name="VersionChangelog" Grid.Row="3" />
+                                            </w:Grid>
+                                        </TabItem>
+                                    </TabControl>
+
+                                    <w:DockPanel Grid.Row="2" Margin="0,14,0,0">
+                                        <w:TextBlock x:Name="DownloadStatus" Theme="{StaticResource Caption}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                                        <ProgressBar x:Name="DownloadProgress" DockPanel.Dock="Bottom" Height="3" Margin="0,0,0,-8" VerticalAlignment="Bottom" c:El.Visibility="Collapsed" IsIndeterminate="False" />
+                                    </w:DockPanel>
+                                </w:Grid>
+                            </w:Grid>
+                        </slate:SlateBorder>
+                    </w:Grid>
+                </w:DockPanel>
+            </TabItem>
+
+            
+            <TabItem Header="Graph view">
+                <w:DockPanel Margin="0,12,0,0">
+                    
+                    <w:TextBlock x:Name="GraphNotice" DockPanel.Dock="Top" Theme="{StaticResource Caption}" Margin="0,0,0,10" TextWrapping="Wrap" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    <w:Grid>
+                        <w:Grid x:Name="GraphHost" />
+                        
+                        <w:StackPanel x:Name="GraphHint" HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="460">
+                            <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="44" HorizontalAlignment="Center" Foreground="{DynamicResource TextTertiaryBrush}" />
+                            <w:TextBlock x:Name="GraphHintTitle" Theme="{StaticResource H2}" Text="Nothing to graph" HorizontalAlignment="Center" Margin="0,12,0,4" />
+                            <w:TextBlock x:Name="GraphHintBody" Theme="{StaticResource Muted}" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" Text="No mod in any instance matches the filters above." />
+                        </w:StackPanel>
+                    </w:Grid>
+                </w:DockPanel>
+            </TabItem>
+
+            
+            <TabItem Header="Categories">
+                
+                <w:Grid x:Name="CategoriesHost" Margin="0,12,0,0" />
+            </TabItem>
+        </TabControl>
+
+        
+        <w:Border Grid.Row="5" Theme="{StaticResource PageStatusBar}">
+            <w:DockPanel>
+                
+                <w:TextBlock x:Name="CountLabel" DockPanel.Dock="Right" Theme="{StaticResource Caption}" VerticalAlignment="Center" Margin="12,0,0,0" />
+                <ProgressBar x:Name="BusyBar" DockPanel.Dock="Right" Width="140" Height="4" IsIndeterminate="True" c:El.Visibility="Collapsed" VerticalAlignment="Center" Margin="12,0,0,0" />
+                <w:TextBlock x:Name="StatusLabel" Theme="{StaticResource Caption}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+            </w:DockPanel>
+        </w:Border>
+    </w:Grid>
+</w:Page>

@@ -1,0 +1,5 @@
+<!-- What a style by type cannot say. -->
+<Styles xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:w="using:System.Windows.Controls">
+    <Style Selector="w|ContextMenu Separator"><Setter Property="Theme" Value="{DynamicResource MenuSeparator}"/></Style>
+    <Style Selector="MenuItem Separator"><Setter Property="Theme" Value="{DynamicResource MenuSeparator}"/></Style>
+</Styles>

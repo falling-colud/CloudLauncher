@@ -1,0 +1,122 @@
+<!-- Ported from CloudLauncher/Views/FolderView.xaml by tools/linux-port. Do not edit: change that file and run the tool. -->
+<w:UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" xmlns:slate="using:CloudLauncher.Controls" x:CompileBindings="False" x:Class="CloudLauncher.Views.FolderView" Background="Transparent">
+    <w:DockPanel>
+        
+        <w:Border DockPanel.Dock="Top" Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,0,1" Padding="6,4">
+            <w:DockPanel>
+                <Button x:Name="UpButton" DockPanel.Dock="Right" Theme="{StaticResource IconButton}" Content="" FontFamily="{DynamicResource IconFont}" FontSize="11" c:On.Click="OnUp" Padding="4" MinWidth="22" MinHeight="22" ToolTip.Tip="Up one folder" c:El.Visibility="Collapsed" />
+                
+                <slate:SlateBorder x:Name="SearchHost" DockPanel.Dock="Right" Width="168" Margin="8,0,4,0" Background="{DynamicResource Surface1Brush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="5" Padding="6,1">
+                    <w:DockPanel>
+                        <w:TextBlock DockPanel.Dock="Left" Text="" FontFamily="{DynamicResource IconFont}" FontSize="10" Foreground="{DynamicResource TextTertiaryBrush}" VerticalAlignment="Center" Margin="0,0,5,0" />
+                        <w:Grid>
+                            <TextBox x:Name="FilterBox" Background="Transparent" BorderThickness="0" Padding="0" MinHeight="20" FontSize="11" VerticalContentAlignment="Center" c:On.TextChanged="OnFilterChanged" c:On.KeyDown="OnFilterKeyDown" ToolTip.Tip="Filter this folder. Two characters or more searches the whole instance instead. Esc clears.">
+                                <TextBox.Template>
+                                    <ControlTemplate TargetType="TextBox">
+                                        <ScrollViewer VerticalAlignment="Center" x:Name="PART_ScrollViewer" Padding="{TemplateBinding Padding}" HorizontalScrollBarVisibility="{TemplateBinding (ScrollViewer.HorizontalScrollBarVisibility)}" VerticalScrollBarVisibility="{TemplateBinding (ScrollViewer.VerticalScrollBarVisibility)}"><c:TextLines x:Name="PART_TextPresenter" Margin="2,0" CaretIndex="{TemplateBinding CaretIndex}" SelectionStart="{TemplateBinding SelectionStart}" SelectionEnd="{TemplateBinding SelectionEnd}" TextAlignment="{TemplateBinding TextAlignment}" TextWrapping="{TemplateBinding TextWrapping}" LineHeight="{TemplateBinding LineHeight}" LetterSpacing="{TemplateBinding LetterSpacing}" PasswordChar="{TemplateBinding PasswordChar}" RevealPassword="{TemplateBinding RevealPassword}" SelectionBrush="{TemplateBinding SelectionBrush, Converter={x:Static c:Half.Text}}" SelectionForegroundBrush="{TemplateBinding SelectionForegroundBrush}" CaretBrush="{TemplateBinding CaretBrush}" Text="{TemplateBinding Text, Mode=TwoWay}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" /></ScrollViewer>
+                                    </ControlTemplate>
+                                </TextBox.Template>
+                            </TextBox>
+                            <w:TextBlock Text="Find a file..." FontSize="11" Foreground="{DynamicResource TextTertiaryBrush}" VerticalAlignment="Center" IsHitTestVisible="False">
+                                <w:TextBlock.Theme><ControlTheme TargetType="TextBlock">
+<Setter Property="c:El.Visibility" Value="Collapsed" />
+<Setter Property="c:Dt.B0" Value="{Binding Text, ElementName=FilterBox}" />
+<Setter Property="c:Dt.V0" Value="" />
+<Style Selector="^:d0"><Setter Property="c:El.Visibility" Value="Visible" /></Style>
+</ControlTheme></w:TextBlock.Theme>
+                            </w:TextBlock>
+                        </w:Grid>
+                    </w:DockPanel>
+                </slate:SlateBorder>
+                <ItemsControl x:Name="Breadcrumb">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <w:StackPanel Orientation="Horizontal" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <w:StackPanel Orientation="Horizontal">
+                                <Button Content="{Binding Label}" Tag="{Binding Path}" c:On.Click="OnBreadcrumbClick" Theme="{StaticResource LinkButton}" Foreground="{c:Res TextSecondaryBrush}" FontSize="11" Cursor="Hand" Padding="4,1" />
+                                <w:TextBlock Text="/" VerticalAlignment="Center" Foreground="{c:Res TextTertiaryBrush}" FontSize="11" />
+                            </w:StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </w:DockPanel>
+        </w:Border>
+
+        
+        <w:Border DockPanel.Dock="Top" Background="{DynamicResource Surface1Brush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,0,1" Padding="8,3,6,3">
+            <w:DockPanel LastChildFill="True">
+                <Button DockPanel.Dock="Right" Theme="{StaticResource LinkButton}" c:On.Click="OnSortByDate" Cursor="Hand" Width="118" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalContentAlignment="Right" ToolTip.Tip="Sort by date modified">
+                    <w:StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <w:TextBlock Text="Modified" FontSize="11" />
+                        <w:TextBlock x:Name="DateSortArrow" Text="" FontSize="9" Margin="3,0,0,0" VerticalAlignment="Center" />
+                    </w:StackPanel>
+                </Button>
+                <Button DockPanel.Dock="Right" Theme="{StaticResource LinkButton}" c:On.Click="OnSortBySize" Cursor="Hand" Width="72" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalContentAlignment="Right" ToolTip.Tip="Sort by size - the quickest way to find what is making this instance big">
+                    <w:StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <w:TextBlock Text="Size" FontSize="11" />
+                        <w:TextBlock x:Name="SizeSortArrow" Text="" FontSize="9" Margin="3,0,0,0" VerticalAlignment="Center" />
+                    </w:StackPanel>
+                </Button>
+                <Button Theme="{StaticResource LinkButton}" c:On.Click="OnSortByName" Cursor="Hand" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalContentAlignment="Left" ToolTip.Tip="Sort by name">
+                    <w:StackPanel Orientation="Horizontal">
+                        <w:TextBlock Text="Name" FontSize="11" />
+                        <w:TextBlock x:Name="NameSortArrow" Text="" FontSize="9" Margin="3,0,0,0" VerticalAlignment="Center" />
+                    </w:StackPanel>
+                </Button>
+            </w:DockPanel>
+        </w:Border>
+
+        
+        <w:TextBlock x:Name="EmptyLabel" DockPanel.Dock="Bottom" Theme="{StaticResource Caption}" Margin="10,10,10,12" TextWrapping="Wrap" TextAlignment="Center" c:El.Visibility="Collapsed" />
+
+        <w:Grid>
+            
+            <ListBox x:Name="FileList" SelectionMode="Multiple" Background="Transparent" BorderThickness="0" DragDrop.AllowDrop="True" c:On.MouseDoubleClick="OnDoubleClick" c:On.SelectionChanged="FileList_SelectionChanged" c:On.PreviewMouseRightButtonDown="OnPreviewMouseRightButtonDown" c:On.PreviewMouseLeftButtonDown="OnPreviewMouseLeftButtonDown" c:On.PreviewMouseMove="OnPreviewMouseMove" c:On.PreviewMouseLeftButtonUp="OnPreviewMouseLeftButtonUp" c:On.DragEnter="OnDragEnter" c:On.DragOver="OnDragEnter" c:On.DragLeave="OnDragLeave" c:On.Drop="OnDrop">
+                <ListBox.ItemContainerTheme><ControlTheme TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+<Setter Property="Padding" Value="4,3" />
+<Setter Property="HorizontalContentAlignment" Value="Stretch" />
+<Setter Property="ToolTip.Tip" Value="{Binding ToolTipText}" />
+<Setter Property="c:Dt.B0" Value="{Binding IsDropTarget}" />
+<Setter Property="c:Dt.V0" Value="True" />
+<Style Selector="^:d0"><Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" /></Style>
+</ControlTheme></ListBox.ItemContainerTheme>
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <w:DockPanel>
+                            <w:TextBlock DockPanel.Dock="Right" Text="{Binding DateLabel}" Width="118" TextAlignment="Right" TextTrimming="CharacterEllipsis" Foreground="{c:Res TextTertiaryBrush}" FontSize="10" Margin="8,0,2,0" VerticalAlignment="Center" />
+                            <w:TextBlock DockPanel.Dock="Right" Text="{Binding SizeLabel}" Width="72" TextAlignment="Right" TextTrimming="CharacterEllipsis" Foreground="{c:Res TextTertiaryBrush}" FontSize="10" Margin="8,0,0,0" VerticalAlignment="Center" />
+                            <w:TextBlock DockPanel.Dock="Right" Text="{Binding Badge}" Foreground="{c:Res TextTertiaryBrush}" FontSize="10" Margin="8,0,0,0" VerticalAlignment="Center" />
+                            
+                            <slate:SlateBorder DockPanel.Dock="Right" Theme="{StaticResource Pill}" Background="{c:Res WarningBrush}" Margin="8,0,0,0" VerticalAlignment="Center" c:El.Visibility="{Binding PrivateBadgeVisibility}" ToolTip.Tip="Held back from every upload, whatever the rules say.">
+                                <w:TextBlock Text="private" Theme="{StaticResource PillText}" Foreground="{c:Res TextOnAccentBrush}" />
+                            </slate:SlateBorder>
+                            <w:TextBlock Text="{Binding Icon}" FontFamily="avares://cloudlauncher/Assets/Fonts#CloudLauncher Signs, $Default" Margin="0,0,6,0" VerticalAlignment="Center" FontSize="13" />
+                            
+                            <w:TextBlock Text="{Binding DisplayName}" FontWeight="{Binding FontWeight}" TextTrimming="CharacterEllipsis">
+                                <w:TextBlock.Theme><ControlTheme TargetType="TextBlock">
+<Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+<Setter Property="c:Dt.B0" Value="{Binding IsAutoLocal}" />
+<Setter Property="c:Dt.V0" Value="True" />
+<Style Selector="^:d0"><Setter Property="Foreground" Value="{DynamicResource InfoBrush}" /></Style>
+<Setter Property="c:Dt.B1" Value="{Binding IsAutoShared}" />
+<Setter Property="c:Dt.V1" Value="True" />
+<Style Selector="^:d1"><Setter Property="Foreground" Value="{DynamicResource SuccessBrush}" /></Style>
+<Setter Property="c:Dt.B2" Value="{Binding IsIgnored}" />
+<Setter Property="c:Dt.V2" Value="True" />
+<Style Selector="^:d2"><Setter Property="Foreground" Value="{DynamicResource TextTertiaryBrush}" /></Style>
+</ControlTheme></w:TextBlock.Theme>
+                            </w:TextBlock>
+                        </w:DockPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+
+            
+            <w:Border x:Name="DropHighlight" IsHitTestVisible="False" c:El.Visibility="Collapsed" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="2" Background="{DynamicResource AccentSoftBrush}" CornerRadius="6" />
+        </w:Grid>
+    </w:DockPanel>
+</w:UserControl>

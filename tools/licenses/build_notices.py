@@ -1,10 +1,11 @@
-"""Writes THIRD-PARTY-NOTICES.txt for the Windows client.
+"""Writes THIRD-PARTY-NOTICES.txt for the Windows client, or CloudLauncher.Linux/THIRD-PARTY-NOTICES.txt for the Linux one.
 
 Reads the packages the client actually resolves (project.assets.json from a restore), their
 nuspec metadata and bundled license files from the local NuGet cache, the .NET runtime packs
 bundled by self-contained publishes, and the font licenses in the repo.
 
     python tools/licenses/build_notices.py <path to CloudLauncher's project.assets.json>
+    python tools/licenses/build_notices.py <path to CloudLauncher.Linux's project.assets.json, restored with -r linux-x64> --linux
 
 Run it after changing packages or the runtime version, then commit the result.
 """
@@ -102,12 +103,15 @@ def nuspec_info(pkg_dir, pkg_id):
 
 def main():
     assets = json.load(open(sys.argv[1], encoding="utf-8"))
-    target = next(k for k in assets["targets"] if k.startswith("net10.0-windows"))
+    linux = "--linux" in sys.argv[2:]
+    target = "net10.0/linux-x64" if linux else next(k for k in assets["targets"] if k.startswith("net10.0-windows"))
     packages = []
     for key, val in assets["targets"][target].items():
         if val.get("type") != "package":
             continue
         pkg_id, version = key.split("/")
+        if linux and any(p in pkg_id for p in (".Win32", ".macOS", ".WebAssembly", ".Windows")):
+            continue  # another system's part, which the Linux file leaves out
         runtime = [p for p in val.get("runtime", {}) if not p.endswith("_._")]
         if not runtime and not val.get("runtimeTargets") and not val.get("native"):
             continue  # nothing of it ships
@@ -133,11 +137,21 @@ def main():
         lic_name = value if kind == "expression" else ("see below" if kind == "file" else value)
         out.append(f"- {pkg_id} {version}  ({lic_name})")
         if info["url"]:
-            out.append(f"  {info['url']}")
+            out.append("  " + re.sub(r"[?&]utm_.*", "", info["url"]))
         details.append((pkg_id, version, kind, value, info))
 
-    out.append("- .NET runtime and Windows Desktop runtime " + RUNTIME_PATCH + "  (MIT)")
-    out.append("  https://github.com/dotnet/runtime, https://github.com/dotnet/wpf")
+    if linux:
+        out.append("- .NET runtime " + RUNTIME_PATCH + "  (MIT)")
+        out.append("  https://github.com/dotnet/runtime")
+        out.append("- Windows Presentation Foundation, parts of its layout rules  (MIT)")
+        out.append("  https://github.com/dotnet/wpf")
+        out.append("- Inter font, modified: other widths, another name  (SIL Open Font License 1.1)")
+        out.append("  https://github.com/rsms/inter")
+        out.append("- JetBrains Mono font, modified: other widths, another name  (SIL Open Font License 1.1)")
+        out.append("  https://github.com/JetBrains/JetBrainsMono")
+    else:
+        out.append("- .NET runtime and Windows Desktop runtime " + RUNTIME_PATCH + "  (MIT)")
+        out.append("  https://github.com/dotnet/runtime, https://github.com/dotnet/wpf")
     out.append("- Pixeloid Sans font  (SIL Open Font License 1.1)")
     out.append("  https://ggbot.itch.io/pixeloid-font")
     out.append("- Monocraft font  (SIL Open Font License 1.1)")
@@ -147,6 +161,7 @@ def main():
     out.append("- Slate Icons font  (MIT)")
     out.append("")
 
+    said = {}   # a notice several packages carry is written once
     for pkg_id, version, kind, value, info in details:
         out.append("=" * 78)
         out.append(f"{pkg_id} {version}")
@@ -165,11 +180,17 @@ def main():
         for f in info["files"]:
             if f.lower().endswith((".txt", ".md")) or os.path.basename(f).upper() in ("LICENSE", "NOTICE"):
                 out.append("")
+                text = read(f)
+                if len(text) > 4000 and text in said:
+                    out.append(f"--- {os.path.basename(f)} --- the same as under {said[text]}")
+                    continue
+                said.setdefault(text, f"{pkg_id} {version}")
                 out.append(f"--- {os.path.basename(f)} ---")
-                out.append(read(f))
+                out.append(text)
         out.append("")
 
-    for pack in ("microsoft.netcore.app.runtime.win-x64", "microsoft.windowsdesktop.app.runtime.win-x64"):
+    packs = ["microsoft.netcore.app.runtime.linux-x64"] if linux else ["microsoft.netcore.app.runtime.win-x64", "microsoft.windowsdesktop.app.runtime.win-x64"]
+    for pack in packs:
         pack_dir = os.path.join(NUGET, pack, RUNTIME_PATCH)
         if not os.path.isdir(pack_dir):
             sys.exit(f"missing runtime pack {pack} {RUNTIME_PATCH}: publish the client self-contained once to restore it")
@@ -184,17 +205,30 @@ def main():
                 out.append("")
 
     fonts = os.path.join(ROOT, "CloudLauncher", "Assets", "Fonts")
-    for title, name in (("Pixeloid Sans", "PixeloidSans-OFL.txt"), ("Monocraft", "Monocraft-OFL.txt")):
+    licenses = [("Pixeloid Sans", os.path.join(fonts, "PixeloidSans-OFL.txt")), ("Monocraft", os.path.join(fonts, "Monocraft-OFL.txt"))]
+    if linux:
+        out.append("=" * 78)
+        out.append("Windows Presentation Foundation")
+        out.append("=" * 78)
+        out.append("Copyright (c) .NET Foundation and Contributors")
+        out.append("")
+        out.append("MIT License")
+        out.append("")
+        out.append(MIT)
+        out.append("")
+        licenses.insert(0, ("Inter", os.path.join(ROOT, "CloudLauncher.Server", "wwwroot", "fonts", "Inter-OFL.txt")))
+        licenses.insert(1, ("JetBrains Mono", os.path.join(ROOT, "tools", "ui-font", "JetBrainsMono-OFL.txt")))
+    for title, path in licenses:
         out.append("=" * 78)
         out.append(title)
         out.append("=" * 78)
-        out.append(read(os.path.join(fonts, name)))
+        out.append(read(path))
         out.append("")
 
     out.append("=" * 78)
     out.append("Pixelify Sans")
     out.append("=" * 78)
-    out.append(read(os.path.join(ROOT, "CloudLauncher.Server", "wwwroot", "fonts", "PixelifySans-OFL.txt")))
+    out.append(read(os.path.join(fonts, "PixelifySans-OFL.txt")))
     out.append("")
     out.append("=" * 78)
     out.append("Slate Icons")
@@ -202,7 +236,7 @@ def main():
     out.append(read(os.path.join(ROOT, "CloudLauncher.Server", "wwwroot", "fonts", "SlateIcons-LICENSE.txt")))
     out.append("")
 
-    path = os.path.join(ROOT, "THIRD-PARTY-NOTICES.txt")
+    path = os.path.join(ROOT, "CloudLauncher.Linux", "THIRD-PARTY-NOTICES.txt") if linux else os.path.join(ROOT, "THIRD-PARTY-NOTICES.txt")
     with open(path, "w", encoding="utf-8", newline="\r\n") as f:
         f.write("\n".join(out))
     print(f"wrote {path}: {len(packages)} packages")

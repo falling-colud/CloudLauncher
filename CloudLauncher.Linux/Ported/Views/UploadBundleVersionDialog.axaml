@@ -1,0 +1,111 @@
+<!-- Ported from CloudLauncher/Views/UploadBundleVersionDialog.xaml by tools/linux-port. Do not edit: change that file and run the tool. -->
+<w:UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" xmlns:slate="using:CloudLauncher.Controls" xmlns:v="using:CloudLauncher.Views" xmlns:anim="using:CloudLauncher.Animations" x:CompileBindings="False" x:Class="CloudLauncher.Views.UploadBundleVersionDialog">
+    <w:UserControl.Resources>
+        
+        <DataTemplate x:Key="ComposeFileTemplate">
+            <w:DockPanel Margin="0,2">
+                <w:TextBlock DockPanel.Dock="Right" Text="{Binding SizeLabel}" Theme="{StaticResource Caption}" Width="70" TextAlignment="Right" VerticalAlignment="Center" />
+                <CheckBox IsChecked="{Binding IsChecked, Mode=TwoWay}" VerticalAlignment="Center" c:On.Checked="OnFileTicked" c:On.Unchecked="OnFileTicked">
+                    <w:TextBlock Text="{Binding EntryPath}" FontFamily="{c:Res MonoFont}" FontSize="11" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding RelativePath}" />
+                </CheckBox>
+            </w:DockPanel>
+        </DataTemplate>
+    </w:UserControl.Resources>
+
+    <slate:SlateBorder Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1" CornerRadius="12" Padding="22" Width="680" MaxHeight="700">
+        <slate:SlateBorder.Effect>
+            <DropShadowDirectionEffect Color="#000000" Opacity="0.55" BlurRadius="28" ShadowDepth="6" />
+        </slate:SlateBorder.Effect>
+
+        <w:DockPanel>
+            <w:StackPanel DockPanel.Dock="Top" Margin="0,0,0,14">
+                <w:TextBlock Text="Publish a version" Theme="{StaticResource H2}" />
+                <w:TextBlock x:Name="SubtitleLabel" Theme="{StaticResource Muted}" TextWrapping="Wrap" />
+            </w:StackPanel>
+
+            
+            <w:Grid DockPanel.Dock="Bottom" Margin="0,14,0,0">
+                <w:TextBlock x:Name="StatusLabel" Theme="{StaticResource Caption}" VerticalAlignment="Center" HorizontalAlignment="Left" TextWrapping="Wrap" MaxWidth="380" />
+                <w:StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Content="Cancel" c:On.Click="OnCancel" Margin="0,0,8,0" Padding="14,5" />
+                    <Button x:Name="PublishButton" Content="Publish" Theme="{StaticResource AccentButton}" c:On.Click="OnPublish" ToolTip.ShowOnDisabled="True" />
+                </w:StackPanel>
+            </w:Grid>
+
+            <ScrollViewer VerticalScrollBarVisibility="Auto" anim:Animate.SmoothScroll="True">
+                <w:StackPanel>
+                    
+                    <w:StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                        <RadioButton x:Name="ZipModeRadio" Content="A zip I already have" GroupName="BundleSource" IsChecked="True" Margin="0,0,18,0" c:On.Checked="OnModeChanged" />
+                        <RadioButton x:Name="ComposeModeRadio" Content="Build one from an instance" GroupName="BundleSource" c:On.Checked="OnModeChanged" ToolTip.ShowOnDisabled="True" />
+                    </w:StackPanel>
+
+                    
+                    <slate:SlateBorder x:Name="ZipPanel" Background="{DynamicResource Surface1Brush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,0,12">
+                        <w:DockPanel>
+                            <Button DockPanel.Dock="Right" Content="Choose a zip..." Padding="12,5" c:On.Click="OnBrowseZip" />
+                            <w:TextBlock x:Name="ZipLabel" Theme="{StaticResource Caption}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Text="No file chosen yet." />
+                        </w:DockPanel>
+                    </slate:SlateBorder>
+
+                    
+                    <slate:SlateBorder x:Name="ComposePanel" Background="{DynamicResource Surface1Brush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,0,12" c:El.Visibility="Collapsed">
+                        <w:StackPanel>
+                            <w:Grid Margin="0,0,0,8">
+                                <w:Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </w:Grid.ColumnDefinitions>
+                                <ComboBox x:Name="InstanceBox" Grid.Column="0" Margin="0,0,8,0" c:On.SelectionChanged="OnInstanceChanged" ToolTip.Tip="Which instance's files to take" />
+                                <v:CompactSearchBox x:Name="FileSearch" Grid.Column="1" Placeholder="Filter these files..." SearchToolTip="Filter the file list" />
+                            </w:Grid>
+
+                            <slate:SlateBorder Background="{DynamicResource Surface0Brush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="6" Padding="8" MinHeight="150">
+                                <w:Grid>
+                                    <ScrollViewer MaxHeight="240" VerticalScrollBarVisibility="Auto" anim:Animate.SmoothScroll="True">
+                                        <ItemsControl x:Name="FileList" ItemTemplate="{StaticResource ComposeFileTemplate}" />
+                                    </ScrollViewer>
+                                    <w:TextBlock x:Name="FileListNote" Theme="{StaticResource Caption}" TextWrapping="Wrap" VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="420" TextAlignment="Center" c:El.Visibility="Collapsed" />
+                                </w:Grid>
+                            </slate:SlateBorder>
+
+                            <w:DockPanel Margin="0,8,0,0">
+                                <w:TextBlock x:Name="PickedLabel" DockPanel.Dock="Right" Theme="{StaticResource Caption}" VerticalAlignment="Center" />
+                                <w:StackPanel Orientation="Horizontal">
+                                    <Button Content="Select all" Padding="10,4" Margin="0,0,6,0" c:On.Click="OnSelectAllFiles" />
+                                    <Button Content="Clear" Padding="10,4" c:On.Click="OnSelectNoFiles" />
+                                </w:StackPanel>
+                            </w:DockPanel>
+                        </w:StackPanel>
+                    </slate:SlateBorder>
+
+                    
+                    <w:Grid>
+                        <w:Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </w:Grid.ColumnDefinitions>
+                        <w:StackPanel Grid.Column="0" Margin="0,0,12,0">
+                            <w:TextBlock Text="Version" Theme="{StaticResource Caption}" Margin="0,0,0,4" />
+                            <TextBox x:Name="VersionBox" MaxLength="64" Margin="0,0,0,10" c:On.TextChanged="OnFormChanged" ToolTip.Tip="What collaborators see in the version list, e.g. 1.2.0" />
+                        </w:StackPanel>
+                        <w:StackPanel Grid.Column="1" Width="190">
+                            <w:TextBlock Text="Release channel" Theme="{StaticResource Caption}" Margin="0,0,0,4" />
+                            <ComboBox x:Name="ChannelBox" Margin="0,0,0,10" ToolTip.Tip="Beta and alpha are still downloadable - the label is how somebody knows what they are taking" SelectedIndex="0">
+                                <ComboBoxItem Content="release" />
+                                <ComboBoxItem Content="beta" />
+                                <ComboBoxItem Content="alpha" />
+                            </ComboBox>
+                        </w:StackPanel>
+                    </w:Grid>
+
+                    <w:TextBlock Text="Minecraft versions" Theme="{StaticResource Caption}" Margin="0,0,0,4" />
+                    <TextBox x:Name="McVersionsBox" MaxLength="256" Margin="0,0,0,10" ToolTip.Tip="Comma-separated, e.g. 1.21.1, 1.21 - decides which instances are offered this version" />
+
+                    <w:TextBlock Text="What changed" Theme="{StaticResource Caption}" Margin="0,0,0,4" />
+                    <TextBox x:Name="ChangelogBox" AcceptsReturn="True" TextWrapping="Wrap" ScrollViewer.VerticalScrollBarVisibility="Auto" MinHeight="70" MaxLength="4096" ToolTip.Tip="Optional, but it is the only thing that tells somebody whether to take this version" />
+                </w:StackPanel>
+            </ScrollViewer>
+        </w:DockPanel>
+    </slate:SlateBorder>
+</w:UserControl>

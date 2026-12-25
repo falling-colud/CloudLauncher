@@ -1,0 +1,209 @@
+<!-- Ported from CloudLauncher/Views/ServerPropertiesEditor.xaml by tools/linux-port. Do not edit: change that file and run the tool. -->
+<w:UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" xmlns:slate="using:CloudLauncher.Controls" x:CompileBindings="False" x:Class="CloudLauncher.Views.ServerPropertiesEditor">
+    <w:UserControl.Resources>
+        
+        <ControlTheme x:Key="Field" TargetType="w:StackPanel">
+<Setter Property="Margin" Value="0,0,16,12" />
+</ControlTheme>
+        <ControlTheme x:Key="FieldLabel" TargetType="TextBlock" BasedOn="{StaticResource Caption}">
+<Setter Property="Margin" Value="0,0,0,4" />
+<Setter Property="TextTrimming" Value="CharacterEllipsis" />
+</ControlTheme>
+        <ControlTheme x:Key="FieldCheck" TargetType="CheckBox" BasedOn="{StaticResource System.CheckBox}">
+<Setter Property="Margin" Value="0,0,20,10" />
+</ControlTheme>
+        <ControlTheme x:Key="SectionCard" TargetType="w:Border" BasedOn="{StaticResource Card}">
+<Setter Property="Margin" Value="0,0,0,12" />
+</ControlTheme>
+    </w:UserControl.Resources>
+
+    <w:Grid>
+        <w:Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </w:Grid.RowDefinitions>
+
+        
+        
+        <w:DockPanel Grid.Row="0" Margin="18,0,18,10">
+            <w:StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
+                <Button x:Name="ReloadButton" c:On.Click="OnReload" Padding="12,6" Margin="0,0,8,0" ToolTip.Tip="Read the file again and throw away anything not saved">
+                    <w:StackPanel Orientation="Horizontal">
+                        <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="12" Margin="0,0,6,0" VerticalAlignment="Center" />
+                        <w:TextBlock Text="Reload" VerticalAlignment="Center" />
+                    </w:StackPanel>
+                </Button>
+                <Button x:Name="SaveButton" c:On.Click="OnSave" Padding="12,6" IsEnabled="False" ToolTip.Tip="Write these settings back to server.properties">
+                    <w:StackPanel Orientation="Horizontal">
+                        <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="12" Margin="0,0,6,0" VerticalAlignment="Center" />
+                        <w:TextBlock Text="Save" VerticalAlignment="Center" />
+                    </w:StackPanel>
+                </Button>
+            </w:StackPanel>
+            <w:StackPanel>
+                <w:TextBlock Text="server.properties" Theme="{StaticResource H3}" />
+                <w:TextBlock x:Name="PathLabel" Theme="{StaticResource Caption}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis" />
+            </w:StackPanel>
+        </w:DockPanel>
+
+        
+        <slate:SlateBorder x:Name="NoticePanel" Grid.Row="1" Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource WarningBrush}" BorderThickness="1" CornerRadius="8" Padding="12,9" Margin="0,0,0,12" c:El.Visibility="Collapsed">
+            <w:DockPanel>
+                <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="14" Foreground="{DynamicResource WarningBrush}" Margin="0,0,10,0" VerticalAlignment="Top" />
+                <w:TextBlock x:Name="NoticeLabel" Theme="{StaticResource Caption}" TextWrapping="Wrap" />
+            </w:DockPanel>
+        </slate:SlateBorder>
+
+        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" Padding="0,0,6,0">
+            <w:StackPanel>
+
+                
+                <w:Border Theme="{StaticResource SectionCard}">
+                    <w:StackPanel>
+                        <w:TextBlock Text="World" Theme="{StaticResource H3}" Margin="0,0,0,12" />
+
+                        <w:StackPanel Theme="{StaticResource Field}">
+                            <w:TextBlock Text="Message of the day" Theme="{StaticResource FieldLabel}" />
+                            <TextBox x:Name="MotdBox" c:On.TextChanged="OnFieldChanged" ToolTip.Tip="The line players see beside this server in their list" />
+                        </w:StackPanel>
+
+                        <wp:UniformGrid Columns="3">
+                            <w:StackPanel Theme="{StaticResource Field}">
+                                <w:TextBlock Text="World folder (level-name)" Theme="{StaticResource FieldLabel}" />
+                                <TextBox x:Name="LevelNameBox" c:On.TextChanged="OnFieldChanged" />
+                            </w:StackPanel>
+                            <w:StackPanel Theme="{StaticResource Field}">
+                                <w:TextBlock Text="Seed (blank = random)" Theme="{StaticResource FieldLabel}" />
+                                <TextBox x:Name="LevelSeedBox" c:On.TextChanged="OnFieldChanged" />
+                            </w:StackPanel>
+                            <w:StackPanel Theme="{StaticResource Field}">
+                                <w:TextBlock Text="Spawn protection (blocks)" Theme="{StaticResource FieldLabel}" />
+                                <TextBox x:Name="SpawnProtectionBox" c:On.TextChanged="OnFieldChanged" />
+                            </w:StackPanel>
+                            <w:StackPanel Theme="{StaticResource Field}">
+                                <w:TextBlock Text="Game mode" Theme="{StaticResource FieldLabel}" />
+                                <ComboBox x:Name="GamemodeBox" c:On.SelectionChanged="OnFieldChanged">
+                                    <ComboBoxItem Content="survival" />
+                                    <ComboBoxItem Content="creative" />
+                                    <ComboBoxItem Content="adventure" />
+                                    <ComboBoxItem Content="spectator" />
+                                </ComboBox>
+                            </w:StackPanel>
+                            <w:StackPanel Theme="{StaticResource Field}">
+                                <w:TextBlock Text="Difficulty" Theme="{StaticResource FieldLabel}" />
+                                <ComboBox x:Name="DifficultyBox" c:On.SelectionChanged="OnFieldChanged">
+                                    <ComboBoxItem Content="peaceful" />
+                                    <ComboBoxItem Content="easy" />
+                                    <ComboBoxItem Content="normal" />
+                                    <ComboBoxItem Content="hard" />
+                                </ComboBox>
+                            </w:StackPanel>
+                            <w:StackPanel Theme="{StaticResource Field}">
+                                <w:TextBlock Text="Max world size (blocks)" Theme="{StaticResource FieldLabel}" />
+                                <TextBox x:Name="MaxWorldSizeBox" c:On.TextChanged="OnFieldChanged" />
+                            </w:StackPanel>
+                        </wp:UniformGrid>
+
+                        <w:WrapPanel>
+                            <CheckBox x:Name="HardcoreCheck" Theme="{StaticResource FieldCheck}" Content="Hardcore" c:On.Click="OnFieldChanged" ToolTip.Tip="Death is permanent and the difficulty is locked to hard" />
+                            <CheckBox x:Name="AllowNetherCheck" Theme="{StaticResource FieldCheck}" Content="Allow the Nether" c:On.Click="OnFieldChanged" />
+                            <CheckBox x:Name="CommandBlockCheck" Theme="{StaticResource FieldCheck}" Content="Command blocks" c:On.Click="OnFieldChanged" />
+                        </w:WrapPanel>
+                    </w:StackPanel>
+                </w:Border>
+
+                
+                <w:Border Theme="{StaticResource SectionCard}">
+                    <w:StackPanel>
+                        <w:TextBlock Text="Players" Theme="{StaticResource H3}" Margin="0,0,0,12" />
+                        <wp:UniformGrid Columns="3">
+                            <w:StackPanel Theme="{StaticResource Field}">
+                                <w:TextBlock Text="Max players" Theme="{StaticResource FieldLabel}" />
+                                <TextBox x:Name="MaxPlayersBox" c:On.TextChanged="OnFieldChanged" />
+                            </w:StackPanel>
+                            <w:StackPanel Theme="{StaticResource Field}">
+                                <w:TextBlock Text="Idle kick after (minutes, 0 = never)" Theme="{StaticResource FieldLabel}" />
+                                <TextBox x:Name="IdleTimeoutBox" c:On.TextChanged="OnFieldChanged" />
+                            </w:StackPanel>
+                            <w:StackPanel Theme="{StaticResource Field}">
+                                <w:TextBlock Text="View distance (chunks)" Theme="{StaticResource FieldLabel}" />
+                                <TextBox x:Name="ViewDistanceBox" c:On.TextChanged="OnFieldChanged" />
+                            </w:StackPanel>
+                            <w:StackPanel Theme="{StaticResource Field}">
+                                <w:TextBlock Text="Simulation distance (chunks)" Theme="{StaticResource FieldLabel}" />
+                                <TextBox x:Name="SimulationDistanceBox" c:On.TextChanged="OnFieldChanged" />
+                            </w:StackPanel>
+                        </wp:UniformGrid>
+                        <w:WrapPanel>
+                            <CheckBox x:Name="OnlineModeCheck" Theme="{StaticResource FieldCheck}" Content="Online mode (Mojang accounts)" c:On.Click="OnFieldChanged" ToolTip.Tip="Off skips the Microsoft account check, so anyone can join under any name" />
+                            <CheckBox x:Name="WhitelistCheck" Theme="{StaticResource FieldCheck}" Content="Whitelist" c:On.Click="OnFieldChanged" />
+                            <CheckBox x:Name="EnforceWhitelistCheck" Theme="{StaticResource FieldCheck}" Content="Kick players removed from the whitelist" c:On.Click="OnFieldChanged" />
+                            <CheckBox x:Name="PvpCheck" Theme="{StaticResource FieldCheck}" Content="PvP" c:On.Click="OnFieldChanged" />
+                            <CheckBox x:Name="AllowFlightCheck" Theme="{StaticResource FieldCheck}" Content="Allow flight" c:On.Click="OnFieldChanged" ToolTip.Tip="Leave on for packs with jetpacks or elytra mods, or players get kicked for flying" />
+                        </w:WrapPanel>
+                    </w:StackPanel>
+                </w:Border>
+
+                
+                <w:Border Theme="{StaticResource SectionCard}">
+                    <w:StackPanel>
+                        <w:TextBlock Text="Network" Theme="{StaticResource H3}" Margin="0,0,0,12" />
+                        <wp:UniformGrid Columns="3">
+                            <w:StackPanel Theme="{StaticResource Field}">
+                                <w:TextBlock Text="Port" Theme="{StaticResource FieldLabel}" />
+                                <TextBox x:Name="PortBox" c:On.TextChanged="OnFieldChanged" />
+                            </w:StackPanel>
+                            <w:StackPanel Theme="{StaticResource Field}">
+                                <w:TextBlock Text="Query port" Theme="{StaticResource FieldLabel}" />
+                                <TextBox x:Name="QueryPortBox" c:On.TextChanged="OnFieldChanged" />
+                            </w:StackPanel>
+                            <w:StackPanel Theme="{StaticResource Field}">
+                                <w:TextBlock Text="RCON port" Theme="{StaticResource FieldLabel}" />
+                                <TextBox x:Name="RconPortBox" c:On.TextChanged="OnFieldChanged" />
+                            </w:StackPanel>
+                        </wp:UniformGrid>
+                        <w:StackPanel Theme="{StaticResource Field}">
+                            <w:TextBlock Text="RCON password" Theme="{StaticResource FieldLabel}" />
+                            <TextBox x:Name="RconPasswordBox" c:On.TextChanged="OnFieldChanged" />
+                            <w:TextBlock Theme="{StaticResource Caption}" Margin="0,4,0,0" TextWrapping="Wrap" Text="server.properties stores this in plain text - that is the file format, not a launcher choice. Anyone who can read the folder can read the password." />
+                        </w:StackPanel>
+                        <w:WrapPanel>
+                            <CheckBox x:Name="EnableQueryCheck" Theme="{StaticResource FieldCheck}" Content="Query protocol" c:On.Click="OnFieldChanged" />
+                            <CheckBox x:Name="EnableRconCheck" Theme="{StaticResource FieldCheck}" Content="RCON" c:On.Click="OnFieldChanged" ToolTip.Tip="Lets the Servers page's remote console log in to this server" />
+                        </w:WrapPanel>
+                    </w:StackPanel>
+                </w:Border>
+
+                
+                
+                <Expander x:Name="RawExpander" Header="Every key in this file" Margin="0,0,0,4">
+                    <w:StackPanel Margin="0,10,0,0">
+                        <w:DockPanel Margin="0,0,0,8">
+                            <Button x:Name="AddKeyButton" DockPanel.Dock="Right" c:On.Click="OnAddKey" Padding="10,4">
+                                <w:StackPanel Orientation="Horizontal">
+                                    <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="12" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                    <w:TextBlock Text="Add a key" VerticalAlignment="Center" />
+                                </w:StackPanel>
+                            </Button>
+                            <w:TextBlock x:Name="RawCountLabel" Theme="{StaticResource Caption}" VerticalAlignment="Center" />
+                        </w:DockPanel>
+                        <w:DataGrid x:Name="RawGrid" AutoGenerateColumns="False" MaxHeight="320" CanUserAddRows="False" CanUserDeleteRows="False" HeadersVisibility="Column" c:On.CellEditEnding="OnRawCellEdited">
+                            <w:DataGrid.Columns>
+                                <w:DataGridTextColumn Header="Key" Binding="{Binding Key}" IsReadOnly="True" Width="*" />
+                                <w:DataGridTextColumn Header="Value" Binding="{Binding Value}" Width="*" />
+                            </w:DataGrid.Columns>
+                            <w:DataGrid.ContextMenu>
+                                <w:ContextMenu>
+                                    <MenuItem Header="Remove this key" c:On.Click="OnRemoveKey" />
+                                </w:ContextMenu>
+                            </w:DataGrid.ContextMenu>
+                        </w:DataGrid>
+                    </w:StackPanel>
+                </Expander>
+
+                <w:TextBlock x:Name="ErrorLabel" Theme="{StaticResource ErrorText}" Margin="0,8,0,0" c:El.Visibility="Collapsed" />
+            </w:StackPanel>
+        </ScrollViewer>
+    </w:Grid>
+</w:UserControl>

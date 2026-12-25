@@ -1,0 +1,109 @@
+<!-- Ported from CloudLauncher/Views/ShaderPackDetailView.xaml by tools/linux-port. Do not edit: change that file and run the tool. -->
+<w:Page xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" xmlns:slate="using:CloudLauncher.Controls" x:CompileBindings="False" x:Class="CloudLauncher.Views.ShaderPackDetailView" Title="Shader pack" Background="{DynamicResource PageBackgroundBrush}">
+    
+    <w:Grid>
+        <w:Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </w:Grid.RowDefinitions>
+
+        <slate:SlateBorder Grid.Row="0" Theme="{StaticResource ElevatedCard}" Margin="24,18,24,16" Padding="20">
+            <w:StackPanel>
+                <w:DockPanel Margin="0,0,0,8">
+                    <slate:SlateBorder DockPanel.Dock="Right" Theme="{StaticResource Pill}" Background="{DynamicResource Surface4Brush}">
+                        <w:TextBlock x:Name="SourcePackLabel" Theme="{StaticResource PillText}" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    </slate:SlateBorder>
+                    
+                    <slate:SlateBorder DockPanel.Dock="Left" Width="44" Height="44" Margin="0,0,12,0" Background="{DynamicResource Surface3Brush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" ClipToBounds="True" VerticalAlignment="Top">
+                        <w:TextBlock x:Name="PackInitialLabel" Theme="{StaticResource H3}" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </slate:SlateBorder>
+                    <w:TextBlock x:Name="PackNameLabel" Theme="{StaticResource H2}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                </w:DockPanel>
+                <w:TextBlock x:Name="MetaLabel" Theme="{StaticResource Muted}" />
+                <w:StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                    <slate:SlateBorder x:Name="EnabledPill" Theme="{StaticResource Pill}" Background="{DynamicResource AccentSoftBrush}" Margin="0,0,6,0" c:El.Visibility="Collapsed" ToolTip.Tip="Named in this instance's shader config - the game loads it">
+                        <w:TextBlock x:Name="EnabledPillText" Theme="{StaticResource PillText}" Foreground="{DynamicResource AccentTextBrush}" />
+                    </slate:SlateBorder>
+                    
+                    <slate:SlateBorder x:Name="PlacementPill" Theme="{StaticResource Pill}" Background="{DynamicResource Surface4Brush}" Margin="0,0,6,0" c:El.Visibility="Collapsed">
+                        <w:TextBlock x:Name="PlacementPillText" Theme="{StaticResource PillText}" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    </slate:SlateBorder>
+                    <slate:SlateBorder x:Name="LoaderPill" Theme="{StaticResource Pill}" Background="{DynamicResource Surface4Brush}" Margin="0,0,6,0" c:El.Visibility="Collapsed" ToolTip.Tip="This instance has no Iris, Oculus or OptiFine, so a shader pack there does nothing at all - the game renders vanilla and never says why">
+                        <w:TextBlock Text="NEEDS IRIS" Theme="{StaticResource PillText}" Foreground="{DynamicResource WarningBrush}" />
+                    </slate:SlateBorder>
+                    <slate:SlateBorder x:Name="KindPill" Theme="{StaticResource Pill}" Background="{DynamicResource Surface4Brush}" c:El.Visibility="Collapsed">
+                        <w:TextBlock x:Name="KindPillText" Theme="{StaticResource PillText}" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    </slate:SlateBorder>
+                </w:StackPanel>
+
+                
+                <w:DockPanel Margin="0,14,0,0" LastChildFill="False">
+                    <Button DockPanel.Dock="Right" Content="Open file location" c:On.Click="OnOpenFolder" />
+                </w:DockPanel>
+            </w:StackPanel>
+        </slate:SlateBorder>
+
+        <TabControl Grid.Row="1" Margin="24,0,24,0" Padding="0,12,0,0" Background="Transparent" BorderThickness="0">
+            <TabItem Header="Overview">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <w:StackPanel Margin="0,18,0,18">
+                        <slate:SlateBorder Theme="{StaticResource Card}" Margin="0,0,0,12">
+                            <w:StackPanel>
+                                <w:TextBlock Theme="{StaticResource H3}" Text="Display name" Margin="0,0,0,8" />
+                                <w:DockPanel>
+                                    <Button DockPanel.Dock="Right" Content="Save" c:On.Click="OnSaveName" />
+                                    <TextBox x:Name="NameBox" Margin="0,0,8,0" />
+                                </w:DockPanel>
+                            </w:StackPanel>
+                        </slate:SlateBorder>
+
+                        <slate:SlateBorder Theme="{StaticResource Card}">
+                            <w:StackPanel>
+                                <w:TextBlock Theme="{StaticResource H3}" Text="Local file" Margin="0,0,0,8" />
+                                <w:TextBlock x:Name="FilePathLabel" Theme="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,0,0,10" />
+                                
+                                <w:TextBlock x:Name="ProvenanceLabel" Theme="{StaticResource Body}" TextWrapping="Wrap" Margin="0,0,0,10" c:El.Visibility="Collapsed" />
+                                
+                                <w:TextBlock x:Name="FileScopeNote" Theme="{StaticResource Body}" TextWrapping="Wrap" Margin="0,0,0,10" c:El.Visibility="Collapsed" />
+                                <Button Content="Reveal in the file manager" HorizontalAlignment="Left" c:On.Click="OnOpenFolder" />
+                            </w:StackPanel>
+                        </slate:SlateBorder>
+                    </w:StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <TabItem Header="Instances">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <slate:SlateBorder Theme="{StaticResource Card}" Margin="0,18,0,18">
+                        <w:StackPanel>
+                            <w:TextBlock Theme="{StaticResource H3}" Text="Where this goes" Margin="0,0,0,4" />
+                            <w:TextBlock x:Name="InstanceStateNote" Theme="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,0,0,10" />
+
+                            <slate:SlateBorder x:Name="PackListWrap" Background="{DynamicResource Surface1Brush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="6">
+                                <ItemsControl x:Name="PackCheckList">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            
+                                            <w:StackPanel Margin="6,4">
+                                                <w:DockPanel>
+                                                    <slate:SlateBorder DockPanel.Dock="Right" Theme="{StaticResource Pill}" Margin="6,0,0,0">
+                                                        <w:TextBlock Text="{Binding VersionLabel}" Theme="{StaticResource PillText}" />
+                                                    </slate:SlateBorder>
+                                                    <CheckBox IsChecked="{Binding IsCompatible, Mode=TwoWay}" IsEnabled="{Binding IsEditable}" c:On.Click="OnPackCompatibilityChanged" Tag="{Binding PackId}" Content="{Binding PackName}" ToolTip.Tip="{Binding StateLine}" VerticalContentAlignment="Center" />
+                                                </w:DockPanel>
+                                                <w:TextBlock Text="{Binding StateLine}" Theme="{StaticResource Caption}" TextWrapping="Wrap" Margin="28,2,0,0" Foreground="{c:Res TextSecondaryBrush}" />
+                                            </w:StackPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </slate:SlateBorder>
+                        </w:StackPanel>
+                    </slate:SlateBorder>
+                </ScrollViewer>
+            </TabItem>
+        </TabControl>
+
+        <w:TextBlock x:Name="StatusLabel" Grid.Row="2" Theme="{StaticResource Caption}" Margin="24,8,24,18" TextWrapping="Wrap" />
+    </w:Grid>
+</w:Page>

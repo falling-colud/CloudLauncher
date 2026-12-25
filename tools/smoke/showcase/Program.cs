@@ -1,16 +1,15 @@
 using System.Diagnostics;
 using System.IO;
-using System.Net;
-using System.Text;
-using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using CloudLauncher;
 using CloudLauncher.Services;
+using CloudLauncher.Views;
 
 namespace Showcase;
 
@@ -32,10 +31,23 @@ public static class Program
 
     public static string ProfileDir => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "CloudLauncher", ProfileName);
-    public static string PacksRoot => Path.Combine(AppContext.BaseDirectory, "showcase-packs");
+    public static string PacksRoot => Path.Combine(AppContext.BaseDirectory, "showcase-packs-" + ProfileName);
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern bool SetProcessDpiAwarenessContext(nint context);
 
     [STAThread]
     public static int Main(string[] args)
+    {
+        // As on a screen at 100 %, whatever this one is at: for comparing with the Linux launcher's pictures.
+        // WPF makes the process aware of the screen's scale as soon as any of it is touched, and only the first
+        // such call counts: so this comes before the method that uses WPF is even compiled.
+        if (Environment.GetEnvironmentVariable("CL_SHOWCASE_96DPI") == "1" && !SetProcessDpiAwarenessContext(-1)) Console.Error.WriteLine("the screen's own scale is used, not 100 %");
+        return Run(args);
+    }
+
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    private static int Run(string[] args)
     {
         Environment.SetEnvironmentVariable("CL_PROFILE", ProfileName);
         Environment.SetEnvironmentVariable("CL_CURSEFORGE_BASE", "http://127.0.0.1:9");   // never the real store
@@ -47,7 +59,7 @@ public static class Program
         try
         {
             Seed.Profile(ProfileDir, PacksRoot, Port);
-            StartFakeServer();
+            FakeServer.Start(Port, Log);
 
             // Not `new App()`: its constructor queues OnStartup and StartupUri for the first
             // dispatcher turn even without Run(), which opens a MainWindow on screen.
@@ -85,7 +97,13 @@ public static class Program
             EventManager.RegisterClassHandler(typeof(Window), FrameworkElement.LoadedEvent, new RoutedEventHandler((s, _) =>
             {
                 if (s is Window w && w.Left > -10000) { Log("PARKING stray window " + w.GetType().Name); w.Left = -24000; w.Top = -24000; }
+                if (Environment.GetEnvironmentVariable("CL_SHOWCASE_96DPI") == "1" && s is Window any && VisualTreeHelper.GetDpi(any).DpiScaleX is not 1 and var scale)
+                    Log($"{any.GetType().Name} is drawn for a screen at {scale:0%}, not 100 %");
+                // The Linux harness draws no window frames: without one here, the two sides' pictures are the same size.
+                if (Environment.GetEnvironmentVariable("CL_SHOWCASE_96DPI") == "1" && s is Window { AllowsTransparency: false } framed and not MainWindow)
+                { framed.WindowStyle = WindowStyle.None; framed.ResizeMode = ResizeMode.NoResize; }
             }));
+            EventManager.RegisterClassHandler(typeof(ContextMenu), ContextMenu.OpenedEvent, new RoutedEventHandler((s, _) => LastMenu = (ContextMenu)s));
             app.DispatcherUnhandledException += (_, e) => { Log("UNHANDLED(dispatcher) " + e.Exception); e.Handled = true; };
             AppDomain.CurrentDomain.UnhandledException += (_, e) => Log("UNHANDLED(domain) " + e.ExceptionObject);
             ThemeService.ApplyLook(App.State.Settings);
@@ -106,69 +124,6 @@ public static class Program
     public static void Log(string s) { lock (LogGate) _log?.WriteLine($"{Clock.Elapsed.TotalMilliseconds,9:0.0} {s}"); }
     public static string Out => _out;
 
-    // ── fake server ──────────────────────────────────────────────────────────
-
-    private static void StartFakeServer()
-    {
-        var listener = new HttpListener();
-        listener.Prefixes.Add($"http://127.0.0.1:{Port}/");
-        listener.Start();
-        _ = Task.Run(async () =>
-        {
-            while (listener.IsListening)
-            {
-                HttpListenerContext ctx;
-                try { ctx = await listener.GetContextAsync(); }
-                catch { return; }
-                _ = Task.Run(async () =>
-                {
-                    var path = ctx.Request.Url!.AbsolutePath.Trim('/');
-                    await Task.Delay(60);
-                    object? answer = null;
-                    var status = 0;
-                    try
-                    {
-                        if (path.StartsWith("packs/") && path.EndsWith("/plans"))
-                        {
-                            using var reader = new StreamReader(ctx.Request.InputStream);
-                            (status, answer) = FakeWorld.Plans(ctx.Request.HttpMethod, path, ctx.Request.QueryString,
-                                await reader.ReadToEndAsync());
-                            if (status == 204 && ctx.Request.QueryString["wait"] is { } wait && wait != "0"
-                                && long.TryParse(ctx.Request.QueryString["after"], out var after))
-                            {
-                                // As the real server does, a store landing meanwhile ends the wait with it.
-                                for (var waited = 0; waited < 2000 && FakeWorld.PlanRevision(path) == after; waited += 25)
-                                    await Task.Delay(25);
-                                if (FakeWorld.PlanRevision(path) != after)
-                                    (status, answer) = FakeWorld.Plans("GET", path, ctx.Request.QueryString, "");
-                            }
-                        }
-                        else answer = FakeWorld.Answer(ctx.Request.HttpMethod, path, ctx.Request.QueryString);
-                    }
-                    catch (Exception ex) { Log("server threw on /" + path + ": " + ex.Message); }
-                    if (status == 0) status = answer is null ? 404 : 200;
-                    var body = answer is not null ? JsonSerializer.Serialize(answer, answer.GetType(), FakeWorld.Json)
-                        : status == 404 ? "{\"error\":\"not found\"}" : "";
-                    var bytes = Encoding.UTF8.GetBytes(body);
-                    ctx.Response.StatusCode = status;
-                    ctx.Response.ContentType = "application/json";
-                    ctx.Response.ContentLength64 = bytes.Length;
-                    try
-                    {
-                        // Counted once it has gone out whole: a launcher that gave up on the request
-                        // (its own store made the answer pointless) has closed the connection by then.
-                        if (status == 200 && path.EndsWith("/plans") && ctx.Request.HttpMethod == "GET") await Task.Delay(150);
-                        await ctx.Response.OutputStream.WriteAsync(bytes);
-                        ctx.Response.Close();
-                        if (status == 200 && path.EndsWith("/plans") && ctx.Request.HttpMethod == "GET") FakeWorld.NotePlansDelivered(bytes.Length);
-                    }
-                    catch { }
-                    Log($"server {ctx.Request.HttpMethod} /{path}{ctx.Request.Url.Query} -> {status}");
-                });
-            }
-        });
-    }
-
     // ── pumping and rendering ────────────────────────────────────────────────
 
     public static void Pump(int ms)
@@ -184,15 +139,67 @@ public static class Program
     /// <summary>Renders an element to a PNG at <paramref name="scale"/> times its size.</summary>
     public static void Shoot(FrameworkElement element, string name, double scale = 2)
     {
+        ShootOnce(element, name, scale);
+        ScenarioProbe.InEachState(element, state => ShootOnce(element, $"{name}.{state}", scale));
+    }
+
+    /// <summary>Puts a control into a state that only a mouse or a keyboard brings about, or out of it.</summary>
+    public static void Put(FrameworkElement on, string state, bool now)
+    {
+        void Set(Type owner, string key) => on.SetValue((DependencyPropertyKey)owner.GetField(key + "PropertyKey",
+            System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public)!.GetValue(null)!, now);
+        if (state is "hover" or "pressed")
+        {
+            // As WPF does it: the flag behind the property, the property, then the event.
+            typeof(UIElement).GetMethod("WriteFlag", Hidden)!.Invoke(on, [Enum.Parse(typeof(UIElement).Assembly.GetType("System.Windows.CoreFlags")!, "IsMouseOverCache"), now]);
+            Set(typeof(UIElement), "IsMouseOver");
+            on.RaiseEvent(new MouseEventArgs(Mouse.PrimaryDevice, Environment.TickCount) { RoutedEvent = now ? Mouse.MouseEnterEvent : Mouse.MouseLeaveEvent });
+        }
+        if (state == "pressed" && on is ButtonBase) Set(typeof(ButtonBase), "IsPressed");
+        if (state == "pressed" && on is MenuItem) Set(typeof(MenuItem), "IsPressed");
+        if (state != "focus" || on is not Control { Focusable: true }) return;
+        foreach (var key in new[] { "IsFocused", "IsKeyboardFocused", "IsKeyboardFocusWithin" }) Set(typeof(UIElement), key);
+    }
+
+    private static void ShootOnce(FrameworkElement element, string name, double scale)
+    {
+        var web = CoverWebViews(element);
+        ScenarioProbe.Write(element);
+        ScenarioProbe.WriteTree(element, Path.Combine(_out, name + ".tree"));
         var w = (int)Math.Ceiling(element.ActualWidth * scale);
         var h = (int)Math.Ceiling(element.ActualHeight * scale);
-        var rtb = new RenderTargetBitmap(w, h, 96 * scale, 96 * scale, PixelFormats.Pbgra32);
+        // Render draws an element where it stands in its parent, margin included, so the picture is taken larger and cut.
+        var at = VisualTreeHelper.GetOffset(element);
+        int x = Math.Max(0, (int)Math.Round(at.X * scale)), y = Math.Max(0, (int)Math.Round(at.Y * scale));
+        if (element is Window) x = y = 0;
+        var rtb = new RenderTargetBitmap(w + x, h + y, 96 * scale, 96 * scale, PixelFormats.Pbgra32);
         rtb.Render(element);
         var enc = new PngBitmapEncoder();
-        enc.Frames.Add(BitmapFrame.Create(rtb));
+        enc.Frames.Add(BitmapFrame.Create(x + y > 0 ? new CroppedBitmap(rtb, new Int32Rect(x, y, w, h)) : rtb));
         var path = Path.Combine(_out, name + ".png");
         using (var fs = File.Create(path)) enc.Save(fs);
         Log($"shot {path} {w}x{h}");
+        foreach (var view in web) Cover(view, false);
+    }
+
+    private const System.Reflection.BindingFlags Hidden = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+    private static void Cover(RichDescriptionView view, bool on) => typeof(RichDescriptionView).GetMethod("OnOverlayChanged", Hidden)!.Invoke(view, [on]);
+
+    /// <summary>A web view is a window of its own and stays out of a picture. The descriptions keep a picture of what they show for the
+    /// launcher's own cards; it is taken anew here and shown while the shot is made.</summary>
+    private static List<RichDescriptionView> CoverWebViews(FrameworkElement element)
+    {
+        var views = Find<RichDescriptionView>(element).Where(v => v is { IsVisible: true, ActualWidth: > 0, ActualHeight: > 0 }).ToList();
+        foreach (var view in views)
+        {
+            if (Find<Image>(view).FirstOrDefault() is { Visibility: Visibility.Visible }) continue;
+            if (typeof(RichDescriptionView).GetMethod("CaptureSnapshotAsync", Hidden)!.Invoke(view, null) is not Task taking) continue;
+            for (var i = 0; i < 40 && !taking.IsCompleted; i++) Pump(50);
+            if (!taking.IsCompleted) Log("a description would not be photographed");
+            Cover(view, true);
+        }
+        if (views.Count > 0) Pump(60);
+        return views;
     }
 
     public static MainWindow MakeShell(double w, double h)
@@ -209,6 +216,55 @@ public static class Program
     {
         if (root.FindName(name) is ButtonBase b) b.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, b));
         else Log("no button " + name);
+    }
+
+    /// <summary>The menu opened last.</summary>
+    public static ContextMenu? LastMenu;
+
+    /// <summary>A right click on an element: what the page does with it, then the menu the element or the nearest one above it carries.</summary>
+    public static void RightClick(FrameworkElement on)
+    {
+        var handled = false;
+        foreach (var what in new[] { Mouse.PreviewMouseDownEvent, Mouse.MouseDownEvent, Mouse.PreviewMouseUpEvent, Mouse.MouseUpEvent })
+        {
+            var e = new MouseButtonEventArgs(Mouse.PrimaryDevice, Environment.TickCount, MouseButton.Right) { RoutedEvent = what, Source = on };
+            on.RaiseEvent(e);
+            handled |= e.Handled;
+        }
+        if (LastMenu is { IsOpen: true }) return;
+        for (DependencyObject? at = on; at is not null; at = VisualTreeHelper.GetParent(at))
+        {
+            if (at is not FrameworkElement owner) continue;
+            var opening = (ContextMenuEventArgs)Activator.CreateInstance(typeof(ContextMenuEventArgs), Hidden, null, [on, true], null)!;
+            opening.RoutedEvent = FrameworkElement.ContextMenuOpeningEvent;
+            if (at == on) { on.RaiseEvent(opening); if (opening.Handled || LastMenu is { IsOpen: true }) return; }
+            if (owner.ContextMenu is not { } menu) continue;
+            if (!ContextMenuService.GetIsEnabled(owner) || !owner.IsEnabled && !ContextMenuService.GetShowOnDisabled(owner)) return;
+            menu.PlacementTarget = owner;
+            menu.IsOpen = true;
+            return;
+        }
+    }
+
+    /// <summary>A key as the scenarios hand it to a page's own handler, or raise it.</summary>
+    public static System.Windows.Input.KeyEventArgs KeyArgs(Visual on, System.Windows.Input.Key key, bool preview = false) =>
+        new(System.Windows.Input.Keyboard.PrimaryDevice, PresentationSource.FromVisual(on)!, 0, key)
+        { RoutedEvent = preview ? System.Windows.Input.Keyboard.PreviewKeyDownEvent : System.Windows.Input.Keyboard.KeyDownEvent };
+
+    /// <summary>The left button coming up, for a page's own handler.</summary>
+    public static System.Windows.Input.MouseButtonEventArgs LeftUp() =>
+        new(System.Windows.Input.Mouse.PrimaryDevice, 0, System.Windows.Input.MouseButton.Left) { RoutedEvent = UIElement.MouseLeftButtonUpEvent };
+
+    /// <summary>A JPEG whose EXIF orientation says how it must be turned to be seen upright.</summary>
+    public static void SaveJpeg(byte[] bgra, int w, int h, ushort orientation, string path)
+    {
+        var bmp = BitmapSource.Create(w, h, 96, 96, PixelFormats.Bgra32, null, bgra, w * 4);
+        var meta = new BitmapMetadata("jpg");
+        meta.SetQuery("/app1/ifd/{ushort=274}", orientation);
+        var encoder = new JpegBitmapEncoder();
+        encoder.Frames.Add(BitmapFrame.Create(bmp, null, meta, null));
+        using var fs = File.Create(path);
+        encoder.Save(fs);
     }
 
     public static IEnumerable<T> Find<T>(DependencyObject root) where T : DependencyObject

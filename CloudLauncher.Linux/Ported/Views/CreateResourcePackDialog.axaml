@@ -1,0 +1,40 @@
+<!-- Ported from CloudLauncher/Views/CreateResourcePackDialog.xaml by tools/linux-port. Do not edit: change that file and run the tool. -->
+<ww:Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" x:CompileBindings="False" x:Class="CloudLauncher.Views.CreateResourcePackDialog" Title="Create resource pack" Width="520" Height="480" WindowStartupLocation="CenterOwner" Background="{DynamicResource Surface0Brush}" Foreground="{DynamicResource TextPrimaryBrush}">
+    <w:Grid Margin="22">
+        <w:Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </w:Grid.RowDefinitions>
+
+        <w:StackPanel Grid.Row="0" Margin="0,0,0,16">
+            <w:TextBlock Theme="{StaticResource H2}" Text="Create a resource pack" />
+            <w:TextBlock Theme="{StaticResource Muted}" Text="Set up the project shell - you can upload zip versions after it is created." />
+        </w:StackPanel>
+
+        <w:StackPanel Grid.Row="1">
+            <w:TextBlock Theme="{StaticResource Caption}" Text="Name" Margin="0,0,0,4" />
+            <TextBox x:Name="NameBox" Margin="0,0,0,12" c:On.TextChanged="OnFormTextChanged" />
+
+            <w:TextBlock Theme="{StaticResource Caption}" Text="Summary" Margin="0,0,0,4" />
+            <TextBox x:Name="SummaryBox" Margin="0,0,0,12" ToolTip.Tip="One-line description" c:On.TextChanged="OnFormTextChanged" />
+
+            <w:TextBlock Theme="{StaticResource Caption}" Text="Visibility" Margin="0,0,0,4" />
+            <ComboBox x:Name="VisibilityBox" Margin="0,0,0,12" c:On.SelectionChanged="OnFormSelectionChanged" SelectedIndex="0">
+                <ComboBoxItem Content="Private" />
+                <ComboBoxItem Content="Team" />
+                <ComboBoxItem Content="Public" />
+            </ComboBox>
+
+            <w:TextBlock Theme="{StaticResource Caption}" Text="Initial MC version" Margin="0,0,0,4" />
+            <ComboBox x:Name="McVersionBox" Margin="0,0,0,12" ToolTip.Tip="Pick the Minecraft version this resource pack supports" c:On.SelectionChanged="OnFormSelectionChanged" />
+
+            <w:TextBlock x:Name="StatusLabel" Theme="{StaticResource Caption}" Margin="0,14,0,0" />
+        </w:StackPanel>
+
+        <w:StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+            <Button Content="Cancel" c:On.Click="OnCancel" Margin="0,0,8,0" Padding="14,5" />
+            <Button x:Name="CreateButton" Content="Create" Theme="{StaticResource AccentButton}" c:On.Click="OnCreate" Padding="14,5" IsEnabled="False" IsDefault="True" />
+        </w:StackPanel>
+    </w:Grid>
+</ww:Window>

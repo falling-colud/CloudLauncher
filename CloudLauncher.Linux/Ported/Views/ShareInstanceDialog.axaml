@@ -1,0 +1,93 @@
+<!-- Ported from CloudLauncher/Views/ShareInstanceDialog.xaml by tools/linux-port. Do not edit: change that file and run the tool. -->
+<w:UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" xmlns:slate="using:CloudLauncher.Controls" xmlns:v="using:CloudLauncher.Views" x:CompileBindings="False" x:Class="CloudLauncher.Views.ShareInstanceDialog">
+    <w:UserControl.Resources>
+        <v:NotEmptyToVisibilityConverter x:Key="NotEmptyVis" />
+    </w:UserControl.Resources>
+
+    
+    <slate:SlateBorder Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1" CornerRadius="12" Padding="22" Width="560" Height="580">
+        <slate:SlateBorder.Effect>
+            <DropShadowDirectionEffect Color="#000000" Opacity="0.55" BlurRadius="28" ShadowDepth="6" />
+        </slate:SlateBorder.Effect>
+        <w:DockPanel>
+            <w:StackPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+                <w:TextBlock Text="Share an instance" Theme="{StaticResource H2}" />
+                <w:TextBlock Theme="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,4,0,0" Text="Pick the one you want other people to have. The next screen is its Share &amp; sync tab, where you invite them, copy a link and choose what they may do." />
+            </w:StackPanel>
+
+            
+            <slate:SlateBorder x:Name="SearchBar" DockPanel.Dock="Top" c:El.Visibility="Collapsed" Background="{DynamicResource Surface1Brush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" MinHeight="34" Margin="0,0,0,10">
+                <w:Grid>
+                    <w:Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </w:Grid.ColumnDefinitions>
+                    <w:TextBlock Grid.Column="0" Text="" FontFamily="{DynamicResource IconFont}" FontSize="13" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="11,0,8,0" />
+                    <w:Grid Grid.Column="1">
+                        <w:TextBlock x:Name="SearchPlaceholder" IsHitTestVisible="False" Text="Search by name, Minecraft version or loader..." Foreground="{DynamicResource TextTertiaryBrush}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                        <TextBox x:Name="Search" Background="Transparent" BorderThickness="0" VerticalAlignment="Center" Margin="0,0,10,0" c:On.TextChanged="OnSearch" c:On.GotKeyboardFocus="OnSearchFocus" c:On.LostKeyboardFocus="OnSearchFocus">
+                            <TextBox.Template>
+                                <ControlTemplate TargetType="TextBox">
+                                    <ScrollViewer VerticalAlignment="Center" x:Name="PART_ScrollViewer" Padding="{TemplateBinding Padding}" HorizontalScrollBarVisibility="{TemplateBinding (ScrollViewer.HorizontalScrollBarVisibility)}" VerticalScrollBarVisibility="{TemplateBinding (ScrollViewer.VerticalScrollBarVisibility)}"><c:TextLines x:Name="PART_TextPresenter" Margin="2,0" CaretIndex="{TemplateBinding CaretIndex}" SelectionStart="{TemplateBinding SelectionStart}" SelectionEnd="{TemplateBinding SelectionEnd}" TextAlignment="{TemplateBinding TextAlignment}" TextWrapping="{TemplateBinding TextWrapping}" LineHeight="{TemplateBinding LineHeight}" LetterSpacing="{TemplateBinding LetterSpacing}" PasswordChar="{TemplateBinding PasswordChar}" RevealPassword="{TemplateBinding RevealPassword}" SelectionBrush="{TemplateBinding SelectionBrush, Converter={x:Static c:Half.Text}}" SelectionForegroundBrush="{TemplateBinding SelectionForegroundBrush}" CaretBrush="{TemplateBinding CaretBrush}" Text="{TemplateBinding Text, Mode=TwoWay}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" /></ScrollViewer>
+                                </ControlTemplate>
+                            </TextBox.Template>
+                        </TextBox>
+                    </w:Grid>
+                </w:Grid>
+            </slate:SlateBorder>
+
+            <w:Grid DockPanel.Dock="Bottom" Margin="0,12,0,0">
+                <w:StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Content="Cancel" Theme="{StaticResource SubtleButton}" MinWidth="92" Margin="0,0,8,0" c:On.Click="OnCancel" />
+                    <Button x:Name="AcceptButton" Content="Share it" Theme="{StaticResource AccentButton}" MinWidth="150" IsEnabled="False" c:On.Click="OnAccept" />
+                </w:StackPanel>
+            </w:Grid>
+
+            
+            <w:TextBlock x:Name="SelectionNote" DockPanel.Dock="Bottom" Theme="{StaticResource Caption}" TextWrapping="Wrap" Height="48" Margin="0,10,0,0" />
+
+            
+            <w:TextBlock x:Name="ExcludedNote" DockPanel.Dock="Bottom" Theme="{StaticResource Caption}" Foreground="{DynamicResource TextTertiaryBrush}" TextWrapping="Wrap" Margin="0,10,0,0" c:El.Visibility="Collapsed" />
+
+            <slate:SlateBorder Background="{DynamicResource Surface1Brush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6">
+                <w:Grid>
+                    <ListBox x:Name="List" Background="Transparent" BorderThickness="0" c:On.SelectionChanged="OnSelectionChanged" c:On.MouseDoubleClick="OnListDoubleClick" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                        <ListBox.ItemContainerTheme><ControlTheme TargetType="ListBoxItem" BasedOn="{StaticResource System.ListBoxItem}">
+<Setter Property="HorizontalContentAlignment" Value="Stretch" />
+</ControlTheme></ListBox.ItemContainerTheme>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <w:Grid Margin="2,3">
+                                    <w:Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </w:Grid.ColumnDefinitions>
+
+                                    <slate:SlateBorder Grid.Column="0" Width="28" Height="28" CornerRadius="6" Background="{c:Res Surface3Brush}" BorderBrush="{c:Res BorderBrush}" BorderThickness="1" Margin="0,0,10,0" VerticalAlignment="Center">
+                                        <w:TextBlock Text="{Binding Initial}" FontWeight="SemiBold" FontSize="12" Foreground="{c:Res TextSecondaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </slate:SlateBorder>
+
+                                    <w:StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,8,0">
+                                        <w:TextBlock Text="{Binding Name}" Foreground="{c:Res TextPrimaryBrush}" TextTrimming="CharacterEllipsis" />
+                                        <w:TextBlock Text="{Binding SubLine}" Theme="{StaticResource Caption}" TextTrimming="CharacterEllipsis" />
+                                    </w:StackPanel>
+
+                                    <slate:SlateBorder Grid.Column="2" Theme="{StaticResource Pill}" c:El.Visibility="{Binding StateTag, Converter={StaticResource NotEmptyVis}}">
+                                        <w:TextBlock Text="{Binding StateTag}" Theme="{StaticResource PillText}" />
+                                    </slate:SlateBorder>
+                                </w:Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+
+                    
+                    <w:StackPanel x:Name="NotePanel" VerticalAlignment="Center" Margin="26,0" c:El.Visibility="Collapsed">
+                        <w:TextBlock x:Name="NoteTitle" Theme="{StaticResource Body}" TextWrapping="Wrap" TextAlignment="Center" />
+                        <w:TextBlock x:Name="NoteBody" Theme="{StaticResource Caption}" TextWrapping="Wrap" TextAlignment="Center" Margin="0,6,0,0" />
+                    </w:StackPanel>
+                </w:Grid>
+            </slate:SlateBorder>
+        </w:DockPanel>
+    </slate:SlateBorder>
+</w:UserControl>

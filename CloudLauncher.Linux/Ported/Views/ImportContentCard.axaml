@@ -1,0 +1,245 @@
+<!-- Ported from CloudLauncher/Views/ImportContentCard.xaml by tools/linux-port. Do not edit: change that file and run the tool. -->
+<w:UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" xmlns:slate="using:CloudLauncher.Controls" xmlns:anim="using:CloudLauncher.Animations" x:CompileBindings="False" x:Class="CloudLauncher.Views.ImportContentCard">
+    <w:UserControl.Resources>
+        
+        <DataTemplate x:Key="ImportTargetTemplate">
+            <CheckBox Margin="0,3" IsChecked="{Binding IsChecked, Mode=TwoWay}" IsEnabled="{Binding CanTake}" ToolTip.Tip="{Binding Hint}" ToolTip.ShowOnDisabled="True" c:On.Checked="OnTargetTicked" c:On.Unchecked="OnTargetTicked">
+                <w:StackPanel>
+                    <w:TextBlock Text="{Binding Name}" />
+                    <w:TextBlock Text="{Binding Note}" Theme="{StaticResource Caption}" />
+                </w:StackPanel>
+            </CheckBox>
+        </DataTemplate>
+    </w:UserControl.Resources>
+
+    <slate:SlateBorder Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1" CornerRadius="12" Padding="22">
+        <slate:SlateBorder.Effect>
+            <DropShadowDirectionEffect Color="#000000" Opacity="0.55" BlurRadius="28" ShadowDepth="6" />
+        </slate:SlateBorder.Effect>
+
+        <w:DockPanel>
+            <w:StackPanel DockPanel.Dock="Top" Margin="0,0,0,14">
+                <w:DockPanel>
+                    <w:TextBlock x:Name="StepLabel" DockPanel.Dock="Right" Theme="{StaticResource Caption}" VerticalAlignment="Center" />
+                    <w:TextBlock x:Name="TitleLabel" Theme="{StaticResource H2}" Text="Import" />
+                </w:DockPanel>
+                <w:TextBlock x:Name="SubtitleLabel" Theme="{StaticResource Muted}" TextWrapping="Wrap" />
+            </w:StackPanel>
+
+            
+            <w:Grid DockPanel.Dock="Bottom" Margin="0,14,0,0">
+                <w:Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </w:Grid.ColumnDefinitions>
+
+                <Button x:Name="BackButton" Grid.Column="0" Content="Back" Padding="14,5" Margin="0,0,12,0" c:On.Click="OnBack" c:El.Visibility="Collapsed" />
+
+                <w:TextBlock x:Name="StatusLabel" Grid.Column="1" Theme="{StaticResource Caption}" VerticalAlignment="Center" TextWrapping="Wrap" />
+
+                <w:StackPanel Grid.Column="2" Orientation="Horizontal">
+                    <Button x:Name="CancelButton" Content="Cancel" c:On.Click="OnCancel" Margin="0,0,8,0" Padding="14,5" />
+                    
+                    <Button x:Name="PublishJumpButton" Content="Publish it online..." c:On.Click="OnPublishJump" Margin="0,0,8,0" Padding="14,5" c:El.Visibility="Collapsed" ToolTip.ShowOnDisabled="True" />
+                    <Button x:Name="NextButton" Content="Next" Theme="{StaticResource AccentButton}" c:On.Click="OnNext" ToolTip.ShowOnDisabled="True" />
+                </w:StackPanel>
+            </w:Grid>
+
+            
+            <w:Grid>
+
+                
+                <w:Grid x:Name="FileStep">
+                    <w:Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </w:Grid.RowDefinitions>
+
+                    <slate:SlateBorder Grid.Row="0" Background="{DynamicResource Surface1Brush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="16" DragDrop.AllowDrop="True" c:On.DragOver="OnDropZoneDragOver" c:On.Drop="OnDropZoneDrop">
+                        <w:StackPanel>
+                            <w:StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="18" VerticalAlignment="Center" Margin="0,0,10,0" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <w:StackPanel VerticalAlignment="Center">
+                                    <w:TextBlock x:Name="FileNameLabel" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Text="Nothing chosen yet" />
+                                    <w:TextBlock x:Name="FileMetaLabel" Theme="{StaticResource Caption}" />
+                                </w:StackPanel>
+                            </w:StackPanel>
+
+                            <w:StackPanel Orientation="Horizontal">
+                                <Button x:Name="PickFileButton" Content="Choose a file..." Padding="12,5" Margin="0,0,8,0" c:On.Click="OnPickFile" />
+                                
+                                <Button x:Name="PickFolderButton" Content="Choose a folder..." Padding="12,5" c:On.Click="OnPickFolder" c:El.Visibility="Collapsed" />
+                            </w:StackPanel>
+                        </w:StackPanel>
+                    </slate:SlateBorder>
+
+                    <w:StackPanel Grid.Row="1" Margin="0,12,0,0">
+                        
+                        <w:TextBlock x:Name="FileWarning" Theme="{StaticResource Caption}" Foreground="{DynamicResource DangerBrush}" TextWrapping="Wrap" c:El.Visibility="Collapsed" />
+                        <w:TextBlock x:Name="FileHint" Theme="{StaticResource Caption}" Foreground="{DynamicResource TextTertiaryBrush}" TextWrapping="Wrap" Margin="0,6,0,0" />
+                    </w:StackPanel>
+                </w:Grid>
+
+                
+                <w:Grid x:Name="WhereStep" c:El.Visibility="Collapsed">
+                    <w:Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </w:Grid.RowDefinitions>
+
+                    
+                    <w:StackPanel Grid.Row="0">
+                    <slate:SlateBorder Background="{DynamicResource Surface1Brush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,0,10">
+                        <CheckBox x:Name="LibraryOnlyBox" ToolTip.ShowOnDisabled="True" c:On.Checked="OnLibraryOnlyChanged" c:On.Unchecked="OnLibraryOnlyChanged">
+                            <w:StackPanel>
+                                <w:TextBlock Text="Do not put it in an instance yet" />
+                                <w:TextBlock x:Name="LibraryOnlyNote" Theme="{StaticResource Caption}" TextWrapping="Wrap" />
+                            </w:StackPanel>
+                        </CheckBox>
+                    </slate:SlateBorder>
+                    
+                    <slate:SlateBorder x:Name="AlwaysOnCard" Background="{DynamicResource Surface1Brush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,0,10" c:El.Visibility="Collapsed">
+                        <w:StackPanel>
+                            <CheckBox x:Name="AlwaysOnBox" Content="Always on, where the instance has a mod for it" c:On.Checked="OnTargetTicked" c:On.Unchecked="OnTargetTicked" />
+                            <w:TextBlock x:Name="AlwaysOnNote" Theme="{StaticResource Caption}" TextWrapping="Wrap" Margin="24,4,0,0" />
+                        </w:StackPanel>
+                    </slate:SlateBorder>
+                    </w:StackPanel>
+
+                    <slate:SlateBorder Grid.Row="1" Background="{DynamicResource Surface1Brush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="8" Padding="12">
+                        <w:Grid>
+                            <ScrollViewer VerticalScrollBarVisibility="Auto" anim:Animate.SmoothScroll="True">
+                                <ItemsControl x:Name="TargetList" ItemTemplate="{StaticResource ImportTargetTemplate}" />
+                            </ScrollViewer>
+                            <w:TextBlock x:Name="TargetListNote" Theme="{StaticResource Caption}" TextWrapping="Wrap" TextAlignment="Center" MaxWidth="420" VerticalAlignment="Center" HorizontalAlignment="Center" c:El.Visibility="Collapsed" />
+                        </w:Grid>
+                    </slate:SlateBorder>
+
+                    <w:DockPanel Grid.Row="2" Margin="0,10,0,0">
+                        <w:TextBlock x:Name="TargetCountLabel" DockPanel.Dock="Right" Theme="{StaticResource Caption}" VerticalAlignment="Center" />
+                        <w:StackPanel Orientation="Horizontal">
+                            <Button x:Name="SelectAllTargets" Content="Select all" Padding="10,4" Margin="0,0,6,0" c:On.Click="OnSelectAllTargets" />
+                            <Button x:Name="SelectNoTargets" Content="Clear" Padding="10,4" c:On.Click="OnSelectNoTargets" />
+                        </w:StackPanel>
+                    </w:DockPanel>
+                </w:Grid>
+
+                
+                <w:Grid x:Name="PublishStep" c:El.Visibility="Collapsed">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" anim:Animate.SmoothScroll="True">
+                        <w:StackPanel Margin="0,0,4,0">
+                            
+                            <w:TextBlock x:Name="HostBlockedNote" Theme="{StaticResource Caption}" Foreground="{DynamicResource TextTertiaryBrush}" TextWrapping="Wrap" Margin="0,0,0,10" c:El.Visibility="Collapsed" />
+
+                            <Expander x:Name="HostExpander" IsExpanded="False" Header="Also publish this to CloudLauncher" c:On.Expanded="OnHostExpansionChanged" c:On.Collapsed="OnHostExpansionChanged" ToolTip.ShowOnDisabled="True">
+                                <w:StackPanel Margin="0,10,0,0">
+                                    <w:TextBlock Theme="{StaticResource Caption}" Foreground="{DynamicResource TextTertiaryBrush}" TextWrapping="Wrap" Margin="0,0,0,10" Text="Close this box again to import without publishing anything." />
+
+                                    <w:Grid>
+                                        <w:Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </w:Grid.ColumnDefinitions>
+
+                                        <w:StackPanel Grid.Column="0" Margin="0,0,12,0">
+                                            <w:TextBlock Text="Name" Theme="{StaticResource Caption}" Margin="0,0,0,4" />
+                                            <TextBox x:Name="HostNameBox" MaxLength="128" Margin="0,0,0,10" c:On.TextChanged="OnHostFormChanged" />
+
+                                            <w:TextBlock Text="One-line summary" Theme="{StaticResource Caption}" Margin="0,0,0,4" />
+                                            <TextBox x:Name="HostSummaryBox" MaxLength="512" Margin="0,0,0,10" c:On.TextChanged="OnHostFormChanged" ToolTip.Tip="What the browse list shows under the name" />
+                                        </w:StackPanel>
+
+                                        <w:StackPanel Grid.Column="1" Width="230">
+                                            <w:TextBlock Text="Who can see it" Theme="{StaticResource Caption}" Margin="0,0,0,4" />
+                                            <ComboBox x:Name="HostVisibilityBox" Margin="0,0,0,10" />
+
+                                            <w:TextBlock x:Name="HostMcLabel" Text="Minecraft versions" Theme="{StaticResource Caption}" Margin="0,0,0,4" />
+                                            <TextBox x:Name="HostMcBox" MaxLength="512" c:On.TextChanged="OnHostFormChanged" ToolTip.Tip="Comma-separated, e.g. 1.21.1, 1.21 - it decides which instances are offered this" />
+                                        </w:StackPanel>
+                                    </w:Grid>
+
+                                    <w:TextBlock Text="Description" Theme="{StaticResource Caption}" Margin="0,10,0,4" />
+                                    <TextBox x:Name="HostDescriptionBox" MaxLength="4096" AcceptsReturn="True" TextWrapping="Wrap" ScrollViewer.VerticalScrollBarVisibility="Auto" MinHeight="60" MaxHeight="120" Margin="0,0,0,10" ToolTip.Tip="The long text on its page - Markdown is rendered" />
+
+                                    <w:StackPanel x:Name="HostLoaderPanel" c:El.Visibility="Collapsed">
+                                        <w:TextBlock Text="Loaders" Theme="{StaticResource Caption}" Margin="0,0,0,4" />
+                                        <w:StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                            <CheckBox x:Name="LoaderFabric" Content="fabric" Margin="0,0,12,0" c:On.Checked="OnLoaderChanged" c:On.Unchecked="OnLoaderChanged" />
+                                            <CheckBox x:Name="LoaderForge" Content="forge" Margin="0,0,12,0" c:On.Checked="OnLoaderChanged" c:On.Unchecked="OnLoaderChanged" />
+                                            <CheckBox x:Name="LoaderNeoForge" Content="neoforge" Margin="0,0,12,0" c:On.Checked="OnLoaderChanged" c:On.Unchecked="OnLoaderChanged" />
+                                            <CheckBox x:Name="LoaderQuilt" Content="quilt" c:On.Checked="OnLoaderChanged" c:On.Unchecked="OnLoaderChanged" />
+                                        </w:StackPanel>
+                                    </w:StackPanel>
+
+                                    
+                                    <w:Grid x:Name="HostBundlePanel" c:El.Visibility="Collapsed" Margin="0,0,0,10">
+                                        <w:Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </w:Grid.ColumnDefinitions>
+                                        <w:StackPanel Grid.Column="0" Margin="0,0,12,0">
+                                            <w:TextBlock Text="Published as" Theme="{StaticResource Caption}" Margin="0,0,0,4" />
+                                            <ComboBox x:Name="HostBundleKindBox" c:On.SelectionChanged="OnBundleKindChanged" ToolTip.Tip="Only what gets published changes - the copy that goes into your instances follows the page you started from" />
+                                        </w:StackPanel>
+                                        <w:StackPanel Grid.Column="1" Width="230">
+                                            <w:TextBlock Text="Unpacks into" Theme="{StaticResource Caption}" Margin="0,0,0,4" />
+                                            <TextBox x:Name="HostRootBox" MaxLength="128" c:On.TextChanged="OnHostFormChanged" ToolTip.Tip="A folder inside the instance, e.g. config or kubejs. Never an absolute path." />
+                                        </w:StackPanel>
+                                    </w:Grid>
+
+                                    <w:Grid>
+                                        <w:Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </w:Grid.ColumnDefinitions>
+                                        <w:StackPanel Grid.Column="0" Margin="0,0,12,0">
+                                            <w:TextBlock Text="Version" Theme="{StaticResource Caption}" Margin="0,0,0,4" />
+                                            <TextBox x:Name="HostVersionBox" MaxLength="64" Margin="0,0,0,10" c:On.TextChanged="OnHostFormChanged" ToolTip.Tip="What collaborators see in the version list, e.g. 1.2.0" />
+                                        </w:StackPanel>
+                                        <w:StackPanel x:Name="HostChannelPanel" Grid.Column="1" Width="230">
+                                            <w:TextBlock Text="Release channel" Theme="{StaticResource Caption}" Margin="0,0,0,4" />
+                                            <ComboBox x:Name="HostChannelBox" Margin="0,0,0,10" ToolTip.Tip="Beta and alpha are still downloadable - the label is how somebody knows what they are taking" SelectedIndex="0">
+                                                <ComboBoxItem Content="release" />
+                                                <ComboBoxItem Content="beta" />
+                                                <ComboBoxItem Content="alpha" />
+                                            </ComboBox>
+                                        </w:StackPanel>
+                                    </w:Grid>
+
+                                    <w:TextBlock Text="What changed" Theme="{StaticResource Caption}" Margin="0,0,0,4" />
+                                    <TextBox x:Name="HostChangelogBox" AcceptsReturn="True" TextWrapping="Wrap" ScrollViewer.VerticalScrollBarVisibility="Auto" MinHeight="60" MaxLength="4096" ToolTip.Tip="Optional, but it is the only thing that tells somebody whether to take this version" />
+
+                                    <w:TextBlock x:Name="HostError" Theme="{StaticResource ErrorText}" Margin="0,8,0,0" TextWrapping="Wrap" c:El.Visibility="Collapsed" />
+                                </w:StackPanel>
+                            </Expander>
+                        </w:StackPanel>
+                    </ScrollViewer>
+                </w:Grid>
+
+                
+                <w:Grid x:Name="RunStep" c:El.Visibility="Collapsed">
+                    <w:Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </w:Grid.RowDefinitions>
+
+                    <w:StackPanel Grid.Row="0">
+                        <ProgressBar x:Name="RunBar" Height="4" IsIndeterminate="True" Margin="0,4,0,12" />
+                        <w:TextBlock x:Name="RunLog" Theme="{StaticResource Caption}" TextWrapping="Wrap" />
+                    </w:StackPanel>
+
+                    <slate:SlateBorder Grid.Row="1" Background="{DynamicResource Surface1Brush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="8" Padding="14" Margin="0,12,0,0" VerticalAlignment="Top">
+                        <w:StackPanel>
+                            <w:TextBlock Text="What happened" Theme="{StaticResource H3}" Margin="0,0,0,6" />
+                            
+                            <w:TextBlock x:Name="ReceiptLabel" TextWrapping="Wrap" />
+                            <w:TextBlock x:Name="ReceiptExtra" Theme="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,6,0,0" c:El.Visibility="Collapsed" />
+                        </w:StackPanel>
+                    </slate:SlateBorder>
+                </w:Grid>
+            </w:Grid>
+        </w:DockPanel>
+    </slate:SlateBorder>
+</w:UserControl>

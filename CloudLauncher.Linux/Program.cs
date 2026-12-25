@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Threading;
 using CloudLauncher.Services;
+using CloudLauncher.Wpf;
 
 namespace CloudLauncher;
 
@@ -10,10 +11,13 @@ public static class Program
     public static int Main(string[] args)
     {
         AppDomain.CurrentDomain.UnhandledException += (_, e) =>
-            AppLog.Log("crash", "Unhandled: " + e.ExceptionObject);
+        {
+            if (e.ExceptionObject is Exception ex) AppLog.LogError("AppDomain", ex);
+            AppLog.Flush();
+        };
         TaskScheduler.UnobservedTaskException += (_, e) =>
         {
-            AppLog.Log("crash", "Unobserved task: " + e.Exception);
+            AppLog.LogError("Task", e.Exception);
             e.SetObserved();
         };
 
@@ -22,9 +26,12 @@ public static class Program
             Console.WriteLine($"CloudLauncher {AppVersion.CurrentString} (Linux)");
             return 0;
         }
+        if (args.Contains("--update")) return LinuxUpdater.UpdateWithoutWindow();
 
         // One launcher per profile: a second start shows the first and leaves.
         if (!LinuxSingleInstance.Claim()) return 0;
+        if (StartGuard.Replaced()) return 0;
+        StartGuard.Begin();
 
         // The shared services raise their events on the UI thread through these.
         UiThread.Post = action => Dispatcher.UIThread.Post(action);
@@ -43,6 +50,6 @@ public static class Program
             .UsePlatformDetect()
             // The window class the desktop entry names (StartupWMClass), so docks group the window with it.
             .With(new X11PlatformOptions { WmClass = "cloudlauncher" })
-            .WithInterFont()
+            .WithLauncherFonts()
             .LogToTrace();
 }

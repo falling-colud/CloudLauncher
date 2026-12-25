@@ -1,0 +1,47 @@
+<!-- Ported from CloudLauncher/Views/ServerConsoleSetupDialog.xaml by tools/linux-port. Do not edit: change that file and run the tool. -->
+<w:UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" xmlns:slate="using:CloudLauncher.Controls" x:CompileBindings="False" x:Class="CloudLauncher.Views.ServerConsoleSetupDialog">
+    <slate:SlateBorder Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1" CornerRadius="12" Padding="22" Width="500">
+        <slate:SlateBorder.Effect>
+            <DropShadowDirectionEffect Color="#000000" Opacity="0.55" BlurRadius="28" ShadowDepth="6" />
+        </slate:SlateBorder.Effect>
+        <w:StackPanel>
+            <w:TextBlock x:Name="TitleLabel" Theme="{StaticResource H2}" Text="Console settings" />
+            <w:TextBlock x:Name="SubLabel" Theme="{StaticResource Muted}" Margin="0,2,0,16" TextWrapping="Wrap" Text="Connects to the server's RCON port so you can run commands from here." />
+
+            <w:TextBlock Text="Label (optional)" Theme="{StaticResource Caption}" Margin="0,0,0,4" />
+            <TextBox x:Name="LabelBox" Padding="8,6" Margin="0,0,0,14" ToolTip.Tip="What to call this server in the launcher. Blank uses the name from the server list." />
+
+            <w:Grid Margin="0,0,0,14">
+                <w:Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </w:Grid.ColumnDefinitions>
+                <w:StackPanel Grid.Column="0" Margin="0,0,10,0">
+                    <w:TextBlock Text="RCON host" Theme="{StaticResource Caption}" Margin="0,0,0,4" />
+                    <TextBox x:Name="HostBox" Padding="8,6" ToolTip.Tip="Leave blank to use the same host as the game address. Set it when RCON is only reachable on another address, e.g. through an SSH tunnel on localhost." />
+                </w:StackPanel>
+                <w:StackPanel Grid.Column="1" Width="110">
+                    <w:TextBlock Text="RCON port" Theme="{StaticResource Caption}" Margin="0,0,0,4" />
+                    <TextBox x:Name="PortBox" Padding="8,6" ToolTip.Tip="server.properties &gt; rcon.port. The default is 25575." />
+                </w:StackPanel>
+            </w:Grid>
+
+            <w:TextBlock Text="RCON password" Theme="{StaticResource Caption}" Margin="0,0,0,4" />
+            <w:PasswordBox x:Name="PasswordInput" Padding="8,6" ToolTip.Tip="server.properties &gt; rcon.password" />
+            <w:TextBlock Theme="{StaticResource Caption}" Margin="0,6,0,0" TextWrapping="Wrap" Foreground="{DynamicResource WarningBrush}" Text="Kept in a private file on this PC. RCON itself sends it unencrypted." />
+
+            <w:TextBlock Theme="{StaticResource Caption}" Margin="0,10,0,0" TextWrapping="Wrap" Foreground="{DynamicResource TextTertiaryBrush}" Text="The server needs enable-rcon=true in its server.properties, and its RCON port reachable from this PC." />
+
+            <w:TextBlock x:Name="StatusLabel" Theme="{StaticResource Caption}" Margin="0,12,0,0" TextWrapping="Wrap" Foreground="{DynamicResource TextSecondaryBrush}" />
+
+            <w:Grid Margin="0,16,0,0">
+                <Button x:Name="RemoveButton" Content="Remove console" HorizontalAlignment="Left" Theme="{StaticResource SubtleButton}" c:On.Click="OnRemove" Foreground="{DynamicResource DangerBrush}" ToolTip.Tip="Forget this server's RCON details" />
+                <w:StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button x:Name="TestButton" Content="Test" c:On.Click="OnTest" Margin="0,0,8,0" ToolTip.Tip="Log in and run nothing - just checks the host, port and password" />
+                    <Button Content="Cancel" Theme="{StaticResource SubtleButton}" c:On.Click="OnCancel" Margin="0,0,8,0" />
+                    <Button x:Name="SaveButton" Content="Save" Theme="{StaticResource AccentButton}" c:On.Click="OnSave" />
+                </w:StackPanel>
+            </w:Grid>
+        </w:StackPanel>
+    </slate:SlateBorder>
+</w:UserControl>

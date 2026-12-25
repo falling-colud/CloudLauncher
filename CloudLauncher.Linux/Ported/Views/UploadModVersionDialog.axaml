@@ -1,0 +1,80 @@
+<!-- Ported from CloudLauncher/Views/UploadModVersionDialog.xaml by tools/linux-port. Do not edit: change that file and run the tool. -->
+<w:UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" xmlns:slate="using:CloudLauncher.Controls" x:CompileBindings="False" x:Class="CloudLauncher.Views.UploadModVersionDialog">
+    <slate:SlateBorder Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1" CornerRadius="12" Padding="22" Width="560" MaxHeight="660">
+        <slate:SlateBorder.Effect>
+            <DropShadowDirectionEffect Color="#000000" Opacity="0.55" BlurRadius="28" ShadowDepth="6" />
+        </slate:SlateBorder.Effect>
+        <w:DockPanel>
+            <w:TextBlock x:Name="TitleLabel" DockPanel.Dock="Top" Theme="{StaticResource H2}" Text="Upload version" />
+            <w:TextBlock x:Name="SubLabel" DockPanel.Dock="Top" Theme="{StaticResource Muted}" Margin="0,2,0,14" TextTrimming="CharacterEllipsis" />
+
+            
+            <w:Grid DockPanel.Dock="Bottom" Margin="0,14,0,0">
+                <w:TextBlock x:Name="StatusLabel" Theme="{StaticResource Caption}" VerticalAlignment="Center" HorizontalAlignment="Left" MaxWidth="280" TextTrimming="CharacterEllipsis" />
+                <w:StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button x:Name="CancelButton" Content="Cancel" Theme="{StaticResource SubtleButton}" c:On.Click="OnCancel" Margin="0,0,8,0" />
+                    <Button x:Name="UploadButton" Content="Upload" Theme="{StaticResource AccentButton}" c:On.Click="OnUpload" IsEnabled="False" />
+                </w:StackPanel>
+            </w:Grid>
+
+            <ProgressBar x:Name="UploadProgress" DockPanel.Dock="Bottom" Height="3" Margin="0,12,0,0" c:El.Visibility="Collapsed" IsIndeterminate="False" />
+
+            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <w:StackPanel Margin="0,0,4,0">
+
+                    
+                    <slate:SlateBorder x:Name="DropZone" DragDrop.AllowDrop="True" c:On.DragOver="OnDropZoneDragOver" c:On.Drop="OnDropZoneDrop" Background="{DynamicResource Surface1Brush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="18" Margin="0,0,0,14" MinHeight="96">
+                        <w:Grid>
+                            <w:Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </w:Grid.ColumnDefinitions>
+                            <w:TextBlock Grid.Column="0" Text="" FontFamily="{DynamicResource IconFont}" FontSize="22" Margin="0,0,14,0" VerticalAlignment="Center" Foreground="{DynamicResource TextTertiaryBrush}" />
+                            <w:StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <w:TextBlock x:Name="FileNameLabel" Text="Drop a .jar here" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                <w:TextBlock x:Name="FileMetaLabel" Theme="{StaticResource Caption}" Text="or use Browse to pick the file to publish" Margin="0,2,0,0" TextTrimming="CharacterEllipsis" />
+                            </w:StackPanel>
+                            <Button Grid.Column="2" x:Name="BrowseButton" Content="Browse..." c:On.Click="OnBrowse" Padding="12,5" MinWidth="0" VerticalAlignment="Center" />
+                        </w:Grid>
+                    </slate:SlateBorder>
+
+                    <w:Grid Margin="0,0,0,12">
+                        <w:Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="14" />
+                            <ColumnDefinition Width="150" />
+                        </w:Grid.ColumnDefinitions>
+                        <w:StackPanel Grid.Column="0">
+                            <w:TextBlock Theme="{StaticResource Caption}" Text="Version" Margin="0,0,0,4" />
+                            <TextBox x:Name="VersionBox" MaxLength="64" c:On.TextChanged="OnFormChanged" ToolTip.Tip="The version string collaborators will see, e.g. 1.2.0 or 0.5.8+mc1.20.1" />
+                        </w:StackPanel>
+                        <w:StackPanel Grid.Column="2">
+                            <w:TextBlock Theme="{StaticResource Caption}" Text="Channel" Margin="0,0,0,4" />
+                            <ComboBox x:Name="ChannelBox" ToolTip.Tip="Beta and alpha builds are only picked up by instances set to that update channel" SelectedIndex="0">
+                                <ComboBoxItem Content="release" />
+                                <ComboBoxItem Content="beta" />
+                                <ComboBoxItem Content="alpha" />
+                            </ComboBox>
+                        </w:StackPanel>
+                    </w:Grid>
+
+                    <w:TextBlock Theme="{StaticResource Caption}" Text="Changelog" Margin="0,0,0,4" />
+                    <TextBox x:Name="ChangelogBox" Margin="0,0,0,12" MaxLength="4096" AcceptsReturn="True" TextWrapping="Wrap" ScrollViewer.VerticalScrollBarVisibility="Auto" MinHeight="86" MaxHeight="140" ToolTip.Tip="What changed in this build - shown next to the version everywhere it is listed" />
+
+                    <w:TextBlock Theme="{StaticResource Caption}" Text="Minecraft versions" Margin="0,0,0,4" />
+                    <TextBox x:Name="McVersionsBox" Margin="0,0,0,12" MaxLength="256" c:On.TextChanged="OnFormChanged" ToolTip.Tip="Comma-separated, e.g. 1.20.1, 1.21.1 - this build is only offered to matching instances" />
+
+                    <w:TextBlock Theme="{StaticResource Caption}" Text="Loaders" Margin="0,0,0,4" />
+                    <w:StackPanel Orientation="Horizontal">
+                        <CheckBox x:Name="LoaderFabric" Content="fabric" Margin="0,0,12,0" c:On.Checked="OnLoaderChanged" c:On.Unchecked="OnLoaderChanged" />
+                        <CheckBox x:Name="LoaderForge" Content="forge" Margin="0,0,12,0" c:On.Checked="OnLoaderChanged" c:On.Unchecked="OnLoaderChanged" />
+                        <CheckBox x:Name="LoaderNeoForge" Content="neoforge" Margin="0,0,12,0" c:On.Checked="OnLoaderChanged" c:On.Unchecked="OnLoaderChanged" />
+                        <CheckBox x:Name="LoaderQuilt" Content="quilt" c:On.Checked="OnLoaderChanged" c:On.Unchecked="OnLoaderChanged" />
+                    </w:StackPanel>
+
+                </w:StackPanel>
+            </ScrollViewer>
+        </w:DockPanel>
+    </slate:SlateBorder>
+</w:UserControl>

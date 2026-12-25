@@ -1,0 +1,58 @@
+<!-- Ported from CloudLauncher/Views/ModUpdateProgressDialog.xaml by tools/linux-port. Do not edit: change that file and run the tool. -->
+<w:UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" xmlns:slate="using:CloudLauncher.Controls" x:CompileBindings="False" x:Class="CloudLauncher.Views.ModUpdateProgressDialog">
+    <slate:SlateBorder Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1" CornerRadius="12" Padding="22" Width="720" MaxHeight="640">
+        <slate:SlateBorder.Effect>
+            <DropShadowDirectionEffect Color="#000000" Opacity="0.55" BlurRadius="28" ShadowDepth="6" />
+        </slate:SlateBorder.Effect>
+        <w:DockPanel>
+            <w:TextBlock x:Name="TitleLabel" DockPanel.Dock="Top" Theme="{StaticResource H2}" Text="Updating mods" />
+            <w:TextBlock x:Name="SubLabel" DockPanel.Dock="Top" Theme="{StaticResource Muted}" Margin="0,2,0,12" TextWrapping="Wrap" />
+
+            
+            <w:Grid DockPanel.Dock="Top" Margin="0,0,0,14">
+                <w:Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </w:Grid.RowDefinitions>
+                <w:DockPanel Grid.Row="0" Margin="0,0,0,6">
+                    <w:TextBlock x:Name="OverallPercent" DockPanel.Dock="Right" FontWeight="SemiBold" FontSize="12" Foreground="{DynamicResource AccentTextBrush}" VerticalAlignment="Center" />
+                    <w:TextBlock x:Name="OverallLabel" FontSize="12" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" Margin="0,0,12,0" />
+                </w:DockPanel>
+                <ProgressBar x:Name="OverallBar" Grid.Row="1" Height="6" Maximum="100" Value="0" />
+            </w:Grid>
+
+            
+            <w:Grid DockPanel.Dock="Bottom" Margin="0,14,0,0">
+                <w:TextBlock x:Name="FooterNote" Theme="{StaticResource Caption}" VerticalAlignment="Center" Foreground="{DynamicResource TextTertiaryBrush}" TextTrimming="CharacterEllipsis" Margin="0,0,180,0" />
+                <w:StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button x:Name="CancelButton" Content="Stop" Theme="{StaticResource SubtleButton}" c:On.Click="OnCancel" Margin="0,0,8,0" ToolTip.Tip="Finish the downloads already running, then stop" />
+                    <Button x:Name="CloseButton" Content="Close" Theme="{StaticResource AccentButton}" c:On.Click="OnClose" c:El.Visibility="Collapsed" />
+                </w:StackPanel>
+            </w:Grid>
+
+            
+            <slate:SlateBorder Background="{DynamicResource Surface1Brush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="4">
+                    <ItemsControl x:Name="JobList">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <w:Grid Margin="8,7">
+                                    <w:Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </w:Grid.RowDefinitions>
+                                    <w:DockPanel Grid.Row="0" Margin="0,0,0,4">
+                                        <w:TextBlock DockPanel.Dock="Right" Text="{Binding Status}" Theme="{StaticResource Caption}" VerticalAlignment="Center" Margin="12,0,0,0" />
+                                        <w:TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="12" Foreground="{c:Res TextPrimaryBrush}" TextTrimming="CharacterEllipsis" MaxWidth="280" VerticalAlignment="Center" />
+                                        <w:TextBlock Text="{Binding VersionsLabel}" Theme="{StaticResource Caption}" Margin="10,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                    </w:DockPanel>
+                                    <ProgressBar Grid.Row="1" Height="4" Maximum="100" Value="{Binding Percent, Mode=OneWay}" IsIndeterminate="{Binding IsIndeterminate}" />
+                                </w:Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </slate:SlateBorder>
+        </w:DockPanel>
+    </slate:SlateBorder>
+</w:UserControl>

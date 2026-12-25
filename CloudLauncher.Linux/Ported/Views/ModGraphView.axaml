@@ -1,0 +1,65 @@
+<!-- Ported from CloudLauncher/Views/ModGraphView.xaml by tools/linux-port. Do not edit: change that file and run the tool. -->
+<w:UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" xmlns:slate="using:CloudLauncher.Controls" x:CompileBindings="False" x:Class="CloudLauncher.Views.ModGraphView" Background="Transparent">
+    <w:DockPanel>
+        
+        <w:Grid DockPanel.Dock="Top" Margin="0,0,0,10">
+            <w:Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </w:Grid.ColumnDefinitions>
+            <w:DockPanel Grid.Column="0" LastChildFill="True">
+                <w:TextBlock DockPanel.Dock="Left" Text="Cluster by" Theme="{StaticResource Caption}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                <ComboBox DockPanel.Dock="Left" x:Name="ClusterBox" Width="168" c:On.SelectionChanged="OnClusterChanged" SelectedIndex="0">
+                    <ComboBoxItem Content="Categories" />
+                    <ComboBoxItem Content="Dependencies" ToolTip.Tip="Layered rows: the mods everything needs on top, what needs them below" />
+                    <ComboBoxItem Content="Dependency circles" ToolTip.Tip="Each dependency in the middle of a circle of the mods that need it" />
+                    <ComboBoxItem Content="Custom layout" />
+                </ComboBox>
+                <CheckBox DockPanel.Dock="Left" x:Name="ShowLines" Content="Dependency lines" IsChecked="True" Margin="16,0,0,0" VerticalAlignment="Center" c:On.Click="OnToggleLines" />
+                <Button DockPanel.Dock="Left" x:Name="CollapseAllButton" Content="Collapse all" Theme="{StaticResource SubtleButton}" Padding="10,4" MinHeight="0" Margin="16,0,0,0" VerticalAlignment="Center" c:On.Click="OnCollapseAll" ToolTip.Tip="Fold every category down to its header - or open them all again" />
+
+                
+                <slate:SlateBorder DockPanel.Dock="Left" Width="190" MinHeight="28" Margin="16,0,0,0" VerticalAlignment="Center" Background="{DynamicResource Surface1Brush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6">
+                    <w:Grid>
+                        <w:Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </w:Grid.ColumnDefinitions>
+                        <w:TextBlock Grid.Column="0" Text="" FontFamily="{DynamicResource IconFont}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="9,0,7,0" />
+                        <w:Grid Grid.Column="1">
+                            <w:TextBlock x:Name="FindPlaceholder" Text="Find a mod..." Foreground="{DynamicResource TextTertiaryBrush}" VerticalAlignment="Center" IsHitTestVisible="False" />
+                            <TextBox x:Name="FindBox" Background="Transparent" BorderThickness="0" VerticalAlignment="Center" c:On.TextChanged="OnFindChanged" c:On.PreviewKeyDown="OnFindKeyDown" ToolTip.Tip="Dim every node except the mods whose name matches">
+                                <TextBox.Template>
+                                    <ControlTemplate TargetType="TextBox">
+                                        <ScrollViewer VerticalAlignment="Center" x:Name="PART_ScrollViewer" Padding="{TemplateBinding Padding}" HorizontalScrollBarVisibility="{TemplateBinding (ScrollViewer.HorizontalScrollBarVisibility)}" VerticalScrollBarVisibility="{TemplateBinding (ScrollViewer.VerticalScrollBarVisibility)}"><c:TextLines x:Name="PART_TextPresenter" Margin="2,0" CaretIndex="{TemplateBinding CaretIndex}" SelectionStart="{TemplateBinding SelectionStart}" SelectionEnd="{TemplateBinding SelectionEnd}" TextAlignment="{TemplateBinding TextAlignment}" TextWrapping="{TemplateBinding TextWrapping}" LineHeight="{TemplateBinding LineHeight}" LetterSpacing="{TemplateBinding LetterSpacing}" PasswordChar="{TemplateBinding PasswordChar}" RevealPassword="{TemplateBinding RevealPassword}" SelectionBrush="{TemplateBinding SelectionBrush, Converter={x:Static c:Half.Text}}" SelectionForegroundBrush="{TemplateBinding SelectionForegroundBrush}" CaretBrush="{TemplateBinding CaretBrush}" Text="{TemplateBinding Text, Mode=TwoWay}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" /></ScrollViewer>
+                                    </ControlTemplate>
+                                </TextBox.Template>
+                            </TextBox>
+                        </w:Grid>
+                        <Button x:Name="FindClearButton" Grid.Column="2" Theme="{StaticResource IconButton}" Content="" FontFamily="{DynamicResource IconFont}" FontSize="10" Margin="0,0,2,0" c:El.Visibility="Collapsed" c:On.Click="OnFindClear" ToolTip.Tip="Clear (Esc)" />
+                    </w:Grid>
+                </slate:SlateBorder>
+
+                <w:TextBlock x:Name="HintLabel" Theme="{StaticResource Caption}" Foreground="{DynamicResource TextTertiaryBrush}" VerticalAlignment="Center" Margin="16,0,0,0" TextTrimming="CharacterEllipsis" Text="Scroll to zoom · drag background to pan" />
+            </w:DockPanel>
+            <w:StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
+                <w:TextBlock x:Name="GraphStatus" Theme="{StaticResource Caption}" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                <Button Theme="{StaticResource IconButton}" Content="" FontFamily="{DynamicResource IconFont}" FontSize="13" ToolTip.Tip="Zoom out" c:On.Click="OnZoomOut" />
+                <Button Theme="{StaticResource IconButton}" Content="" FontFamily="{DynamicResource IconFont}" FontSize="13" ToolTip.Tip="Zoom in" c:On.Click="OnZoomIn" />
+                <Button Theme="{StaticResource SubtleButton}" Content="Fit" Padding="12,6" Margin="6,0,0,0" ToolTip.Tip="Fit graph to view" c:On.Click="OnFit" />
+            </w:StackPanel>
+        </w:Grid>
+
+        <slate:SlateBorder x:Name="Viewport" ClipToBounds="True" Background="{DynamicResource Surface1Brush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" c:On.MouseWheel="OnViewportWheel" c:On.MouseLeftButtonDown="OnViewportMouseDown" c:On.MouseMove="OnViewportMouseMove" c:On.MouseLeftButtonUp="OnViewportMouseUp" c:On.MouseRightButtonUp="OnViewportRightClick">
+            <w:Canvas x:Name="GraphCanvas" Background="Transparent" RenderTransformOrigin="0%,0%" HorizontalAlignment="Left" VerticalAlignment="Top">
+                <w:Canvas.RenderTransform>
+                    <TransformGroup>
+                        <ScaleTransform ScaleX="1" ScaleY="1" />
+                        <TranslateTransform X="0" Y="0" />
+                    </TransformGroup>
+                </w:Canvas.RenderTransform>
+            </w:Canvas>
+        </slate:SlateBorder>
+    </w:DockPanel>
+</w:UserControl>

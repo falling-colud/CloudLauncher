@@ -1,0 +1,102 @@
+<!-- Ported from CloudLauncher/Views/ResourcePackDetailView.xaml by tools/linux-port. Do not edit: change that file and run the tool. -->
+<w:Page xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" xmlns:slate="using:CloudLauncher.Controls" x:CompileBindings="False" x:Class="CloudLauncher.Views.ResourcePackDetailView" Title="Resource pack" Background="{DynamicResource PageBackgroundBrush}">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <w:StackPanel Margin="22,16,22,28">
+
+            <slate:SlateBorder Theme="{StaticResource ElevatedCard}" Margin="0,0,0,16" Padding="20">
+                <w:StackPanel>
+                    <w:DockPanel Margin="0,0,0,8">
+                        <slate:SlateBorder DockPanel.Dock="Right" Theme="{StaticResource Pill}" Background="{DynamicResource Surface4Brush}">
+                            <w:TextBlock x:Name="VisibilityLabel" Theme="{StaticResource PillText}" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        </slate:SlateBorder>
+                        <w:TextBlock x:Name="PackNameLabel" Theme="{StaticResource H2}" TextTrimming="CharacterEllipsis" />
+                    </w:DockPanel>
+                    <w:TextBlock x:Name="MetaLabel" Theme="{StaticResource Muted}" />
+                </w:StackPanel>
+            </slate:SlateBorder>
+
+            <slate:SlateBorder Theme="{StaticResource Card}" Margin="0,0,0,12">
+                <w:StackPanel>
+                    <w:TextBlock Theme="{StaticResource H3}" Text="Overview" Margin="0,0,0,8" />
+                    <w:TextBlock Theme="{StaticResource Caption}" Text="Name" />
+                    <TextBox x:Name="NameBox" Margin="0,4,0,12" MaxLength="128" ToolTip.Tip="The name collaborators see. 1-128 characters." />
+                    <w:TextBlock Theme="{StaticResource Caption}" Text="Summary" />
+                    <TextBox x:Name="SummaryBox" Margin="0,4,0,12" MaxLength="512" />
+                    <w:TextBlock Theme="{StaticResource Caption}" Text="Description" />
+                    <TextBox x:Name="DescriptionBox" Margin="0,4,0,12" AcceptsReturn="True" TextWrapping="Wrap" ScrollViewer.VerticalScrollBarVisibility="Auto" MinHeight="90" MaxHeight="220" MaxLength="4096" />
+
+                    <w:TextBlock Theme="{StaticResource Caption}" Text="Minecraft versions" />
+                    <TextBox x:Name="McVersionsBox" Margin="0,4,0,12" MaxLength="256" ToolTip.Tip="Comma-separated, e.g. 1.21.1, 1.21 - this is what decides which instances can install it" />
+
+                    <w:TextBlock Theme="{StaticResource Caption}" Text="Visibility" />
+                    <ComboBox x:Name="VisibilityBox" Margin="0,4,0,12">
+                        <ComboBoxItem Content="Private" />
+                        <ComboBoxItem Content="Team" />
+                        <ComboBoxItem Content="Public" />
+                    </ComboBox>
+
+                    <w:DockPanel>
+                        <Button x:Name="SaveButton" DockPanel.Dock="Right" Content="Save" Theme="{StaticResource AccentButton}" c:On.Click="OnSave" Padding="14,5" />
+                        <Button x:Name="PermissionsButton" DockPanel.Dock="Right" Content="Manage collaborators..." c:On.Click="OnEditPermissions" Margin="0,0,8,0" Padding="14,5" ToolTip.ShowOnDisabled="True" />
+                        <Button x:Name="DeletePackButton" DockPanel.Dock="Right" Content="Delete resource pack..." c:On.Click="OnDeletePack" Foreground="{DynamicResource DangerBrush}" Margin="0,0,8,0" Padding="14,5" ToolTip.ShowOnDisabled="True" ToolTip.Tip="Removes the hosted pack and every uploaded version" />
+                        
+                        <Button x:Name="LeaveButton" DockPanel.Dock="Right" Content="Leave..." c:On.Click="OnLeave" Theme="{StaticResource SubtleButton}" Margin="0,0,8,0" Padding="14,5" c:El.Visibility="Collapsed" />
+                        <w:TextBlock x:Name="SaveStatus" Theme="{StaticResource Caption}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                    </w:DockPanel>
+                </w:StackPanel>
+            </slate:SlateBorder>
+
+            <slate:SlateBorder Theme="{StaticResource Card}" Margin="0,0,0,12">
+                <w:StackPanel>
+                    <w:DockPanel Margin="0,0,0,8">
+                        <Button x:Name="UploadVersionButton" DockPanel.Dock="Right" Content="Upload version (.zip)" Theme="{StaticResource AccentButton}" c:On.Click="OnUploadVersion" Padding="14,5" ToolTip.ShowOnDisabled="True" />
+                        <w:TextBlock Theme="{StaticResource H3}" Text="Versions" VerticalAlignment="Center" />
+                    </w:DockPanel>
+                    <ItemsControl x:Name="VersionsList">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <w:Border Padding="10" Margin="0,0,0,1" Background="{c:Res Surface1Brush}" BorderBrush="{c:Res BorderSubtleBrush}" BorderThickness="0,0,0,1" ToolTip.Tip="{Binding Tooltip}">
+                                    <w:Border.ContextMenu>
+                                        <w:ContextMenu c:On.Opened="OnVersionMenuOpened">
+                                            <MenuItem Header="Save as..." c:On.Click="OnCtxSaveVersion" IsEnabled="{Binding CanDownload}">
+                                                <MenuItem.Icon>
+                                                    <w:TextBlock Text="" FontFamily="{c:Res IconFont}" FontSize="12" />
+                                                </MenuItem.Icon>
+                                            </MenuItem>
+                                            <MenuItem Header="Copy download link" c:On.Click="OnCtxCopyVersionLink" />
+                                            <MenuItem Header="Copy version string" c:On.Click="OnCtxCopyVersionString" />
+                                            <Separator x:Name="VersionCtxDeleteSeparator" />
+                                            <MenuItem x:Name="VersionCtxDelete" Header="Delete version..." c:On.Click="OnCtxDeleteVersion" Foreground="{c:Res DangerBrush}">
+                                                <MenuItem.Icon>
+                                                    <w:TextBlock Text="" FontFamily="{c:Res IconFont}" FontSize="12" />
+                                                </MenuItem.Icon>
+                                            </MenuItem>
+                                        </w:ContextMenu>
+                                    </w:Border.ContextMenu>
+                                    <w:Grid>
+                                        <w:Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </w:Grid.ColumnDefinitions>
+                                        <w:StackPanel Grid.Column="0" Margin="0,0,10,0">
+                                            <w:TextBlock Text="{Binding VersionString}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                            <w:TextBlock Text="{Binding MetaLabel}" Theme="{StaticResource Caption}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis" />
+                                        </w:StackPanel>
+                                        <slate:SlateBorder Grid.Column="1" Theme="{StaticResource Pill}" Background="{c:Res Surface4Brush}" Margin="0,0,10,0" VerticalAlignment="Center">
+                                            <w:TextBlock Text="{Binding ReleaseChannel}" Theme="{StaticResource PillText}" Foreground="{c:Res TextSecondaryBrush}" />
+                                        </slate:SlateBorder>
+                                        <Button Grid.Column="2" Content="Open" c:On.Click="OnDownloadVersionTemp" Tag="{Binding}" Padding="10,4" MinWidth="0" MinHeight="0" FontSize="11" ToolTip.Tip="{Binding DownloadHint}" IsEnabled="{Binding CanDownload}" ToolTip.ShowOnDisabled="True" VerticalAlignment="Center" />
+                                    </w:Grid>
+                                </w:Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <w:TextBlock x:Name="VersionsEmpty" Theme="{StaticResource Muted}" Text="No versions uploaded yet." Margin="0,10,0,0" c:El.Visibility="Collapsed" />
+                </w:StackPanel>
+            </slate:SlateBorder>
+
+            <w:TextBlock x:Name="StatusLabel" Theme="{StaticResource Caption}" Margin="0,4,0,0" Foreground="{DynamicResource DangerBrush}" />
+        </w:StackPanel>
+    </ScrollViewer>
+</w:Page>

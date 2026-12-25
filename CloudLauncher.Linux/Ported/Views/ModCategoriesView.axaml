@@ -1,0 +1,133 @@
+<!-- Ported from CloudLauncher/Views/ModCategoriesView.xaml by tools/linux-port. Do not edit: change that file and run the tool. -->
+<w:UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" xmlns:slate="using:CloudLauncher.Controls" xmlns:local="using:CloudLauncher.Views" x:CompileBindings="False" x:Class="CloudLauncher.Views.ModCategoriesView" Background="Transparent">
+    <w:UserControl.Resources>
+        <local:PriorityToBrushConverter x:Key="PriorityBrush" />
+        <local:PriorityToVisibilityConverter x:Key="PriorityVis" />
+        <local:NotEmptyToVisibilityConverter x:Key="NotEmptyVis" />
+
+        
+        <DataTemplate x:Key="ModRow">
+            <w:Grid Margin="0,2" Background="Transparent">
+                <w:Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="4" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </w:Grid.ColumnDefinitions>
+                <slate:SlateBorder Grid.Column="0" CornerRadius="2" Margin="0,1,7,1" Background="{Binding Priority, Converter={StaticResource PriorityBrush}}" c:El.Visibility="{Binding Priority, Converter={StaticResource PriorityVis}}" />
+                <slate:SlateBorder Grid.Column="1" Width="24" Height="24" CornerRadius="5" Margin="0,0,9,0" Background="{c:Res Surface3Brush}" BorderBrush="{c:Res BorderBrush}" BorderThickness="1" ClipToBounds="True" VerticalAlignment="Center">
+                    <w:Grid>
+                        <w:TextBlock Text="{Binding Initial}" FontSize="10" FontWeight="SemiBold" Foreground="{c:Res TextSecondaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        <w:Image Source="{Binding IconUrl, Converter={x:Static wmi:AnyPicture.Instance}}" Stretch="UniformToFill" />
+                    </w:Grid>
+                </slate:SlateBorder>
+                <w:StackPanel Grid.Column="2" VerticalAlignment="Center">
+                    
+                    <w:TextBlock Text="{Binding DisplayName}" TextTrimming="CharacterEllipsis" c:On.MouseLeftButtonUp="OnModNameClick" ToolTip.Tip="{Binding PageUrl}">
+                        <w:TextBlock.Theme><ControlTheme TargetType="TextBlock">
+<Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+<Setter Property="FontSize" Value="12.5" />
+<Setter Property="c:Dt.B0" Value="{Binding HasPage}" />
+<Setter Property="c:Dt.V0" Value="True" />
+<Style Selector="^:d0"><Setter Property="Cursor" Value="Hand" /></Style>
+<Setter Property="c:Dt.B1" Value="{Binding HasPage}" />
+<Setter Property="c:Dt.V1" Value="True" />
+<Style Selector="^:d1:pointerover"><Setter Property="Foreground" Value="{DynamicResource AccentHoverBrush}" /><Setter Property="TextDecorations" Value="Underline" /></Style>
+</ControlTheme></w:TextBlock.Theme>
+                    </w:TextBlock>
+                    <w:TextBlock Text="{Binding CategoriesLabel}" FontSize="10" Foreground="{c:Res TextTertiaryBrush}" TextTrimming="CharacterEllipsis" c:El.Visibility="{Binding CategoriesLabel, Converter={StaticResource NotEmptyVis}}" />
+                </w:StackPanel>
+                <local:ContentSizeMeter Grid.Column="3" Size="{Binding ContentSize}" Margin="8,0,4,0" />
+            </w:Grid>
+        </DataTemplate>
+    </w:UserControl.Resources>
+
+    <w:DockPanel>
+        
+        <w:Grid DockPanel.Dock="Top" Margin="0,0,0,10">
+            <w:TextBlock x:Name="Summary" Theme="{StaticResource Caption}" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+            <w:StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <w:TextBlock x:Name="Status" Theme="{StaticResource Caption}" Foreground="{DynamicResource TextTertiaryBrush}" VerticalAlignment="Center" Margin="0,0,12,0" MaxWidth="320" TextTrimming="CharacterEllipsis" />
+                <Button Content="Import from instance..." Padding="12,5" MinHeight="0" Margin="0,0,8,0" c:On.Click="OnImportCategories" ToolTip.Tip="Copy another instance's categories - and which mods are in them - into this one" />
+                <Button Content="New category" Theme="{StaticResource AccentButton}" Padding="12,5" MinHeight="0" c:On.Click="OnNewCategory" />
+            </w:StackPanel>
+        </w:Grid>
+
+        <w:Grid>
+            <w:Grid.ColumnDefinitions>
+                <ColumnDefinition Width="252" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+            </w:Grid.ColumnDefinitions>
+
+            
+            <slate:SlateBorder Grid.Column="0" Margin="0,0,10,0" Background="{DynamicResource Surface1Brush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8">
+                <w:DockPanel Margin="8">
+                    <w:TextBlock DockPanel.Dock="Top" Text="CATEGORIES" Theme="{StaticResource Caption}" Foreground="{DynamicResource TextTertiaryBrush}" Margin="4,2,0,8" />
+                    <ListBox x:Name="CategoryList" Background="Transparent" BorderThickness="0" DragDrop.AllowDrop="True" c:On.DragOver="OnCategoryDragOver" c:On.Drop="OnCategoryDrop" c:On.DragLeave="OnCategoryDragLeave" c:On.PreviewMouseLeftButtonDown="OnCategoryMouseDown" c:On.PreviewMouseMove="OnCategoryMouseMove" c:On.SelectionChanged="OnCategorySelected" c:On.MouseRightButtonUp="OnCategoryRightClick" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ToolTip.Tip="Drag to reorder · drop mods here to tag them · right-click for rename, colour and delete">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <w:Grid Margin="0,3" Background="Transparent">
+                                    <w:Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </w:Grid.ColumnDefinitions>
+                                    <slate:SlateBorder Grid.Column="0" Width="9" Height="9" CornerRadius="3" Background="{Binding Swatch}" Margin="2,0,9,0" VerticalAlignment="Center" />
+                                    <w:StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <w:TextBlock Text="{Binding Name}" FontSize="12.5" Foreground="{c:Res TextPrimaryBrush}" TextTrimming="CharacterEllipsis" />
+                                        <w:TextBlock Text="{Binding Detail}" FontSize="10" Foreground="{c:Res TextTertiaryBrush}" TextTrimming="CharacterEllipsis" c:El.Visibility="{Binding Detail, Converter={StaticResource NotEmptyVis}}" />
+                                    </w:StackPanel>
+                                    <w:TextBlock Grid.Column="2" Text="{Binding Count}" FontSize="11" Foreground="{c:Res TextSecondaryBrush}" VerticalAlignment="Center" Margin="8,0,4,0" />
+                                </w:Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </w:DockPanel>
+            </slate:SlateBorder>
+
+            
+            <slate:SlateBorder Grid.Column="1" Margin="0,0,10,0" Background="{DynamicResource Surface1Brush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8">
+                <w:DockPanel Margin="8">
+                    <w:TextBlock x:Name="MembersHeader" DockPanel.Dock="Top" Text="IN THIS CATEGORY" Theme="{StaticResource Caption}" Foreground="{DynamicResource TextTertiaryBrush}" Margin="4,2,0,8" TextTrimming="CharacterEllipsis" />
+                    <Button x:Name="RemoveButton" DockPanel.Dock="Bottom" Content="Remove from category" Theme="{StaticResource SubtleButton}" Padding="10,6" MinHeight="0" Margin="0,8,0,0" c:On.Click="OnRemoveSelected" IsEnabled="False" />
+                    <ListBox x:Name="MemberList" Background="Transparent" BorderThickness="0" SelectionMode="Multiple" ItemTemplate="{StaticResource ModRow}" c:On.SelectionChanged="OnModSelectionChanged" c:On.MouseDoubleClick="OnMemberDoubleClick" c:On.PreviewMouseLeftButtonDown="OnModListMouseDown" c:On.PreviewMouseMove="OnModListMouseMove" c:On.KeyDown="OnModListKeyDown" c:On.MouseRightButtonUp="OnModRightClick" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ToolTip.Tip="Enter or double-click to remove · drag onto a category to move it there · right-click for everything else" />
+                </w:DockPanel>
+            </slate:SlateBorder>
+
+            
+            <slate:SlateBorder Grid.Column="2" Background="{DynamicResource Surface1Brush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8">
+                <w:DockPanel Margin="8">
+                    <w:Grid DockPanel.Dock="Top" Margin="4,2,0,8">
+                        <w:TextBlock Text="EVERYTHING ELSE" Theme="{StaticResource Caption}" Foreground="{DynamicResource TextTertiaryBrush}" VerticalAlignment="Center" />
+                        <CheckBox x:Name="OnlyUntagged" Content="Only untagged" HorizontalAlignment="Right" VerticalAlignment="Center" FontSize="11" c:On.Click="OnFilterChanged" ToolTip.Tip="Show only mods that aren't in any category yet" />
+                    </w:Grid>
+
+                    
+                    <slate:SlateBorder x:Name="SearchRow" DockPanel.Dock="Top" MinHeight="30" Margin="0,0,0,8" Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6">
+                        <w:Grid>
+                            <w:Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </w:Grid.ColumnDefinitions>
+                            <w:TextBlock Grid.Column="0" Text="" FontFamily="{DynamicResource IconFont}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="9,0,7,0" />
+                            <w:Grid Grid.Column="1">
+                                <w:TextBlock x:Name="SearchHint" Text="Search mods..." FontSize="12" Foreground="{DynamicResource TextTertiaryBrush}" VerticalAlignment="Center" Margin="0,0,8,0" IsHitTestVisible="False" />
+                                <TextBox x:Name="SearchBox" Background="Transparent" BorderThickness="0" FontSize="12" VerticalAlignment="Center" Margin="0,0,8,0" c:On.TextChanged="OnSearchChanged">
+                                    <TextBox.Template>
+                                        <ControlTemplate TargetType="TextBox">
+                                            <ScrollViewer VerticalAlignment="Center" x:Name="PART_ScrollViewer" Padding="{TemplateBinding Padding}" HorizontalScrollBarVisibility="{TemplateBinding (ScrollViewer.HorizontalScrollBarVisibility)}" VerticalScrollBarVisibility="{TemplateBinding (ScrollViewer.VerticalScrollBarVisibility)}"><c:TextLines x:Name="PART_TextPresenter" Margin="2,0" CaretIndex="{TemplateBinding CaretIndex}" SelectionStart="{TemplateBinding SelectionStart}" SelectionEnd="{TemplateBinding SelectionEnd}" TextAlignment="{TemplateBinding TextAlignment}" TextWrapping="{TemplateBinding TextWrapping}" LineHeight="{TemplateBinding LineHeight}" LetterSpacing="{TemplateBinding LetterSpacing}" PasswordChar="{TemplateBinding PasswordChar}" RevealPassword="{TemplateBinding RevealPassword}" SelectionBrush="{TemplateBinding SelectionBrush, Converter={x:Static c:Half.Text}}" SelectionForegroundBrush="{TemplateBinding SelectionForegroundBrush}" CaretBrush="{TemplateBinding CaretBrush}" Text="{TemplateBinding Text, Mode=TwoWay}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" /></ScrollViewer>
+                                        </ControlTemplate>
+                                    </TextBox.Template>
+                                </TextBox>
+                            </w:Grid>
+                        </w:Grid>
+                    </slate:SlateBorder>
+
+                    <Button x:Name="AddButton" DockPanel.Dock="Bottom" Content="Add to category" Theme="{StaticResource AccentButton}" Padding="10,6" MinHeight="0" Margin="0,8,0,0" c:On.Click="OnAddSelected" IsEnabled="False" />
+                    <ListBox x:Name="CandidateList" Background="Transparent" BorderThickness="0" SelectionMode="Multiple" ItemTemplate="{StaticResource ModRow}" c:On.SelectionChanged="OnModSelectionChanged" c:On.MouseDoubleClick="OnCandidateDoubleClick" c:On.PreviewMouseLeftButtonDown="OnModListMouseDown" c:On.PreviewMouseMove="OnModListMouseMove" c:On.KeyDown="OnModListKeyDown" c:On.MouseRightButtonUp="OnModRightClick" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ToolTip.Tip="Enter or double-click to add · drag onto any category on the left · right-click for everything else" />
+                </w:DockPanel>
+            </slate:SlateBorder>
+        </w:Grid>
+    </w:DockPanel>
+</w:UserControl>

@@ -1,0 +1,151 @@
+<!-- Ported from CloudLauncher/Views/ContentListView.xaml by tools/linux-port. Do not edit: change that file and run the tool. -->
+<w:UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" xmlns:slate="using:CloudLauncher.Controls" xmlns:local="using:CloudLauncher.Views" xmlns:anim="using:CloudLauncher.Animations" x:CompileBindings="False" x:Class="CloudLauncher.Views.ContentListView" Background="Transparent">
+    
+    <w:UserControl.Resources>
+        <local:BoolToVisibilityConverter x:Key="BoolVis" />
+        <local:NotEmptyToVisibilityConverter x:Key="NotEmptyVis" />
+
+        
+        <ControlTheme x:Key="ContentToggleSwitch" TargetType="ToggleButton">
+<Setter Property="FocusAdorner" Value="{x:Null}" />
+<Setter Property="Cursor" Value="Hand" />
+<Setter Property="Width" Value="36" />
+<Setter Property="Height" Value="20" />
+<Setter Property="Padding" Value="0" />
+<Setter Property="MinWidth" Value="0" />
+<Setter Property="MinHeight" Value="0" />
+<Setter Property="Template"><ControlTemplate TargetType="ToggleButton">
+                        <slate:SlateBorder x:Name="Track" Width="36" Height="20" CornerRadius="10" Background="{DynamicResource Surface3Brush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
+                            <Ellipse x:Name="Thumb" Width="14" Height="14" Fill="White" HorizontalAlignment="Left" Margin="3,0,0,0" />
+                        </slate:SlateBorder>
+                        
+                    </ControlTemplate></Setter>
+<Style Selector="^:checked /template/ slate|SlateBorder#Track"><Setter Property="Background" Value="{DynamicResource AccentBrush}" /><Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" /></Style>
+<Style Selector="^:checked /template/ Ellipse#Thumb"><Setter Property="HorizontalAlignment" Value="Right" /><Setter Property="Margin" Value="0,0,3,0" /></Style>
+<Style Selector="^:disabled"><Setter Property="Opacity" Value="0.45" /><Setter Property="Cursor" Value="Arrow" /></Style>
+</ControlTheme>
+    </w:UserControl.Resources>
+
+    
+    <ScrollViewer x:Name="RowScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" anim:Animate.SmoothScroll="True" Background="Transparent">
+        
+        <ItemsControl x:Name="RowList" HorizontalAlignment="Stretch" VerticalAlignment="Top" anim:Animate.EntranceStagger="True">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <slate:SlateBorder Margin="0,0,0,6" CornerRadius="8" Cursor="Hand" Background="{c:Res Surface2Brush}" BorderThickness="1" c:On.MouseLeftButtonUp="OnRowLeftClick" c:On.MouseRightButtonUp="OnRowRightClick">
+                        <ToolTip.Tip>
+                            <w:ToolTip MaxWidth="460">
+                                <w:TextBlock Text="{Binding Tooltip}" TextWrapping="Wrap" />
+                            </w:ToolTip>
+                        </ToolTip.Tip>
+                        <slate:SlateBorder.Theme><ControlTheme TargetType="w:Border">
+<Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+<Setter Property="c:Dt.B0" Value="{Binding IsDefault}" />
+<Setter Property="c:Dt.V0" Value="True" />
+<Style Selector="^:d0"><Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" /></Style>
+<Style Selector="^:pointerover"><Setter Property="Background" Value="{DynamicResource Surface3Brush}" /><Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" /></Style>
+<Setter Property="c:Dt.B1" Value="{Binding IsDefault}" />
+<Setter Property="c:Dt.V1" Value="True" />
+<Style Selector="^:d1:pointerover"><Setter Property="Background" Value="{DynamicResource AccentPressedBrush}" /><Setter Property="BorderBrush" Value="{DynamicResource AccentHoverBrush}" /></Style>
+</ControlTheme></slate:SlateBorder.Theme>
+
+                        <w:Grid>
+                            <w:Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" MinWidth="120" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </w:Grid.ColumnDefinitions>
+
+                            
+                            <slate:SlateBorder Grid.Column="0" Width="28" Height="28" Margin="12,10,12,10" CornerRadius="6" ClipToBounds="True" Background="{c:Res Surface3Brush}" BorderBrush="{c:Res BorderBrush}" BorderThickness="1">
+                                <w:Grid>
+                                    <w:TextBlock Text="{Binding Initial}" FontWeight="SemiBold" FontSize="12" Foreground="{c:Res TextSecondaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    <w:Image Source="{Binding Icon, Converter={x:Static wmi:AnyPicture.Instance}}" Stretch="UniformToFill" RenderOptions.BitmapInterpolationMode="HighQuality" />
+                                </w:Grid>
+                            </slate:SlateBorder>
+
+                            <w:StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,8,8,8">
+                                <w:StackPanel Orientation="Horizontal">
+                                    
+                                    <w:TextBlock Text="{Binding DisplayName}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" c:On.MouseLeftButtonUp="OnNameClick">
+                                        <w:TextBlock.Theme><ControlTheme TargetType="TextBlock">
+<Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+<Setter Property="FontWeight" Value="SemiBold" />
+<Setter Property="FontSize" Value="14" />
+<Setter Property="c:Dt.B0" Value="{Binding CanOpen}" />
+<Setter Property="c:Dt.V0" Value="True" />
+<Style Selector="^:d0:pointerover"><Setter Property="Foreground" Value="{DynamicResource AccentHoverBrush}" /><Setter Property="TextDecorations" Value="Underline" /></Style>
+</ControlTheme></w:TextBlock.Theme>
+                                    </w:TextBlock>
+
+                                    
+                                    <slate:SlateBorder Theme="{StaticResource Pill}" Margin="8,0,0,0" Background="{c:Res AccentBrush}" ToolTip.Tip="One of your defaults - every compatible instance gets it" c:El.Visibility="{Binding IsDefault, Converter={StaticResource BoolVis}}">
+                                        <w:TextBlock Text="DEFAULT" Theme="{StaticResource PillText}" Foreground="{c:Res TextOnAccentBrush}" />
+                                    </slate:SlateBorder>
+                                    
+                                    <slate:SlateBorder Theme="{StaticResource Pill}" Margin="8,0,0,0" Background="{c:Res AccentSoftBrush}" ToolTip.Tip="{Binding AlwaysOnTip}" c:El.Visibility="{Binding AlwaysOnLabel, Converter={StaticResource NotEmptyVis}}">
+                                        <w:TextBlock Text="{Binding AlwaysOnLabel}" Theme="{StaticResource PillText}" Foreground="{c:Res TextPrimaryBrush}" />
+                                    </slate:SlateBorder>
+                                    
+                                    <slate:SlateBorder Theme="{StaticResource Pill}" Margin="6,0,0,0" ToolTip.Tip="{Binding OwnCopyTip}" c:El.Visibility="{Binding HasOwnCopy, Converter={StaticResource BoolVis}}">
+                                        <w:TextBlock Text="OWN COPY" Theme="{StaticResource PillText}" Foreground="{c:Res WarningBrush}" />
+                                    </slate:SlateBorder>
+                                    <slate:SlateBorder Theme="{StaticResource Pill}" Margin="6,0,0,0" ToolTip.Tip="{Binding FolderTip}" c:El.Visibility="{Binding FolderLabel, Converter={StaticResource NotEmptyVis}}">
+                                        <w:TextBlock Text="{Binding FolderLabel}" Theme="{StaticResource PillText}" />
+                                    </slate:SlateBorder>
+                                    <slate:SlateBorder Theme="{StaticResource Pill}" Margin="6,0,0,0" ToolTip.Tip="{Binding LocalTip}" c:El.Visibility="{Binding IsLocalOnly, Converter={StaticResource BoolVis}}">
+                                        <w:TextBlock Text="LOCAL" Theme="{StaticResource PillText}" />
+                                    </slate:SlateBorder>
+                                    <slate:SlateBorder Theme="{StaticResource Pill}" Margin="6,0,0,0" ToolTip.Tip="{Binding OffHereTip}" c:El.Visibility="{Binding OffHere, Converter={StaticResource BoolVis}}">
+                                        <w:TextBlock Text="OFF HERE" Theme="{StaticResource PillText}" Foreground="{c:Res TextTertiaryBrush}" />
+                                    </slate:SlateBorder>
+                                    <slate:SlateBorder Theme="{StaticResource Pill}" Margin="6,0,0,0" ToolTip.Tip="{Binding LoaderTip}" c:El.Visibility="{Binding NeedsLoader, Converter={StaticResource BoolVis}}">
+                                        <w:TextBlock Text="{Binding LoaderLabel}" Theme="{StaticResource PillText}" Foreground="{c:Res WarningBrush}" />
+                                    </slate:SlateBorder>
+                                    
+                                    <slate:SlateBorder Theme="{StaticResource Pill}" Margin="6,0,0,0" ToolTip.Tip="{Binding FormatTip}" c:El.Visibility="{Binding FormatLabel, Converter={StaticResource NotEmptyVis}}">
+                                        <w:TextBlock Text="{Binding FormatLabel}" Theme="{StaticResource PillText}" />
+                                    </slate:SlateBorder>
+                                </w:StackPanel>
+
+                                <w:TextBlock Text="{Binding MetaLine}" Theme="{StaticResource Caption}" Margin="0,3,0,0" TextTrimming="CharacterEllipsis" Foreground="{c:Res TextSecondaryBrush}" c:El.Visibility="{Binding MetaLine, Converter={StaticResource NotEmptyVis}}" />
+                                
+                                <w:StackPanel Orientation="Horizontal" Margin="0,2,0,0" c:El.Visibility="{Binding RulesLine, Converter={StaticResource NotEmptyVis}}">
+                                    <w:TextBlock Text="" FontFamily="{c:Res IconFont}" FontSize="10" Margin="0,0,5,0" VerticalAlignment="Center" Foreground="{c:Res TextTertiaryBrush}" />
+                                    <w:TextBlock Text="{Binding RulesLine}" Theme="{StaticResource Caption}" TextTrimming="CharacterEllipsis" Foreground="{c:Res TextTertiaryBrush}" />
+                                </w:StackPanel>
+                            </w:StackPanel>
+
+                            
+                            <w:TextBlock Grid.Column="2" Text="{Binding CoverageLine}" FontSize="11" VerticalAlignment="Center" Margin="0,0,12,0" Foreground="{c:Res TextSecondaryBrush}" ToolTip.Tip="{Binding CoverageTip}" c:El.Visibility="{Binding CoverageLine, Converter={StaticResource NotEmptyVis}}" />
+
+                            <w:StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,12,0">
+                                
+                                <ToggleButton IsChecked="{Binding ToggleOn, Mode=OneWay}" IsEnabled="{Binding CanToggle}" c:On.Click="OnToggleClick" VerticalAlignment="Center" ToolTip.Tip="{Binding ToggleTip}" ToolTip.ShowOnDisabled="True">
+                                    <ToggleButton.Theme><ControlTheme TargetType="ToggleButton" BasedOn="{StaticResource ContentToggleSwitch}">
+<Setter Property="c:El.Visibility" Value="Collapsed" />
+<Setter Property="c:Dt.B0" Value="{Binding ShowsRowToggle, RelativeSource={RelativeSource AncestorType=local:ContentListView}}" />
+<Setter Property="c:Dt.V0" Value="True" />
+<Style Selector="^:d0"><Setter Property="c:El.Visibility" Value="Visible" /></Style>
+</ControlTheme></ToggleButton.Theme>
+                                </ToggleButton>
+                                
+                                <RadioButton Width="18" Height="18" Margin="18,0,0,0" IsChecked="{Binding ToggleOn, Mode=OneWay}" IsEnabled="{Binding CanToggle}" c:On.Click="OnToggleClick" VerticalAlignment="Center" ToolTip.Tip="{Binding ToggleTip}" ToolTip.ShowOnDisabled="True">
+                                    <RadioButton.Theme><ControlTheme TargetType="RadioButton" BasedOn="{StaticResource {x:Type RadioButton}}">
+<Setter Property="c:El.Visibility" Value="Collapsed" />
+<Setter Property="c:Dt.B0" Value="{Binding ShowsRowChoice, RelativeSource={RelativeSource AncestorType=local:ContentListView}}" />
+<Setter Property="c:Dt.V0" Value="True" />
+<Style Selector="^:d0"><Setter Property="c:El.Visibility" Value="Visible" /></Style>
+</ControlTheme></RadioButton.Theme>
+                                </RadioButton>
+                                
+                                <Button Theme="{StaticResource IconButton}" Content="" FontFamily="{c:Res IconFont}" FontSize="14" Margin="8,0,0,0" c:On.Click="OnOptionsClick" c:On.MouseRightButtonUp="OnOptionsRightClick" ToolTip.Tip="Quick actions - right-click for every option" />
+                            </w:StackPanel>
+                        </w:Grid>
+                    </slate:SlateBorder>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+    </ScrollViewer>
+</w:UserControl>

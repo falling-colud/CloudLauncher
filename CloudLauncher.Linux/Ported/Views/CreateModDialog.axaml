@@ -1,0 +1,67 @@
+<!-- Ported from CloudLauncher/Views/CreateModDialog.xaml by tools/linux-port. Do not edit: change that file and run the tool. -->
+<ww:Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" xmlns:slate="using:CloudLauncher.Controls" xmlns:anim="using:CloudLauncher.Animations" x:CompileBindings="False" x:Class="CloudLauncher.Views.CreateModDialog" Title="Create mod" Width="520" Height="660" WindowStartupLocation="CenterOwner" anim:Animate.WindowFadeIn="True" Background="{DynamicResource Surface0Brush}" Foreground="{DynamicResource TextPrimaryBrush}">
+    <w:Grid Margin="22">
+        <w:Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </w:Grid.RowDefinitions>
+
+        <w:StackPanel Grid.Row="0" Margin="0,0,0,16">
+            <w:TextBlock Theme="{StaticResource H2}" Text="Create a mod" />
+            <w:TextBlock Theme="{StaticResource Muted}" Text="Set up the project shell - you can upload the first version now or later." />
+        </w:StackPanel>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" anim:Animate.SmoothScroll="True">
+            <w:StackPanel Margin="0,0,4,0">
+                <w:TextBlock Theme="{StaticResource Caption}" Text="Name" Margin="0,0,0,4" />
+                <TextBox x:Name="NameBox" Margin="0,0,0,12" MaxLength="128" c:On.TextChanged="OnFormTextChanged" />
+
+                <w:TextBlock Theme="{StaticResource Caption}" Text="Summary" Margin="0,0,0,4" />
+                <TextBox x:Name="SummaryBox" Margin="0,0,0,12" MaxLength="512" ToolTip.Tip="One-line description" c:On.TextChanged="OnFormTextChanged" />
+
+                <w:TextBlock Theme="{StaticResource Caption}" Text="Description" Margin="0,0,0,4" />
+                <TextBox x:Name="DescriptionBox" Margin="0,0,0,12" MaxLength="4096" AcceptsReturn="True" TextWrapping="Wrap" ScrollViewer.VerticalScrollBarVisibility="Auto" MinHeight="80" MaxHeight="140" ToolTip.Tip="The long text shown on the mod's page - Markdown is rendered" />
+
+                <w:TextBlock Theme="{StaticResource Caption}" Text="Visibility" Margin="0,0,0,4" />
+                <ComboBox x:Name="VisibilityBox" Margin="0,0,0,12" c:On.SelectionChanged="OnFormSelectionChanged" SelectedIndex="0">
+                    <ComboBoxItem Content="Private" />
+                    <ComboBoxItem Content="Team" />
+                    <ComboBoxItem Content="Public" />
+                </ComboBox>
+
+                <w:TextBlock Theme="{StaticResource Caption}" Text="Initial MC version" Margin="0,0,0,4" />
+                <ComboBox x:Name="McVersionBox" Margin="0,0,0,12" ToolTip.Tip="Pick the Minecraft version this mod supports" c:On.SelectionChanged="OnFormSelectionChanged" />
+
+                <w:TextBlock Theme="{StaticResource Caption}" Text="Loaders" Margin="0,0,0,4" />
+                <w:StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                    <CheckBox x:Name="LoaderFabric" Content="fabric" Margin="0,0,12,0" c:On.Checked="OnFormCheckedChanged" c:On.Unchecked="OnFormCheckedChanged" />
+                    <CheckBox x:Name="LoaderForge" Content="forge" Margin="0,0,12,0" c:On.Checked="OnFormCheckedChanged" c:On.Unchecked="OnFormCheckedChanged" />
+                    <CheckBox x:Name="LoaderNeoForge" Content="neoforge" Margin="0,0,12,0" c:On.Checked="OnFormCheckedChanged" c:On.Unchecked="OnFormCheckedChanged" />
+                    <CheckBox x:Name="LoaderQuilt" Content="quilt" c:On.Checked="OnFormCheckedChanged" c:On.Unchecked="OnFormCheckedChanged" />
+                </w:StackPanel>
+
+                
+                <slate:SlateBorder Background="{DynamicResource Surface1Brush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="6" Padding="12">
+                    <w:DockPanel>
+                        <w:StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="10,0,0,0" VerticalAlignment="Center">
+                            <Button x:Name="ClearJarButton" Theme="{StaticResource IconButton}" Content="" FontFamily="{DynamicResource IconFont}" FontSize="12" c:On.Click="OnClearFirstJar" c:El.Visibility="Collapsed" ToolTip.Tip="Don't upload a jar yet" />
+                            <Button Content="Choose jar..." c:On.Click="OnPickFirstJar" Padding="12,5" MinWidth="0" />
+                        </w:StackPanel>
+                        <w:StackPanel VerticalAlignment="Center">
+                            <w:TextBlock Theme="{StaticResource Caption}" Text="First version (optional)" FontWeight="SemiBold" />
+                            <w:TextBlock x:Name="FirstJarLabel" Theme="{StaticResource Caption}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextTertiaryBrush}" Text="Pick a jar and the upload dialog opens once the mod exists." />
+                        </w:StackPanel>
+                    </w:DockPanel>
+                </slate:SlateBorder>
+
+                <w:TextBlock x:Name="StatusLabel" Theme="{StaticResource Caption}" Margin="0,14,0,0" TextWrapping="Wrap" />
+            </w:StackPanel>
+        </ScrollViewer>
+
+        <w:StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+            <Button Content="Cancel" c:On.Click="OnCancel" Margin="0,0,8,0" Padding="14,5" IsCancel="True" />
+            <Button x:Name="CreateButton" Content="Create" Theme="{StaticResource AccentButton}" c:On.Click="OnCreate" Padding="14,5" IsEnabled="False" IsDefault="True" />
+        </w:StackPanel>
+    </w:Grid>
+</ww:Window>

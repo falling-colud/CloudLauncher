@@ -1,0 +1,362 @@
+<!-- Ported from CloudLauncher/Views/PackSharePanel.xaml by tools/linux-port. Do not edit: change that file and run the tool. -->
+<w:UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" xmlns:slate="using:CloudLauncher.Controls" xmlns:v="using:CloudLauncher.Views" xmlns:anim="using:CloudLauncher.Animations" x:CompileBindings="False" x:Class="CloudLauncher.Views.PackSharePanel">
+    <w:UserControl.Resources>
+        
+        <ControlTheme x:Key="ShareRow" TargetType="w:Border">
+<Setter Property="Background" Value="{DynamicResource Surface1Brush}" />
+<Setter Property="BorderBrush" Value="{DynamicResource BorderSubtleBrush}" />
+<Setter Property="BorderThickness" Value="1" />
+<Setter Property="CornerRadius" Value="8" />
+<Setter Property="Padding" Value="12,8" />
+<Setter Property="Margin" Value="0,0,0,6" />
+</ControlTheme>
+
+        
+        <ControlTheme x:Key="ShareNoteBox" TargetType="w:Border">
+<Setter Property="Background" Value="{DynamicResource Surface1Brush}" />
+<Setter Property="BorderBrush" Value="{DynamicResource BorderSubtleBrush}" />
+<Setter Property="BorderThickness" Value="1" />
+<Setter Property="CornerRadius" Value="8" />
+<Setter Property="Padding" Value="12,9" />
+<Setter Property="Margin" Value="0,10,0,0" />
+</ControlTheme>
+
+        <ControlTheme x:Key="ShareWarnBox" TargetType="w:Border" BasedOn="{StaticResource ShareNoteBox}">
+<Setter Property="Background" Value="{DynamicResource Surface2Brush}" />
+<Setter Property="BorderBrush" Value="{DynamicResource WarningBrush}" />
+</ControlTheme>
+
+        
+        <ControlTheme x:Key="VisibilityNote" TargetType="TextBlock" BasedOn="{StaticResource Caption}">
+<Setter Property="Margin" Value="26,1,0,10" />
+<Setter Property="TextWrapping" Value="Wrap" />
+</ControlTheme>
+
+        
+        <DataTemplate x:Key="AccessRowTemplate">
+            <w:Border Theme="{StaticResource ShareRow}">
+                <w:DockPanel>
+                    <Button DockPanel.Dock="Right" Theme="{StaticResource IconButton}" Content="" FontFamily="{c:Res IconFont}" FontSize="13" Margin="8,0,0,0" VerticalAlignment="Center" c:El.Visibility="{Binding RemoveVisibility}" IsEnabled="{Binding CanEdit}" ToolTip.Tip="{Binding RemoveHint}" ToolTip.ShowOnDisabled="True" c:On.Click="OnRemoveAccess" />
+                    <ComboBox DockPanel.Dock="Right" Width="196" Margin="8,0,0,0" VerticalAlignment="Center" ItemsSource="{Binding Roles}" c:El.DisplayMember="Label" SelectedItem="{Binding SelectedRole, Mode=TwoWay}" IsEnabled="{Binding CanEdit}" c:El.Visibility="{Binding RoleVisibility}" ToolTip.Tip="{Binding RoleHint}" ToolTip.ShowOnDisabled="True" />
+                    <w:TextBlock DockPanel.Dock="Right" Text="{Binding FixedRoleLabel}" Theme="{StaticResource Caption}" VerticalAlignment="Center" Margin="8,0,0,0" c:El.Visibility="{Binding FixedRoleVisibility}" />
+                    <w:TextBlock Text="{Binding Glyph}" FontFamily="{c:Res IconFont}" FontSize="14" VerticalAlignment="Center" Margin="0,0,10,0" Foreground="{c:Res TextSecondaryBrush}" />
+                    <w:StackPanel VerticalAlignment="Center">
+                        <w:TextBlock Text="{Binding Title}" FontSize="12" />
+                        <w:TextBlock Text="{Binding Subtitle}" Theme="{StaticResource Caption}" TextWrapping="Wrap" />
+                    </w:StackPanel>
+                </w:DockPanel>
+            </w:Border>
+        </DataTemplate>
+
+        
+        <DataTemplate x:Key="InviteRowTemplate">
+            <w:Border Theme="{StaticResource ShareRow}">
+                <w:DockPanel>
+                    <Button DockPanel.Dock="Right" Content="Revoke" Padding="10,3" FontSize="11" Margin="6,0,0,0" VerticalAlignment="Center" IsEnabled="{Binding CanAct}" ToolTip.Tip="{Binding ActHint}" ToolTip.ShowOnDisabled="True" c:On.Click="OnRevokeInvite" />
+                    <Button DockPanel.Dock="Right" Content="Resend" Padding="10,3" FontSize="11" Margin="6,0,0,0" VerticalAlignment="Center" c:El.Visibility="{Binding ResendVisibility}" IsEnabled="{Binding CanAct}" ToolTip.Tip="{Binding ActHint}" ToolTip.ShowOnDisabled="True" c:On.Click="OnResendInvite" />
+                    <Button DockPanel.Dock="Right" Theme="{StaticResource IconButton}" Content="" FontFamily="{c:Res IconFont}" FontSize="13" Margin="6,0,0,0" VerticalAlignment="Center" ToolTip.Tip="Copy this invitation's link" c:On.Click="OnCopyInviteLink" />
+                    <w:TextBlock Text="{Binding Glyph}" FontFamily="{c:Res IconFont}" FontSize="14" VerticalAlignment="Center" Margin="0,0,10,0" Foreground="{c:Res TextSecondaryBrush}" />
+                    <w:StackPanel VerticalAlignment="Center">
+                        <w:TextBlock Text="{Binding Title}" FontSize="12" />
+                        <w:TextBlock Text="{Binding Subtitle}" Theme="{StaticResource Caption}" TextWrapping="Wrap" />
+                    </w:StackPanel>
+                </w:DockPanel>
+            </w:Border>
+        </DataTemplate>
+
+        
+        <DataTemplate x:Key="SyncFileRowTemplate">
+            <w:DockPanel Margin="0,2">
+                <w:TextBlock DockPanel.Dock="Right" Text="{Binding SizeLabel}" Theme="{StaticResource Caption}" Width="78" TextAlignment="Right" VerticalAlignment="Center" />
+                <w:TextBlock Text="{Binding Path}" FontFamily="{c:Res MonoFont}" FontSize="11" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Path}" />
+            </w:DockPanel>
+        </DataTemplate>
+
+        
+        <DataTemplate x:Key="ConflictRowTemplate">
+            <w:DockPanel Margin="0,2">
+                <w:TextBlock DockPanel.Dock="Right" Text="{Binding ChangeLabel}" Theme="{StaticResource Caption}" Width="150" TextAlignment="Right" VerticalAlignment="Center" Foreground="{c:Res WarningBrush}" />
+                <w:TextBlock Text="{Binding Path}" FontFamily="{c:Res MonoFont}" FontSize="11" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Path}" />
+            </w:DockPanel>
+        </DataTemplate>
+
+        
+        <DataTemplate x:Key="ActivityRowTemplate">
+            <w:DockPanel Margin="0,3">
+                <w:TextBlock DockPanel.Dock="Right" Text="{Binding When}" Theme="{StaticResource Caption}" Width="104" TextAlignment="Right" VerticalAlignment="Center" Foreground="{c:Res TextTertiaryBrush}" />
+                <w:TextBlock Text="{Binding Text}" FontSize="12" TextWrapping="Wrap" />
+            </w:DockPanel>
+        </DataTemplate>
+
+        
+        <DataTemplate x:Key="UserResultTemplate">
+            <w:DockPanel Margin="2,3">
+                <w:TextBlock Text="" FontFamily="{c:Res IconFont}" FontSize="12" Margin="0,0,8,0" VerticalAlignment="Center" Foreground="{c:Res TextSecondaryBrush}" />
+                <w:TextBlock Text="{Binding Username}" FontSize="12" VerticalAlignment="Center" />
+            </w:DockPanel>
+        </DataTemplate>
+    </w:UserControl.Resources>
+
+    <w:Grid Margin="0,12,0,0">
+        <w:Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </w:Grid.RowDefinitions>
+
+        
+        <w:DockPanel Grid.Row="0" Margin="0,0,0,10">
+            <w:StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button x:Name="PrimaryButton" Theme="{StaticResource AccentButton}" c:On.Click="OnPrimary" VerticalAlignment="Center">
+                    <w:StackPanel Orientation="Horizontal">
+                        <w:TextBlock x:Name="PrimaryGlyph" Text="" FontFamily="{DynamicResource IconFont}" FontSize="13" Margin="0,0,6,0" VerticalAlignment="Center" />
+                        <w:TextBlock x:Name="PrimaryLabel" Text="Upload changes" VerticalAlignment="Center" />
+                    </w:StackPanel>
+                </Button>
+                <Button x:Name="DownloadButton" Margin="8,0,0,0" c:On.Click="OnDownload" VerticalAlignment="Center">
+                    <w:StackPanel Orientation="Horizontal">
+                        <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="13" Margin="0,0,6,0" VerticalAlignment="Center" />
+                        <w:TextBlock Text="Download latest" VerticalAlignment="Center" />
+                    </w:StackPanel>
+                </Button>
+                <Button x:Name="RefreshButton" Theme="{StaticResource ToolbarIconButton}" Margin="8,0,0,0" Content="" FontFamily="{DynamicResource IconFont}" c:On.Click="OnRefresh" ToolTip.Tip="Re-read the sharing state from the server (F5)" />
+            </w:StackPanel>
+            <w:StackPanel VerticalAlignment="Center">
+                <w:TextBlock Text="Share this instance with other people" Theme="{StaticResource H3}" />
+                <w:TextBlock x:Name="SubLabel" Theme="{StaticResource PageSubtitle}" />
+            </w:StackPanel>
+        </w:DockPanel>
+
+        
+        <w:Grid Grid.Row="1">
+            <ScrollViewer x:Name="ContentScroller" VerticalScrollBarVisibility="Auto" anim:Animate.SmoothScroll="True">
+                <w:StackPanel Margin="0,0,10,0">
+
+                    
+                    <slate:SlateBorder Theme="{StaticResource Card}" Margin="0,0,0,14">
+                        <w:StackPanel>
+                            <w:DockPanel>
+                                <slate:SlateBorder DockPanel.Dock="Right" Theme="{StaticResource Pill}" VerticalAlignment="Center">
+                                    <w:TextBlock x:Name="PublishPill" Theme="{StaticResource PillText}" />
+                                </slate:SlateBorder>
+                                <w:TextBlock Text="Publishing" Theme="{StaticResource H3}" />
+                            </w:DockPanel>
+                            <w:TextBlock Theme="{StaticResource Caption}" Margin="0,2,0,10" TextWrapping="Wrap" Text="Publishing puts a copy of this instance's files on CloudLauncher, so the people below can download it and stay in step with your changes. It does not make it public: that is 'Who can find it', below. Nothing is uploaded until you press Upload." />
+                            <CheckBox x:Name="PublishBox" c:On.Click="OnPublishToggled" Content="Publish this instance to CloudLauncher" />
+                            <w:TextBlock x:Name="PublishEffectLabel" Theme="{StaticResource Caption}" Margin="26,6,0,0" TextWrapping="Wrap" />
+
+                            
+                            <w:Border x:Name="UnlistedNote" Theme="{StaticResource ShareNoteBox}" c:El.Visibility="Collapsed">
+                                <w:DockPanel>
+                                    <Button DockPanel.Dock="Right" x:Name="ListPubliclyButton" Content="Also list it publicly" Padding="12,4" Margin="12,0,0,0" VerticalAlignment="Center" c:On.Click="OnListPublicly" />
+                                    <w:TextBlock DockPanel.Dock="Left" Text="" FontFamily="{DynamicResource IconFont}" FontSize="13" Margin="0,0,9,0" VerticalAlignment="Top" Foreground="{DynamicResource InfoBlueBrush}" />
+                                    <w:StackPanel VerticalAlignment="Center">
+                                        <w:TextBlock Text="Published, but not listed" FontWeight="SemiBold" FontSize="12" />
+                                        <w:TextBlock Theme="{StaticResource Caption}" Margin="0,2,0,0" TextWrapping="Wrap" Text="Its files are on CloudLauncher, but it is private: only you and the people below can find it. It does not show up in Browse." />
+                                    </w:StackPanel>
+                                </w:DockPanel>
+                            </w:Border>
+                            <w:Border Theme="{StaticResource ShareNoteBox}">
+                                <w:DockPanel>
+                                    <w:TextBlock DockPanel.Dock="Left" Text="" FontFamily="{DynamicResource IconFont}" FontSize="13" Margin="0,0,9,0" VerticalAlignment="Top" Foreground="{DynamicResource InfoBlueBrush}" />
+                                    <w:TextBlock Theme="{StaticResource Caption}" TextWrapping="Wrap" Text="This has nothing to do with running a Minecraft server. That lives on the Hosting tab; this is about sharing the instance's files with people." />
+                                </w:DockPanel>
+                            </w:Border>
+                        </w:StackPanel>
+                    </slate:SlateBorder>
+
+                    
+                    <slate:SlateBorder Theme="{StaticResource Card}" Margin="0,0,0,14">
+                        <w:StackPanel>
+                            <w:TextBlock Text="Who can find it" Theme="{StaticResource H3}" />
+                            <w:TextBlock Theme="{StaticResource Caption}" Margin="0,2,0,10" TextWrapping="Wrap" Text="This is about who can come across the instance on their own. Anyone you invite below gets in whatever this says." />
+
+                            <RadioButton x:Name="VisPrivateBox" GroupName="Visibility" c:On.Click="OnVisibilityPicked" Content="Private" />
+                            <w:TextBlock Theme="{StaticResource VisibilityNote}" Text="Only you and the people and teams listed below." />
+
+                            <RadioButton x:Name="VisTeamBox" GroupName="Visibility" c:On.Click="OnVisibilityPicked" Content="My teams" />
+                            <w:TextBlock Theme="{StaticResource VisibilityNote}" Text="Everyone on the teams listed below can find it and download it, even the members you never added by name." />
+
+                            <RadioButton x:Name="VisPublicBox" GroupName="Visibility" c:On.Click="OnVisibilityPicked" Content="Everyone on this CloudLauncher server" />
+                            <w:TextBlock Theme="{StaticResource VisibilityNote}" Text="Anyone with an account can find it in Browse, and download it once it is published. They cannot change it." />
+
+                            <w:Border x:Name="TeamVisibilityWarning" Theme="{StaticResource ShareWarnBox}" c:El.Visibility="Collapsed">
+                                <w:DockPanel>
+                                    <w:TextBlock DockPanel.Dock="Left" Text="" FontFamily="{DynamicResource IconFont}" FontSize="13" Margin="0,0,9,0" VerticalAlignment="Top" Foreground="{DynamicResource WarningBrush}" />
+                                    <w:TextBlock Theme="{StaticResource Caption}" TextWrapping="Wrap" Text="No team has been given access yet, so &quot;My teams&quot; currently grants nothing. Add one below." />
+                                </w:DockPanel>
+                            </w:Border>
+
+                            <w:DockPanel Margin="0,12,0,0">
+                                <Button DockPanel.Dock="Right" x:Name="AddTeamButton" Content="Give access" Padding="12,4" Margin="8,0,0,0" c:On.Click="OnAddTeam" />
+                                <ComboBox DockPanel.Dock="Right" x:Name="TeamRoleBox" Width="196" Margin="8,0,0,0" c:El.DisplayMember="Label" />
+                                
+                                <ComboBox x:Name="AvailableTeamsBox" Width="240" HorizontalAlignment="Left" c:El.DisplayMember="Name" />
+                            </w:DockPanel>
+                            <w:TextBlock x:Name="TeamsHintLabel" Theme="{StaticResource Caption}" Margin="0,6,0,0" TextWrapping="Wrap" />
+                        </w:StackPanel>
+                    </slate:SlateBorder>
+
+                    
+                    <slate:SlateBorder Theme="{StaticResource Card}" Margin="0,0,0,14">
+                        <w:StackPanel>
+                            <w:DockPanel>
+                                <Button DockPanel.Dock="Right" x:Name="AdvancedPermsButton" Content="Advanced..." Padding="12,4" VerticalAlignment="Center" c:On.Click="OnAdvancedPermissions" ToolTip.Tip="The per-permission grid: view, download, upload and manage, one tick box each" />
+                                <w:TextBlock x:Name="AccessCountLabel" DockPanel.Dock="Right" Theme="{StaticResource Caption}" VerticalAlignment="Center" Margin="0,0,12,0" />
+                                <w:TextBlock Text="Who has access" Theme="{StaticResource H3}" />
+                            </w:DockPanel>
+                            <w:TextBlock Theme="{StaticResource Caption}" Margin="0,2,0,10" TextWrapping="Wrap" Text="A role, not a row of tick boxes. Upload lets somebody push their own changes to everyone else; manage lets them share it further." />
+                            <ItemsControl x:Name="AccessList" ItemTemplate="{StaticResource AccessRowTemplate}" />
+                            <w:TextBlock x:Name="AccessEmptyLabel" Theme="{StaticResource Caption}" c:El.Visibility="Collapsed" TextWrapping="Wrap" Text="Nobody else has been given access yet." />
+                        </w:StackPanel>
+                    </slate:SlateBorder>
+
+                    
+                    <slate:SlateBorder Theme="{StaticResource Card}" Margin="0,0,0,14">
+                        <w:StackPanel>
+                            <w:TextBlock Text="Invite someone" Theme="{StaticResource H3}" />
+                            <w:TextBlock Theme="{StaticResource Caption}" Margin="0,2,0,10" TextWrapping="Wrap" Text="Start typing a username and pick them from the list. They get an invitation they can accept or decline - nothing lands in their launcher until they do." />
+
+                            <w:DockPanel>
+                                <Button DockPanel.Dock="Right" x:Name="SendInviteButton" Content="Send invite" Padding="12,4" Margin="8,0,0,0" c:On.Click="OnSendInvite" />
+                                <ComboBox DockPanel.Dock="Right" x:Name="InviteExpiryBox" Width="150" Margin="8,0,0,0" c:El.DisplayMember="Label" ToolTip.Tip="How long the invitation stays open" />
+                                <ComboBox DockPanel.Dock="Right" x:Name="InviteRoleBox" Width="196" Margin="8,0,0,0" c:El.DisplayMember="Label" ToolTip.Tip="What they will be able to do" />
+                                <v:CompactSearchBox x:Name="UserSearch" HorizontalAlignment="Left" ExpandedWidth="240" Placeholder="Username" SearchToolTip="Find someone by username" />
+                            </w:DockPanel>
+
+                            <slate:SlateBorder x:Name="UserResultsCard" Margin="0,8,0,0" CornerRadius="8" Background="{DynamicResource Surface1Brush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" c:El.Visibility="Collapsed">
+                                <ListBox x:Name="UserResults" MaxHeight="150" BorderThickness="0" Background="Transparent" ItemTemplate="{StaticResource UserResultTemplate}" c:On.SelectionChanged="OnUserPicked" />
+                            </slate:SlateBorder>
+                            <w:TextBlock x:Name="InvitePickLabel" Theme="{StaticResource Caption}" Margin="0,8,0,0" TextWrapping="Wrap" />
+
+                            <w:TextBlock Text="Pending invitations" Theme="{StaticResource H3}" Margin="0,16,0,6" />
+                            <ItemsControl x:Name="InviteList" ItemTemplate="{StaticResource InviteRowTemplate}" />
+                            <w:TextBlock x:Name="InviteEmptyLabel" Theme="{StaticResource Caption}" c:El.Visibility="Collapsed" TextWrapping="Wrap" Text="No invitation is waiting for an answer." />
+
+                            <w:Border Theme="{StaticResource ShareNoteBox}">
+                                <w:StackPanel>
+                                    <w:DockPanel>
+                                        <w:StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                            <Button x:Name="RevokeLinkButton" Content="Revoke link" Padding="10,3" FontSize="11" Margin="8,0,0,0" c:On.Click="OnRevokeShareLink" />
+                                            <Button x:Name="CopyLinkButton" Padding="10,3" FontSize="11" Margin="8,0,0,0" c:On.Click="OnCopyShareLink">
+                                                <w:StackPanel Orientation="Horizontal">
+                                                    <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="12" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                                    <w:TextBlock Text="Copy share link" VerticalAlignment="Center" />
+                                                </w:StackPanel>
+                                            </Button>
+                                        </w:StackPanel>
+                                        <w:TextBlock Text="Share link" FontWeight="SemiBold" FontSize="12" VerticalAlignment="Center" />
+                                    </w:DockPanel>
+                                    <w:TextBlock x:Name="ShareLinkLabel" Theme="{StaticResource Caption}" Margin="0,6,0,0" TextWrapping="Wrap" />
+                                </w:StackPanel>
+                            </w:Border>
+                        </w:StackPanel>
+                    </slate:SlateBorder>
+
+                    
+                    <slate:SlateBorder Theme="{StaticResource Card}" Margin="0,0,0,14">
+                        <w:StackPanel>
+                            <w:DockPanel>
+                                <Button DockPanel.Dock="Right" x:Name="RulesButton" Padding="12,4" VerticalAlignment="Center" c:On.Click="OnEditRules">
+                                    <w:StackPanel Orientation="Horizontal">
+                                        <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="13" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                        <w:TextBlock Text="Rules..." VerticalAlignment="Center" />
+                                    </w:StackPanel>
+                                </Button>
+                                <w:TextBlock x:Name="SyncTotalLabel" DockPanel.Dock="Right" Theme="{StaticResource Caption}" VerticalAlignment="Center" Margin="0,0,12,0" />
+                                <w:TextBlock Text="What will sync" Theme="{StaticResource H3}" />
+                            </w:DockPanel>
+                            <w:TextBlock x:Name="SyncExplainLabel" Theme="{StaticResource Caption}" Margin="0,2,0,10" TextWrapping="Wrap" />
+                            <ItemsControl x:Name="SharedFilesList" ItemTemplate="{StaticResource SyncFileRowTemplate}" />
+                            <w:TextBlock x:Name="SharedFilesMoreLabel" Theme="{StaticResource Caption}" Margin="0,6,0,0" Foreground="{DynamicResource TextTertiaryBrush}" c:El.Visibility="Collapsed" />
+
+                            <w:Border x:Name="PrivatePanel" Theme="{StaticResource ShareNoteBox}" c:El.Visibility="Collapsed">
+                                <w:StackPanel>
+                                    <w:DockPanel>
+                                        <w:TextBlock DockPanel.Dock="Left" Text="" FontFamily="{DynamicResource IconFont}" FontSize="13" Margin="0,0,9,0" VerticalAlignment="Top" Foreground="{DynamicResource InfoBlueBrush}" />
+                                        <w:TextBlock x:Name="PrivateLabel" Theme="{StaticResource Caption}" TextWrapping="Wrap" />
+                                    </w:DockPanel>
+                                    <ItemsControl x:Name="PrivateList" Margin="22,6,0,0" ItemTemplate="{StaticResource SyncFileRowTemplate}" />
+                                </w:StackPanel>
+                            </w:Border>
+                        </w:StackPanel>
+                    </slate:SlateBorder>
+
+                    
+                    <slate:SlateBorder Theme="{StaticResource Card}" Margin="0,0,0,14">
+                        <w:StackPanel>
+                            <w:TextBlock Text="Upload and download" Theme="{StaticResource H3}" />
+                            <w:TextBlock x:Name="LastUploadLabel" Theme="{StaticResource Caption}" Margin="0,4,0,0" TextWrapping="Wrap" />
+                            <w:TextBlock x:Name="SyncStateLabel" Theme="{StaticResource Caption}" Margin="0,3,0,0" TextWrapping="Wrap" />
+
+                            
+                            <w:Border x:Name="ConflictPanel" Theme="{StaticResource ShareWarnBox}" c:El.Visibility="Collapsed">
+                                <w:StackPanel>
+                                    <w:DockPanel>
+                                        <w:TextBlock DockPanel.Dock="Left" Text="" FontFamily="{DynamicResource IconFont}" FontSize="14" Margin="0,0,9,0" VerticalAlignment="Top" Foreground="{DynamicResource WarningBrush}" />
+                                        <w:StackPanel>
+                                            <w:TextBlock Text="This instance changed on the server" FontWeight="SemiBold" FontSize="12" />
+                                            <w:TextBlock x:Name="ConflictSummaryLabel" Theme="{StaticResource Caption}" Margin="0,3,0,0" TextWrapping="Wrap" />
+                                        </w:StackPanel>
+                                    </w:DockPanel>
+                                    <ItemsControl x:Name="ConflictList" Margin="22,8,0,0" ItemTemplate="{StaticResource ConflictRowTemplate}" />
+                                    <w:TextBlock x:Name="ConflictMoreLabel" Theme="{StaticResource Caption}" Margin="22,6,0,0" Foreground="{DynamicResource TextTertiaryBrush}" c:El.Visibility="Collapsed" />
+                                    <w:TextBlock x:Name="ConflictAdviceLabel" Theme="{StaticResource Caption}" Margin="22,8,0,0" TextWrapping="Wrap" />
+                                    <w:StackPanel Orientation="Horizontal" Margin="22,10,0,0">
+                                        <Button x:Name="ConflictDownloadButton" Content="Download the server's copy first" Padding="12,4" c:On.Click="OnResolveConflict" />
+                                        <Button Content="Dismiss" Padding="12,4" Margin="8,0,0,0" c:On.Click="OnDismissConflict" />
+                                    </w:StackPanel>
+                                </w:StackPanel>
+                            </w:Border>
+
+                            <Expander x:Name="LogExpander" Header="Transfer log" Margin="0,12,0,0" c:El.Visibility="Collapsed">
+                                <TextBox x:Name="LogBox" IsReadOnly="True" MaxHeight="160" FontFamily="{DynamicResource MonoFont}" FontSize="11" ScrollViewer.VerticalScrollBarVisibility="Auto" TextWrapping="NoWrap" Background="{DynamicResource Surface1Brush}" Margin="0,8,0,0" />
+                            </Expander>
+                        </w:StackPanel>
+                    </slate:SlateBorder>
+
+                    
+                    <slate:SlateBorder Theme="{StaticResource Card}" Margin="0,0,0,14">
+                        <w:StackPanel>
+                            <w:TextBlock Text="Recent activity" Theme="{StaticResource H3}" />
+                            <w:TextBlock Theme="{StaticResource Caption}" Margin="0,2,0,8" TextWrapping="Wrap" Text="Who shared this with whom, who uploaded, and when. Downloads are not recorded." />
+                            <ItemsControl x:Name="ActivityList" ItemTemplate="{StaticResource ActivityRowTemplate}" />
+                            <w:TextBlock x:Name="ActivityEmptyLabel" Theme="{StaticResource Caption}" c:El.Visibility="Collapsed" TextWrapping="Wrap" />
+                        </w:StackPanel>
+                    </slate:SlateBorder>
+
+                    
+                    <slate:SlateBorder Theme="{StaticResource Card}" Margin="0,0,0,4">
+                        <w:StackPanel>
+                            <w:TextBlock Text="Hand this instance to someone else" Theme="{StaticResource H3}" />
+                            <w:TextBlock Theme="{StaticResource Caption}" Margin="0,2,0,10" TextWrapping="Wrap" Text="The new owner takes over its files, its storage quota and who may change it. You stay on with full access. They have to be on the list above already." />
+                            <w:DockPanel>
+                                <Button DockPanel.Dock="Right" x:Name="TransferButton" Padding="12,4" Margin="8,0,0,0" c:On.Click="OnTransferOwnership">
+                                    <w:StackPanel Orientation="Horizontal">
+                                        <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="13" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                        <w:TextBlock Text="Transfer ownership..." VerticalAlignment="Center" />
+                                    </w:StackPanel>
+                                </Button>
+                                <ComboBox x:Name="TransferTargetBox" Width="240" HorizontalAlignment="Left" c:El.DisplayMember="Username" />
+                            </w:DockPanel>
+                        </w:StackPanel>
+                    </slate:SlateBorder>
+                </w:StackPanel>
+            </ScrollViewer>
+
+            <v:PageStateView x:Name="PageStateHost" />
+        </w:Grid>
+
+        
+        <w:Border Grid.Row="2" Theme="{StaticResource PageStatusBar}" Margin="0,10,0,0">
+            <w:DockPanel>
+                <w:TextBlock x:Name="OfflineLabel" DockPanel.Dock="Right" Theme="{StaticResource Caption}" VerticalAlignment="Center" c:El.Visibility="Collapsed" Foreground="{DynamicResource WarningBrush}" />
+                <w:StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <w:TextBlock x:Name="StatusLabel" Theme="{StaticResource Caption}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                    <ProgressBar x:Name="BusyBar" Width="140" Height="4" IsIndeterminate="True" Margin="12,0,0,0" c:El.Visibility="Collapsed" VerticalAlignment="Center" />
+                    <Button x:Name="BusyCancelButton" Content="Cancel" Padding="10,3" FontSize="11" Margin="10,0,0,0" c:El.Visibility="Collapsed" VerticalAlignment="Center" />
+                </w:StackPanel>
+            </w:DockPanel>
+        </w:Border>
+    </w:Grid>
+</w:UserControl>

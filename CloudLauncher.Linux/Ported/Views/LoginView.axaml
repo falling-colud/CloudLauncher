@@ -1,0 +1,81 @@
+<!-- Ported from CloudLauncher/Views/LoginView.xaml by tools/linux-port. Do not edit: change that file and run the tool. -->
+<w:Page xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" xmlns:slate="using:CloudLauncher.Controls" x:CompileBindings="False" x:Class="CloudLauncher.Views.LoginView" Title="Sign in" Background="{DynamicResource PageBackgroundBrush}">
+    <w:Grid>
+        
+        <w:Grid.Background>
+            <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                <GradientStop Color="#0B0D11" Offset="0" />
+                <GradientStop Color="#11141B" Offset="1" />
+            </LinearGradientBrush>
+        </w:Grid.Background>
+
+        <slate:SlateBorder Width="380" VerticalAlignment="Center" HorizontalAlignment="Center" Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1" CornerRadius="12" Padding="28">
+            <slate:SlateBorder.Effect>
+                <DropShadowDirectionEffect Color="Black" BlurRadius="30" ShadowDepth="0" Opacity="0.5" />
+            </slate:SlateBorder.Effect>
+            <w:StackPanel>
+                
+                <w:StackPanel HorizontalAlignment="Center" Margin="0,0,0,18">
+                    <slate:SlateBorder Width="56" Height="56" CornerRadius="14" Background="{DynamicResource AccentSoftBrush}">
+                        <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="28" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource AccentTextBrush}" />
+                    </slate:SlateBorder>
+                    <w:TextBlock Theme="{StaticResource H1}" Text="CloudLauncher" HorizontalAlignment="Center" Margin="0,10,0,2" />
+                    <w:TextBlock x:Name="ModeLabel" Theme="{StaticResource Muted}" Text="Sign in" HorizontalAlignment="Center" />
+                </w:StackPanel>
+
+                <Label Content="Username" />
+                <TextBox x:Name="UsernameBox" Margin="0,0,0,8" />
+
+                <Label Content="Password" />
+                <w:PasswordBox x:Name="PasswordBox" Margin="0,0,0,8" />
+
+                <Label x:Name="EmailLabel" Content="Email" c:El.Visibility="Collapsed" />
+                <TextBox x:Name="EmailBox" c:El.Visibility="Collapsed" Margin="0,0,0,8" />
+
+                
+                <CheckBox x:Name="TermsBox" c:El.Visibility="Collapsed" Margin="0,4,0,4" c:On.Click="OnTermsToggled">
+                    <w:TextBlock FontSize="12">
+                        <Run Text="I agree to the" />
+                        <wd:Hyperlink c:On.Click="OnOpenTerms" Foreground="{DynamicResource AccentTextBrush}" ToolTip="Opens the Terms in your browser">Terms</wd:Hyperlink>
+                        <Run Text="and the" />
+                        <wd:Hyperlink c:On.Click="OnOpenPrivacy" Foreground="{DynamicResource AccentTextBrush}" ToolTip="Opens the Privacy Policy in your browser">Privacy Policy</wd:Hyperlink>
+                    </w:TextBlock>
+                </CheckBox>
+
+                <w:TextBlock x:Name="InfoLabel" Theme="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,4,0,0" c:El.Visibility="Collapsed" />
+
+                <w:TextBlock x:Name="ErrorLabel" Theme="{StaticResource ErrorText}" Margin="0,4,0,0" />
+
+                <Button x:Name="SubmitButton" Content="Sign in" Theme="{StaticResource AccentButton}" c:On.Click="OnSubmit" IsDefault="True" Margin="0,16,0,0" HorizontalAlignment="Stretch" />
+
+                <Button x:Name="ResendButton" Theme="{StaticResource LinkButton}" Content="Resend verification email" c:On.Click="OnResendVerification" HorizontalAlignment="Center" Margin="0,8,0,0" c:El.Visibility="Collapsed" />
+
+                
+                <w:Grid x:Name="GoogleDivider" Margin="0,14,0,0" c:El.Visibility="Collapsed">
+                    <w:Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </w:Grid.ColumnDefinitions>
+                    <w:Border Grid.Column="0" Height="1" VerticalAlignment="Center" Background="{DynamicResource BorderStrongBrush}" />
+                    <w:TextBlock Grid.Column="1" Text="or" Theme="{StaticResource Muted}" Margin="12,0" />
+                    <w:Border Grid.Column="2" Height="1" VerticalAlignment="Center" Background="{DynamicResource BorderStrongBrush}" />
+                </w:Grid>
+
+                <Button x:Name="GoogleButton" Content="Continue with Google" c:On.Click="OnGoogleSignIn" Margin="0,14,0,0" HorizontalAlignment="Stretch" c:El.Visibility="Collapsed" />
+                <w:TextBlock x:Name="GoogleCaption" Theme="{StaticResource Caption}" TextWrapping="Wrap" TextAlignment="Center" Margin="0,6,0,0" c:El.Visibility="Collapsed">
+                    Continuing with Google means you accept the
+                    <wd:Hyperlink c:On.Click="OnOpenTerms" Foreground="{DynamicResource AccentTextBrush}">Terms</wd:Hyperlink>
+                    and the
+                    <wd:Hyperlink c:On.Click="OnOpenPrivacy" Foreground="{DynamicResource AccentTextBrush}">Privacy Policy</wd:Hyperlink>.
+                </w:TextBlock>
+
+                <Button x:Name="SwitchButton" Theme="{StaticResource LinkButton}" Content="Need an account? Create one" c:On.Click="OnSwitchMode" HorizontalAlignment="Center" Margin="0,12,0,0" />
+
+                
+                <Button x:Name="OfflineButton" Theme="{StaticResource LinkButton}" Content="Continue without signing in" c:On.Click="OnContinueOffline" HorizontalAlignment="Center" Margin="0,6,0,0" ToolTip.Tip="Use the launcher on this PC. Sharing, syncing and hosting wait until you sign in." />
+                <w:TextBlock Theme="{StaticResource Caption}" TextWrapping="Wrap" TextAlignment="Center" Margin="0,10,0,0" Foreground="{DynamicResource TextTertiaryBrush}" Text="An account is for sharing instances, syncing them between PCs and hosting content. Everything else works without one." />
+            </w:StackPanel>
+        </slate:SlateBorder>
+    </w:Grid>
+</w:Page>

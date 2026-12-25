@@ -1,0 +1,719 @@
+<!-- Ported from CloudLauncher/Themes/Controls.xaml by tools/linux-port. Do not edit: change that file and run the tool. -->
+<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" xmlns:slate="using:CloudLauncher.Controls" xmlns:sys="clr-namespace:System;assembly=System.Runtime" xmlns:controls="using:CloudLauncher.Controls" xmlns:anim="using:CloudLauncher.Animations" xmlns:svc="using:CloudLauncher.Services">
+
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="Palette.axaml" />
+    </ResourceDictionary.MergedDictionaries>
+
+    
+
+    <ControlTheme x:Key="H1" TargetType="TextBlock">
+<Setter Property="FontFamily" Value="{DynamicResource HeadingFont}" />
+<Setter Property="FontSize" Value="{DynamicResource H1FontSize}" />
+<Setter Property="FontWeight" Value="{DynamicResource HeadingWeight}" />
+<Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+</ControlTheme>
+
+    <ControlTheme x:Key="H2" TargetType="TextBlock">
+<Setter Property="FontFamily" Value="{DynamicResource HeadingFont}" />
+<Setter Property="FontSize" Value="{DynamicResource H2FontSize}" />
+<Setter Property="FontWeight" Value="{DynamicResource HeadingWeight}" />
+<Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+</ControlTheme>
+
+    <ControlTheme x:Key="H3" TargetType="TextBlock">
+<Setter Property="FontFamily" Value="{DynamicResource UiFont}" />
+<Setter Property="FontSize" Value="{DynamicResource H3FontSize}" />
+<Setter Property="FontWeight" Value="SemiBold" />
+<Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+</ControlTheme>
+
+    <ControlTheme x:Key="Body" TargetType="TextBlock">
+<Setter Property="FontFamily" Value="{DynamicResource UiFont}" />
+<Setter Property="FontSize" Value="13" />
+<Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+</ControlTheme>
+
+    <ControlTheme x:Key="Caption" TargetType="TextBlock">
+<Setter Property="FontFamily" Value="{DynamicResource UiFont}" />
+<Setter Property="FontSize" Value="11" />
+<Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+</ControlTheme>
+
+    <ControlTheme x:Key="Muted" TargetType="TextBlock">
+<Setter Property="FontFamily" Value="{DynamicResource UiFont}" />
+<Setter Property="FontSize" Value="12" />
+<Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+</ControlTheme>
+
+    <ControlTheme x:Key="Icon" TargetType="TextBlock">
+<Setter Property="FontFamily" Value="{DynamicResource IconFont}" />
+<Setter Property="FontSize" Value="14" />
+<Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+<Setter Property="VerticalAlignment" Value="Center" />
+<Setter Property="HorizontalAlignment" Value="Center" />
+</ControlTheme>
+
+    <ControlTheme x:Key="ErrorText" TargetType="TextBlock">
+<Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
+<Setter Property="FontSize" Value="12" />
+<Setter Property="TextWrapping" Value="Wrap" />
+</ControlTheme>
+
+    
+    <ControlTheme x:Key="{x:Type TextBlock}" TargetType="TextBlock">
+<Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+<Style Selector="^[(controls|OnAccent.IsOn)=True]"><Setter Property="Foreground" Value="{Binding Path=(TextElement.Foreground), RelativeSource={RelativeSource AncestorType=w:ContentPresenter}}" /></Style>
+</ControlTheme>
+
+    
+
+    
+
+    
+    <ControlTheme x:Key="SubtleButtonWithoutTemplate" TargetType="Button">
+<Setter Property="anim:Animate.PressFeedback" Value="True" />
+<Setter Property="FontFamily" Value="{DynamicResource UiFont}" />
+<Setter Property="FontSize" Value="13" />
+<Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+<Setter Property="Background" Value="{DynamicResource ButtonBrush}" />
+<Setter Property="BorderBrush" Value="{DynamicResource ButtonBorderBrush}" />
+<Setter Property="BorderThickness" Value="1" />
+<Setter Property="Padding" Value="16,8" />
+<Setter Property="MinHeight" Value="34" />
+<Setter Property="Margin" Value="0,0,4,0" />
+<Setter Property="Cursor" Value="Hand" />
+<Setter Property="HorizontalContentAlignment" Value="Center" />
+<Setter Property="VerticalContentAlignment" Value="Center" />
+<Setter Property="FocusAdorner" Value="{x:Null}" />
+</ControlTheme><ControlTheme x:Key="SubtleButton" TargetType="Button" BasedOn="{StaticResource SubtleButtonWithoutTemplate}">
+<Setter Property="Template"><ControlTemplate TargetType="Button">
+                    <controls:SlateBorder x:Name="border" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="6" Role="Button" Shadow="True">
+                        <w:ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" TextElement.FontFamily="{TemplateBinding FontFamily}" TextElement.FontSize="{TemplateBinding FontSize}" TextElement.Foreground="{TemplateBinding Foreground}" RecognizesAccessKey="True" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" x:Name="PART_ContentPresenter"><w:ContentPresenter.DataTemplates><c:AccessWords /></w:ContentPresenter.DataTemplates></w:ContentPresenter>
+                    </controls:SlateBorder>
+                    
+                </ControlTemplate></Setter>
+<Style Selector="^:pointerover /template/ slate|SlateBorder#border"><Setter Property="Background" Value="{DynamicResource ButtonHoverBrush}" /><Setter Property="BorderBrush" Value="{DynamicResource ButtonBorderHoverBrush}" /></Style>
+<Style Selector="^:pressed /template/ slate|SlateBorder#border"><Setter Property="Background" Value="{DynamicResource ButtonPressedBrush}" /><Setter Property="Shadow" Value="False" /></Style>
+<Style Selector="^:disabled /template/ slate|SlateBorder#border"><Setter Property="Background" Value="{DynamicResource Surface2Brush}" /><Setter Property="BorderBrush" Value="{DynamicResource BorderSubtleBrush}" /></Style>
+<Style Selector="^:disabled"><Setter Property="Foreground" Value="{DynamicResource TextDisabledBrush}" /><Setter Property="Cursor" Value="Arrow" /></Style>
+</ControlTheme>
+
+    <ControlTheme x:Key="{x:Type Button}" TargetType="Button" BasedOn="{StaticResource SubtleButton}">
+</ControlTheme>
+
+    
+    <ControlTheme x:Key="AccentButton" TargetType="Button" BasedOn="{StaticResource SubtleButtonWithoutTemplate}">
+<Setter Property="controls:OnAccent.IsOn" Value="True" />
+<Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+<Setter Property="BorderBrush" Value="Transparent" />
+<Setter Property="Foreground" Value="{DynamicResource TextOnAccentBrush}" />
+<Setter Property="FontWeight" Value="SemiBold" />
+<Setter Property="Template"><ControlTemplate TargetType="Button">
+                    <controls:SlateBorder x:Name="border" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="6" Role="Button" Shadow="True">
+                        <w:ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" TextElement.FontFamily="{TemplateBinding FontFamily}" TextElement.FontSize="{TemplateBinding FontSize}" TextElement.Foreground="{TemplateBinding Foreground}" RecognizesAccessKey="True" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" x:Name="PART_ContentPresenter"><w:ContentPresenter.DataTemplates><c:AccessWords /></w:ContentPresenter.DataTemplates></w:ContentPresenter>
+                    </controls:SlateBorder>
+                    
+                </ControlTemplate></Setter>
+<Style Selector="^:pointerover /template/ slate|SlateBorder#border"><Setter Property="Background" Value="{DynamicResource AccentHoverBrush}" /></Style>
+<Style Selector="^:pressed /template/ slate|SlateBorder#border"><Setter Property="Background" Value="{DynamicResource AccentPressedBrush}" /><Setter Property="Shadow" Value="False" /></Style>
+<Style Selector="^:disabled /template/ slate|SlateBorder#border"><Setter Property="Background" Value="{DynamicResource Surface2Brush}" /></Style>
+<Style Selector="^:disabled"><Setter Property="Foreground" Value="{DynamicResource TextDisabledBrush}" /><Setter Property="Cursor" Value="Arrow" /></Style>
+</ControlTheme>
+
+    
+    <ControlTheme x:Key="PlayButton" TargetType="Button" BasedOn="{StaticResource SubtleButtonWithoutTemplate}">
+<Setter Property="controls:OnAccent.IsOn" Value="True" />
+<Setter Property="Background" Value="{DynamicResource PlayBrush}" />
+<Setter Property="BorderBrush" Value="Transparent" />
+<Setter Property="Foreground" Value="{DynamicResource TextOnAccentBrush}" />
+<Setter Property="FontWeight" Value="SemiBold" />
+<Setter Property="FontSize" Value="14" />
+<Setter Property="Padding" Value="22,9" />
+<Setter Property="MinHeight" Value="40" />
+<Setter Property="MinWidth" Value="140" />
+<Setter Property="Template"><ControlTemplate TargetType="Button">
+                    <controls:SlateBorder x:Name="border" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="8" Role="Button" Shadow="True">
+                        <w:ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" TextElement.FontFamily="{TemplateBinding FontFamily}" TextElement.FontSize="{TemplateBinding FontSize}" TextElement.Foreground="{TemplateBinding Foreground}" RecognizesAccessKey="True" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" x:Name="PART_ContentPresenter"><w:ContentPresenter.DataTemplates><c:AccessWords /></w:ContentPresenter.DataTemplates></w:ContentPresenter>
+                    </controls:SlateBorder>
+                    
+                </ControlTemplate></Setter>
+<Style Selector="^:pointerover /template/ slate|SlateBorder#border"><Setter Property="Background" Value="{DynamicResource PlayHoverBrush}" /></Style>
+<Style Selector="^:pressed /template/ slate|SlateBorder#border"><Setter Property="Background" Value="{DynamicResource PlayPressedBrush}" /><Setter Property="Shadow" Value="False" /></Style>
+<Style Selector="^:disabled /template/ slate|SlateBorder#border"><Setter Property="Background" Value="{DynamicResource Surface3Brush}" /></Style>
+<Style Selector="^:disabled"><Setter Property="Foreground" Value="{DynamicResource TextDisabledBrush}" /><Setter Property="Cursor" Value="Arrow" /></Style>
+</ControlTheme>
+
+    
+    <ControlTheme x:Key="DangerButton" TargetType="Button" BasedOn="{StaticResource SubtleButtonWithoutTemplate}">
+<Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
+<Setter Property="Template"><ControlTemplate TargetType="Button">
+                    <controls:SlateBorder x:Name="border" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="6" Role="Button" Shadow="True">
+                        <w:ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" TextElement.FontFamily="{TemplateBinding FontFamily}" TextElement.FontSize="{TemplateBinding FontSize}" TextElement.Foreground="{TemplateBinding Foreground}" RecognizesAccessKey="True" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" x:Name="PART_ContentPresenter"><w:ContentPresenter.DataTemplates><c:AccessWords /></w:ContentPresenter.DataTemplates></w:ContentPresenter>
+                    </controls:SlateBorder>
+                    
+                </ControlTemplate></Setter>
+<Style Selector="^:pointerover /template/ slate|SlateBorder#border"><Setter Property="Background" Value="{DynamicResource DangerBrush}" /></Style>
+<Style Selector="^:pointerover"><Setter Property="Foreground" Value="White" /></Style>
+<Style Selector="^:pressed /template/ slate|SlateBorder#border"><Setter Property="Background" Value="{DynamicResource DangerHoverBrush}" /><Setter Property="Shadow" Value="False" /></Style>
+<Style Selector="^:disabled"><Setter Property="Foreground" Value="{DynamicResource TextDisabledBrush}" /><Setter Property="Cursor" Value="Arrow" /></Style>
+</ControlTheme>
+
+    <ControlTheme x:Key="KillInstanceButton" TargetType="Button" BasedOn="{StaticResource DangerButton}">
+<Setter Property="BorderBrush" Value="{DynamicResource DangerBrush}" />
+<Setter Property="BorderThickness" Value="1" />
+</ControlTheme>
+
+    
+    <ControlTheme x:Key="IconButtonWithoutTemplate" TargetType="Button">
+<Setter Property="anim:Animate.PressFeedback" Value="True" />
+<Setter Property="Background" Value="Transparent" />
+<Setter Property="BorderBrush" Value="Transparent" />
+<Setter Property="BorderThickness" Value="0" />
+<Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+<Setter Property="MinWidth" Value="32" />
+<Setter Property="MinHeight" Value="32" />
+<Setter Property="Padding" Value="6" />
+<Setter Property="Cursor" Value="Hand" />
+<Setter Property="FocusAdorner" Value="{x:Null}" />
+<Setter Property="HorizontalContentAlignment" Value="Center" />
+<Setter Property="VerticalContentAlignment" Value="Center" />
+</ControlTheme><ControlTheme x:Key="IconButton" TargetType="Button" BasedOn="{StaticResource IconButtonWithoutTemplate}">
+<Setter Property="Template"><ControlTemplate TargetType="Button">
+                    <controls:SlateBorder x:Name="border" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="6">
+                        <w:ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" TextElement.FontFamily="{DynamicResource IconFont}" TextElement.FontSize="{TemplateBinding FontSize}" TextElement.Foreground="{TemplateBinding Foreground}" Margin="{TemplateBinding Padding}" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" x:Name="PART_ContentPresenter" />
+                    </controls:SlateBorder>
+                    
+                </ControlTemplate></Setter>
+<Style Selector="^:pointerover /template/ slate|SlateBorder#border"><Setter Property="Background" Value="{DynamicResource SurfaceHoverBrush}" /></Style>
+<Style Selector="^:pressed /template/ slate|SlateBorder#border"><Setter Property="Background" Value="{DynamicResource SurfaceActiveBrush}" /></Style>
+<Style Selector="^:disabled"><Setter Property="Foreground" Value="{DynamicResource TextDisabledBrush}" /><Setter Property="Cursor" Value="Arrow" /><Setter Property="Opacity" Value="0.4" /></Style>
+</ControlTheme>
+
+    
+    <ControlTheme x:Key="SearchClearButton" TargetType="Button" BasedOn="{StaticResource IconButton}">
+<Setter Property="Content" Value="" />
+<Setter Property="FontSize" Value="10" />
+<Setter Property="Foreground" Value="{DynamicResource TextTertiaryBrush}" />
+<Setter Property="MinWidth" Value="0" />
+<Setter Property="MinHeight" Value="0" />
+<Setter Property="Width" Value="24" />
+<Setter Property="Height" Value="24" />
+<Setter Property="Padding" Value="0" />
+<Setter Property="VerticalAlignment" Value="Center" />
+<Style Selector="^:pointerover"><Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" /></Style>
+</ControlTheme>
+
+    
+    <sys:String x:Key="ModUpdateButtonLabel">Update</sys:String>
+    <sys:String x:Key="ModUpdateButtonToolTip">Update to the newest version. Right-click to pick the version.</sys:String>
+
+    
+    <ControlTheme x:Key="CaptionButtonWithoutTemplate" TargetType="Button" BasedOn="{StaticResource IconButtonWithoutTemplate}">
+<Setter Property="anim:Animate.PressFeedback" Value="False" />
+<Setter Property="MinWidth" Value="46" />
+<Setter Property="MinHeight" Value="32" />
+<Setter Property="FontFamily" Value="{DynamicResource IconFont}" />
+<Setter Property="FontSize" Value="10" />
+<Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+</ControlTheme><ControlTheme x:Key="CaptionButton" TargetType="Button" BasedOn="{StaticResource CaptionButtonWithoutTemplate}">
+<Setter Property="Template"><ControlTemplate TargetType="Button">
+                    <w:Border x:Name="border" Background="{TemplateBinding Background}">
+                        <w:ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" TextElement.FontFamily="{DynamicResource IconFont}" TextElement.FontSize="{TemplateBinding FontSize}" TextElement.Foreground="{TemplateBinding Foreground}" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" x:Name="PART_ContentPresenter" />
+                    </w:Border>
+                    
+                </ControlTemplate></Setter>
+<Style Selector="^:pointerover /template/ w|Border#border"><Setter Property="Background" Value="#22FFFFFF" /></Style>
+<Style Selector="^:pointerover"><Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" /></Style>
+</ControlTheme>
+
+    <ControlTheme x:Key="CaptionCloseButton" TargetType="Button" BasedOn="{StaticResource CaptionButtonWithoutTemplate}">
+<Setter Property="Template"><ControlTemplate TargetType="Button">
+                    <w:Border x:Name="border" Background="{TemplateBinding Background}">
+                        <w:ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" TextElement.FontFamily="{DynamicResource IconFont}" TextElement.FontSize="{TemplateBinding FontSize}" TextElement.Foreground="{TemplateBinding Foreground}" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" x:Name="PART_ContentPresenter" />
+                    </w:Border>
+                    
+                </ControlTemplate></Setter>
+<Style Selector="^:pointerover /template/ w|Border#border"><Setter Property="Background" Value="{DynamicResource CaptionCloseHoverBrush}" /></Style>
+<Style Selector="^:pointerover"><Setter Property="Foreground" Value="White" /></Style>
+</ControlTheme>
+
+    
+    <ControlTheme x:Key="NavButton" TargetType="ToggleButton">
+<Setter Property="Background" Value="Transparent" />
+<Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+<Setter Property="FontFamily" Value="{DynamicResource UiFont}" />
+<Setter Property="FontSize" Value="13" />
+<Setter Property="Padding" Value="0" />
+<Setter Property="MinHeight" Value="44" />
+<Setter Property="Cursor" Value="Hand" />
+<Setter Property="FocusAdorner" Value="{x:Null}" />
+<Setter Property="HorizontalContentAlignment" Value="Stretch" />
+<Setter Property="Template"><ControlTemplate TargetType="ToggleButton">
+                    
+                    <w:Grid Background="Transparent" Margin="0,1">
+                        <controls:SlateBorder x:Name="border" Background="{TemplateBinding Background}" CornerRadius="{DynamicResource NavItemRadius}" Margin="{DynamicResource NavItemInset}" />
+                        
+                        <controls:SlateBorder x:Name="indicator" Background="Transparent" Width="{DynamicResource NavIndicatorWidth}" HorizontalAlignment="Left" Margin="{DynamicResource NavIndicatorMargin}" CornerRadius="0,2,2,0" />
+                        <w:ContentPresenter Margin="0" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" TextElement.FontFamily="{TemplateBinding FontFamily}" TextElement.FontSize="{TemplateBinding FontSize}" TextElement.Foreground="{TemplateBinding Foreground}" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" x:Name="PART_ContentPresenter" />
+                    </w:Grid>
+                    
+                </ControlTemplate></Setter>
+<Style Selector="^:pointerover /template/ slate|SlateBorder#border"><Setter Property="Background" Value="{DynamicResource SurfaceHoverBrush}" /></Style>
+<Style Selector="^:pointerover"><Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" /></Style>
+<Style Selector="^:checked /template/ slate|SlateBorder#border"><Setter Property="Background" Value="{DynamicResource SurfaceActiveBrush}" /></Style>
+<Style Selector="^:checked /template/ slate|SlateBorder#indicator"><Setter Property="Background" Value="{DynamicResource AccentBrush}" /></Style>
+<Style Selector="^:checked"><Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" /></Style>
+<Style Selector="^:disabled"><Setter Property="Foreground" Value="{DynamicResource TextDisabledBrush}" /><Setter Property="Cursor" Value="Arrow" /></Style>
+</ControlTheme>
+
+    
+    <ControlTheme x:Key="LinkButton" TargetType="Button">
+<Setter Property="Background" Value="Transparent" />
+<Setter Property="BorderBrush" Value="Transparent" />
+<Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
+<Setter Property="Padding" Value="2,1" />
+<Setter Property="MinWidth" Value="0" />
+<Setter Property="MinHeight" Value="0" />
+<Setter Property="Cursor" Value="Hand" />
+<Setter Property="FocusAdorner" Value="{x:Null}" />
+<Setter Property="Template"><ControlTemplate TargetType="Button">
+                    <w:ContentPresenter Margin="{TemplateBinding Padding}" TextElement.FontFamily="{TemplateBinding FontFamily}" TextElement.FontSize="{TemplateBinding FontSize}" TextElement.Foreground="{TemplateBinding Foreground}" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" x:Name="PART_ContentPresenter" />
+                </ControlTemplate></Setter>
+<Style Selector="^:pointerover"><Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" /></Style>
+</ControlTheme>
+
+    
+
+    <ControlTheme x:Key="{x:Type TextBox}" TargetType="TextBox">
+<Setter Property="Background" Value="{DynamicResource InputBrush}" />
+<Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+<Setter Property="BorderBrush" Value="{DynamicResource InputBorderBrush}" />
+<Setter Property="BorderThickness" Value="1" />
+<Setter Property="Padding" Value="10,5" />
+<Setter Property="CaretBrush" Value="{DynamicResource AccentBrush}" />
+<Setter Property="SelectionBrush" Value="{DynamicResource TextSelectionBrush}" />
+<Setter Property="FontFamily" Value="{DynamicResource UiFont}" />
+<Setter Property="FontSize" Value="13" />
+<Setter Property="MinHeight" Value="34" />
+<Setter Property="VerticalContentAlignment" Value="Center" />
+<Setter Property="FocusAdorner" Value="{x:Null}" />
+<Setter Property="Template"><ControlTemplate TargetType="TextBox">
+                    <controls:SlateBorder x:Name="border" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="6" Padding="{TemplateBinding Padding}">
+                        <ScrollViewer Background="Transparent" Focusable="False" VerticalScrollBarVisibility="{TemplateBinding (ScrollViewer.VerticalScrollBarVisibility)}" HorizontalScrollBarVisibility="{TemplateBinding (ScrollViewer.HorizontalScrollBarVisibility)}" x:Name="PART_ScrollViewer" Padding="{TemplateBinding Padding}"><c:TextLines x:Name="PART_TextPresenter" Margin="2,0" CaretIndex="{TemplateBinding CaretIndex}" SelectionStart="{TemplateBinding SelectionStart}" SelectionEnd="{TemplateBinding SelectionEnd}" TextAlignment="{TemplateBinding TextAlignment}" TextWrapping="{TemplateBinding TextWrapping}" LineHeight="{TemplateBinding LineHeight}" LetterSpacing="{TemplateBinding LetterSpacing}" PasswordChar="{TemplateBinding PasswordChar}" RevealPassword="{TemplateBinding RevealPassword}" SelectionBrush="{TemplateBinding SelectionBrush, Converter={x:Static c:Half.Text}}" SelectionForegroundBrush="{TemplateBinding SelectionForegroundBrush}" CaretBrush="{TemplateBinding CaretBrush}" Text="{TemplateBinding Text, Mode=TwoWay}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" /></ScrollViewer>
+                    </controls:SlateBorder>
+                    
+                </ControlTemplate></Setter>
+<Setter Property="ContextFlyout" Value="{DynamicResource TextMenu}" />
+<Style Selector="^:pointerover /template/ slate|SlateBorder#border"><Setter Property="BorderBrush" Value="{DynamicResource BorderStrongBrush}" /></Style>
+<Style Selector="^:focus /template/ slate|SlateBorder#border"><Setter Property="BorderBrush" Value="{DynamicResource BorderFocusBrush}" /></Style>
+<Style Selector="^[IsReadOnly=True] /template/ slate|SlateBorder#border"><Setter Property="Background" Value="{DynamicResource Surface0Brush}" /></Style>
+<Style Selector="^:disabled"><Setter Property="Foreground" Value="{DynamicResource TextDisabledBrush}" /></Style>
+<Style Selector="^:disabled /template/ slate|SlateBorder#border"><Setter Property="BorderBrush" Value="{DynamicResource BorderSubtleBrush}" /></Style>
+</ControlTheme>
+
+    <ControlTheme x:Key="{x:Type w:PasswordBox}" TargetType="w:PasswordBox">
+<Setter Property="Background" Value="{DynamicResource InputBrush}" />
+<Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+<Setter Property="BorderBrush" Value="{DynamicResource InputBorderBrush}" />
+<Setter Property="BorderThickness" Value="1" />
+<Setter Property="Padding" Value="10,5" />
+<Setter Property="CaretBrush" Value="{DynamicResource AccentBrush}" />
+<Setter Property="SelectionBrush" Value="{DynamicResource TextSelectionBrush}" />
+<Setter Property="FontFamily" Value="{DynamicResource UiFont}" />
+<Setter Property="FontSize" Value="13" />
+<Setter Property="MinHeight" Value="34" />
+<Setter Property="VerticalContentAlignment" Value="Center" />
+<Setter Property="FocusAdorner" Value="{x:Null}" />
+<Setter Property="Template"><ControlTemplate TargetType="w:PasswordBox">
+                    <controls:SlateBorder x:Name="border" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="6" Padding="{TemplateBinding Padding}">
+                        <ScrollViewer Background="Transparent" Focusable="False" VerticalScrollBarVisibility="{TemplateBinding (ScrollViewer.VerticalScrollBarVisibility)}" HorizontalScrollBarVisibility="{TemplateBinding (ScrollViewer.HorizontalScrollBarVisibility)}" x:Name="PART_ScrollViewer" Padding="{TemplateBinding Padding}"><c:TextLines x:Name="PART_TextPresenter" Margin="2,0" CaretIndex="{TemplateBinding CaretIndex}" SelectionStart="{TemplateBinding SelectionStart}" SelectionEnd="{TemplateBinding SelectionEnd}" TextAlignment="{TemplateBinding TextAlignment}" TextWrapping="{TemplateBinding TextWrapping}" LineHeight="{TemplateBinding LineHeight}" LetterSpacing="{TemplateBinding LetterSpacing}" PasswordChar="{TemplateBinding PasswordChar}" RevealPassword="{TemplateBinding RevealPassword}" SelectionBrush="{TemplateBinding SelectionBrush, Converter={x:Static c:Half.Text}}" SelectionForegroundBrush="{TemplateBinding SelectionForegroundBrush}" CaretBrush="{TemplateBinding CaretBrush}" Text="{TemplateBinding Text, Mode=TwoWay}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" /></ScrollViewer>
+                    </controls:SlateBorder>
+                    
+                </ControlTemplate></Setter>
+<Setter Property="ContextFlyout" Value="{DynamicResource TextMenu}" />
+<Style Selector="^:pointerover /template/ slate|SlateBorder#border"><Setter Property="BorderBrush" Value="{DynamicResource BorderStrongBrush}" /></Style>
+<Style Selector="^:focus /template/ slate|SlateBorder#border"><Setter Property="BorderBrush" Value="{DynamicResource BorderFocusBrush}" /></Style>
+</ControlTheme>
+
+    
+
+    
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+    <ControlTheme x:Key="SegmentRadio" TargetType="RadioButton">
+<Setter Property="anim:Animate.PressFeedback" Value="True" />
+<Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+<Setter Property="FontFamily" Value="{DynamicResource UiFont}" />
+<Setter Property="FontSize" Value="13" />
+<Setter Property="Cursor" Value="Hand" />
+<Setter Property="FocusAdorner" Value="{x:Null}" />
+<Setter Property="Margin" Value="0,0,8,0" />
+<Setter Property="MinWidth" Value="92" />
+<Setter Property="Template"><ControlTemplate TargetType="RadioButton">
+                    <controls:SlateBorder x:Name="border" Background="{DynamicResource ButtonBrush}" BorderBrush="{DynamicResource ButtonBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="16,7" Role="Button" Shadow="True">
+                        <w:ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" TextElement.FontFamily="{TemplateBinding FontFamily}" TextElement.FontSize="{TemplateBinding FontSize}" TextElement.Foreground="{TemplateBinding Foreground}" RecognizesAccessKey="True" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" x:Name="PART_ContentPresenter"><w:ContentPresenter.DataTemplates><c:AccessWords /></w:ContentPresenter.DataTemplates></w:ContentPresenter>
+                    </controls:SlateBorder>
+                    
+                </ControlTemplate></Setter>
+<Style Selector="^:pointerover /template/ slate|SlateBorder#border"><Setter Property="Background" Value="{DynamicResource ButtonHoverBrush}" /><Setter Property="BorderBrush" Value="{DynamicResource ButtonBorderHoverBrush}" /></Style>
+<Style Selector="^:pointerover"><Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" /></Style>
+<Style Selector="^:checked /template/ slate|SlateBorder#border"><Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" /><Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" /><Setter Property="Shadow" Value="False" /></Style>
+<Style Selector="^:checked"><Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" /></Style>
+<Style Selector="^:disabled"><Setter Property="Opacity" Value="0.45" /><Setter Property="Cursor" Value="Arrow" /></Style>
+</ControlTheme>
+
+    
+
+    
+
+    
+
+    
+
+    
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+    
+
+    
+
+    
+
+    
+
+    
+    
+
+    
+    <ControlTheme x:Key="TransferMiniButton" TargetType="Button">
+<Setter Property="Background" Value="#66000000" />
+<Setter Property="Foreground" Value="White" />
+<Setter Property="BorderThickness" Value="0" />
+<Setter Property="Padding" Value="0" />
+<Setter Property="Width" Value="26" />
+<Setter Property="Height" Value="22" />
+<Setter Property="FontFamily" Value="{DynamicResource IconFont}" />
+<Setter Property="FontSize" Value="10" />
+<Setter Property="Cursor" Value="Hand" />
+<Setter Property="Template"><ControlTemplate TargetType="Button">
+                    <controls:SlateBorder x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="5">
+                        <w:ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" x:Name="PART_ContentPresenter" />
+                    </controls:SlateBorder>
+                    
+                </ControlTemplate></Setter>
+<Style Selector="^:pointerover /template/ slate|SlateBorder#Bd"><Setter Property="Background" Value="#A6000000" /></Style>
+<Style Selector="^:pressed /template/ slate|SlateBorder#Bd"><Setter Property="Background" Value="#CC000000" /></Style>
+<Style Selector="^:disabled"><Setter Property="Opacity" Value="0.4" /></Style>
+</ControlTheme>
+
+    
+    
+
+    
+
+    
+
+    
+
+    <ControlTheme x:Key="Card" TargetType="w:Border">
+<Setter Property="Background" Value="{DynamicResource Surface2Brush}" />
+<Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+<Setter Property="BorderThickness" Value="1" />
+<Setter Property="CornerRadius" Value="10" />
+<Setter Property="Padding" Value="18" />
+</ControlTheme>
+
+    <ControlTheme x:Key="ElevatedCard" TargetType="w:Border" BasedOn="{StaticResource Card}">
+<Setter Property="Background" Value="{DynamicResource Surface3Brush}" />
+<Setter Property="BorderBrush" Value="{DynamicResource BorderStrongBrush}" />
+<Setter Property="slate:SlateBorder.Shadow" Value="True" />
+</ControlTheme>
+
+    
+    <ControlTheme x:Key="HoverCard" TargetType="w:Border" BasedOn="{StaticResource Card}">
+<Setter Property="anim:Animate.HoverLift" Value="True" />
+<Style Selector="^:pointerover"><Setter Property="Background" Value="{DynamicResource Surface3Brush}" /><Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" /><Setter Property="slate:SlateBorder.Shadow" Value="True" /></Style>
+</ControlTheme>
+
+    
+
+    <ControlTheme x:Key="FolderChipBorder" TargetType="w:Border">
+<Setter Property="Padding" Value="0" />
+<Setter Property="Margin" Value="0,2,8,2" />
+<Setter Property="Cursor" Value="Hand" />
+<Setter Property="CornerRadius" Value="14" />
+<Setter Property="BorderThickness" Value="1" />
+<Setter Property="Background" Value="{DynamicResource Surface3Brush}" />
+<Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+<Setter Property="c:Dt.B0" Value="{Binding IsActive}" />
+<Setter Property="c:Dt.V0" Value="True" />
+<Style Selector="^:d0"><Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" /></Style>
+<Setter Property="c:Dt.B1" Value="{Binding IsNewAction}" />
+<Setter Property="c:Dt.V1" Value="True" />
+<Style Selector="^:d1"><Setter Property="Background" Value="{DynamicResource Surface3Brush}" /><Setter Property="BorderBrush" Value="{DynamicResource BorderStrongBrush}" /><Setter Property="Width" Value="26" /><Setter Property="Height" Value="26" /><Setter Property="CornerRadius" Value="13" /><Setter Property="VerticalAlignment" Value="Center" /></Style>
+<Setter Property="c:Dt.B2" Value="{Binding IsNewAction}" />
+<Setter Property="c:Dt.V2" Value="True" />
+<Style Selector="^:d2:pointerover"><Setter Property="BorderBrush" Value="{DynamicResource TextPrimaryBrush}" /></Style>
+</ControlTheme>
+
+    <ControlTheme x:Key="FolderChipGlyph" TargetType="TextBlock">
+<Setter Property="FontFamily" Value="{DynamicResource IconFont}" />
+<Setter Property="FontSize" Value="11" />
+<Setter Property="Margin" Value="12,0,6,0" />
+<Setter Property="VerticalAlignment" Value="Center" />
+<Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+<Setter Property="c:Dt.B0" Value="{Binding Icon}" />
+<Setter Property="c:Dt.V0" Value="" />
+<Style Selector="^:d0"><Setter Property="Margin" Value="12,0,0,0" /></Style>
+<Setter Property="c:Dt.B1" Value="{Binding IsNewAction}" />
+<Setter Property="c:Dt.V1" Value="True" />
+<Style Selector="^:d1"><Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" /><Setter Property="FontSize" Value="11" /><Setter Property="Margin" Value="0" /><Setter Property="Width" Value="24" /><Setter Property="TextAlignment" Value="Center" /></Style>
+</ControlTheme>
+
+    <ControlTheme x:Key="FolderChipLabel" TargetType="TextBlock">
+<Setter Property="Margin" Value="0,0,4,0" />
+<Setter Property="Padding" Value="0,5,0,5" />
+<Setter Property="VerticalAlignment" Value="Center" />
+<Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+<Setter Property="FontWeight" Value="Normal" />
+<Setter Property="c:Dt.B0" Value="{Binding IsActive}" />
+<Setter Property="c:Dt.V0" Value="True" />
+<Style Selector="^:d0"><Setter Property="FontWeight" Value="SemiBold" /></Style>
+<Setter Property="c:Dt.B1" Value="{Binding IsNewAction}" />
+<Setter Property="c:Dt.V1" Value="True" />
+<Style Selector="^:d1"><Setter Property="c:El.Visibility" Value="Collapsed" /></Style>
+</ControlTheme>
+
+    <ControlTheme x:Key="FolderChipCount" TargetType="TextBlock">
+<Setter Property="Margin" Value="0,0,12,0" />
+<Setter Property="VerticalAlignment" Value="Center" />
+<Setter Property="FontSize" Value="11" />
+<Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+<Setter Property="c:Dt.B0" Value="{Binding IsNewAction}" />
+<Setter Property="c:Dt.V0" Value="True" />
+<Style Selector="^:d0"><Setter Property="c:El.Visibility" Value="Collapsed" /></Style>
+</ControlTheme>
+
+    
+
+    <ControlTheme x:Key="FolderChipGear" TargetType="Button">
+<Setter Property="Content" Value="" />
+<Setter Property="FontFamily" Value="{DynamicResource IconFont}" />
+<Setter Property="FontSize" Value="11" />
+<Setter Property="Width" Value="20" />
+<Setter Property="Height" Value="20" />
+<Setter Property="MinWidth" Value="0" />
+<Setter Property="MinHeight" Value="0" />
+<Setter Property="Padding" Value="0" />
+<Setter Property="Margin" Value="-4,0,8,0" />
+<Setter Property="VerticalAlignment" Value="Center" />
+<Setter Property="Cursor" Value="Hand" />
+<Setter Property="Background" Value="Transparent" />
+<Setter Property="BorderThickness" Value="0" />
+<Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+<Setter Property="Focusable" Value="False" />
+<Setter Property="c:El.Visibility" Value="Collapsed" />
+<Setter Property="Template"><ControlTemplate TargetType="Button">
+                    <controls:SlateBorder x:Name="bg" Background="{TemplateBinding Background}" CornerRadius="10">
+                        <w:ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" TextElement.FontFamily="{DynamicResource IconFont}" TextElement.FontSize="{TemplateBinding FontSize}" TextElement.Foreground="{TemplateBinding Foreground}" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" x:Name="PART_ContentPresenter" />
+                    </controls:SlateBorder>
+                    
+                </ControlTemplate></Setter>
+<Setter Property="c:Dt.B0" Value="{Binding IsUserFolder}" />
+<Setter Property="c:Dt.V0" Value="True" />
+<Style Selector="^:d0"><Setter Property="c:El.Visibility" Value="Visible" /></Style>
+<Style Selector="^:pointerover /template/ slate|SlateBorder#bg"><Setter Property="Background" Value="{DynamicResource Surface4Brush}" /></Style>
+<Style Selector="^:pointerover"><Setter Property="Foreground" Value="{DynamicResource AccentBrush}" /></Style>
+</ControlTheme>
+
+    
+    <ControlTheme x:Key="Pill" TargetType="w:Border">
+<Setter Property="Background" Value="{DynamicResource Surface4Brush}" />
+<Setter Property="CornerRadius" Value="10" />
+<Setter Property="Padding" Value="8,2" />
+<Setter Property="VerticalAlignment" Value="Center" />
+</ControlTheme>
+
+    <ControlTheme x:Key="PillText" TargetType="TextBlock">
+<Setter Property="FontSize" Value="10" />
+<Setter Property="FontWeight" Value="SemiBold" />
+<Setter Property="VerticalAlignment" Value="Center" />
+<Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+</ControlTheme>
+
+    
+
+    
+
+    
+
+    
+
+    <ControlTheme x:Key="PageHeaderPanel" TargetType="w:DockPanel">
+<Setter Property="Margin" Value="28,24,28,14" />
+</ControlTheme>
+
+    
+    <ControlTheme x:Key="PageHeaderPanelSide" TargetType="w:DockPanel">
+<Setter Property="Margin" Value="0,0,34,12" />
+</ControlTheme>
+
+    <ControlTheme x:Key="PageFilterBar" TargetType="w:Grid">
+<Setter Property="Margin" Value="28,8,28,10" />
+</ControlTheme>
+
+    <ControlTheme x:Key="PageDivider" TargetType="w:Border">
+<Setter Property="Height" Value="1" />
+<Setter Property="Margin" Value="28,4,28,10" />
+<Setter Property="Background" Value="{DynamicResource BorderSubtleBrush}" />
+</ControlTheme>
+
+    
+    <ControlTheme x:Key="PageStatusBar" TargetType="w:Border">
+<Setter Property="Background" Value="{DynamicResource StatusBarBrush}" />
+<Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+<Setter Property="BorderThickness" Value="0,1,0,0" />
+<Setter Property="Padding" Value="24,8" />
+</ControlTheme>
+
+    <ControlTheme x:Key="PageSubtitle" TargetType="TextBlock" BasedOn="{StaticResource Muted}">
+<Setter Property="Margin" Value="0,2,0,0" />
+</ControlTheme>
+
+    
+
+    
+    <ControlTheme x:Key="PageStateBusyBar" TargetType="ProgressBar" BasedOn="{StaticResource {x:Type ProgressBar}}">
+<Setter Property="Height" Value="2" />
+<Setter Property="MinHeight" Value="2" />
+<Setter Property="Background" Value="Transparent" />
+<Setter Property="IsIndeterminate" Value="True" />
+<Setter Property="VerticalAlignment" Value="Top" />
+<Setter Property="IsHitTestVisible" Value="False" />
+</ControlTheme>
+
+    
+    <ControlTheme x:Key="PageStatePanel" TargetType="w:StackPanel">
+<Setter Property="HorizontalAlignment" Value="Center" />
+<Setter Property="VerticalAlignment" Value="Center" />
+<Setter Property="MaxWidth" Value="420" />
+<Setter Property="Margin" Value="24" />
+</ControlTheme>
+
+    <ControlTheme x:Key="PageStateGlyph" TargetType="TextBlock">
+<Setter Property="FontFamily" Value="{DynamicResource IconFont}" />
+<Setter Property="FontSize" Value="34" />
+<Setter Property="HorizontalAlignment" Value="Center" />
+<Setter Property="Foreground" Value="{DynamicResource TextTertiaryBrush}" />
+</ControlTheme>
+
+    <ControlTheme x:Key="PageStateTitle" TargetType="TextBlock" BasedOn="{StaticResource H3}">
+<Setter Property="HorizontalAlignment" Value="Center" />
+<Setter Property="TextAlignment" Value="Center" />
+<Setter Property="TextWrapping" Value="Wrap" />
+<Setter Property="Margin" Value="0,12,0,6" />
+</ControlTheme>
+
+    <ControlTheme x:Key="PageStateBody" TargetType="TextBlock" BasedOn="{StaticResource Muted}">
+<Setter Property="TextAlignment" Value="Center" />
+<Setter Property="TextWrapping" Value="Wrap" />
+</ControlTheme>
+
+    
+    <ControlTheme x:Key="HeaderActionButton" TargetType="Button" BasedOn="{StaticResource SubtleButton}">
+<Setter Property="Padding" Value="12,6" />
+<Setter Property="Margin" Value="0,0,8,0" />
+</ControlTheme>
+
+    
+    <ControlTheme x:Key="HeaderIconButton" TargetType="Button" BasedOn="{StaticResource IconButton}">
+<Setter Property="FontSize" Value="13" />
+<Setter Property="Margin" Value="0,0,4,0" />
+</ControlTheme>
+
+    
+    <ControlTheme x:Key="ToolbarIconButton" TargetType="Button" BasedOn="{StaticResource IconButton}">
+<Setter Property="FontSize" Value="13" />
+<Setter Property="Padding" Value="8,5" />
+<Setter Property="Margin" Value="0,0,8,0" />
+</ControlTheme>
+
+    
+    <ControlTheme x:Key="ToolbarToggleButton" TargetType="ToggleButton">
+<Setter Property="anim:Animate.PressFeedback" Value="True" />
+<Setter Property="Background" Value="Transparent" />
+<Setter Property="BorderBrush" Value="Transparent" />
+<Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+<Setter Property="FontFamily" Value="{DynamicResource IconFont}" />
+<Setter Property="FontSize" Value="13" />
+<Setter Property="MinWidth" Value="32" />
+<Setter Property="MinHeight" Value="32" />
+<Setter Property="Padding" Value="8,5" />
+<Setter Property="Margin" Value="0,0,8,0" />
+<Setter Property="Cursor" Value="Hand" />
+<Setter Property="FocusAdorner" Value="{x:Null}" />
+<Setter Property="HorizontalContentAlignment" Value="Center" />
+<Setter Property="VerticalContentAlignment" Value="Center" />
+<Setter Property="Template"><ControlTemplate TargetType="ToggleButton">
+                    <controls:SlateBorder x:Name="border" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="6">
+                        <w:ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" TextElement.FontFamily="{DynamicResource IconFont}" TextElement.FontSize="{TemplateBinding FontSize}" TextElement.Foreground="{TemplateBinding Foreground}" Margin="{TemplateBinding Padding}" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" x:Name="PART_ContentPresenter" />
+                    </controls:SlateBorder>
+                    
+                </ControlTemplate></Setter>
+<Style Selector="^:pointerover /template/ slate|SlateBorder#border"><Setter Property="Background" Value="{DynamicResource SurfaceHoverBrush}" /></Style>
+<Style Selector="^:pressed /template/ slate|SlateBorder#border"><Setter Property="Background" Value="{DynamicResource SurfaceActiveBrush}" /></Style>
+<Style Selector="^:checked /template/ slate|SlateBorder#border"><Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" /><Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" /></Style>
+<Style Selector="^:checked"><Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" /></Style>
+<Style Selector="^:checked:pointerover /template/ slate|SlateBorder#border"><Setter Property="BorderBrush" Value="{DynamicResource AccentHoverBrush}" /></Style>
+<Style Selector="^:disabled"><Setter Property="Foreground" Value="{DynamicResource TextDisabledBrush}" /><Setter Property="Cursor" Value="Arrow" /><Setter Property="Opacity" Value="0.4" /></Style>
+</ControlTheme>
+
+    
+
+    
+    
+
+</ResourceDictionary>

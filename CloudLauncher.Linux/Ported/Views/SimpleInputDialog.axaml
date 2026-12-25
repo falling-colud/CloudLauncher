@@ -1,0 +1,20 @@
+<!-- Ported from CloudLauncher/Views/SimpleInputDialog.xaml by tools/linux-port. Do not edit: change that file and run the tool. -->
+<ww:Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" x:CompileBindings="False" x:Class="CloudLauncher.Views.SimpleInputDialog" Title="Input" Width="440" SizeToContent="Height" ResizeMode="NoResize" WindowStartupLocation="CenterOwner" Background="{DynamicResource Surface1Brush}" Foreground="{DynamicResource TextPrimaryBrush}">
+    
+    <w:Grid Margin="24">
+        <w:Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </w:Grid.RowDefinitions>
+        <w:TextBlock Grid.Row="0" x:Name="TitleLabel" Theme="{StaticResource H2}" Margin="0,0,0,12" TextWrapping="Wrap" />
+        <Label Grid.Row="1" x:Name="PromptLabel" Margin="0,0,0,6" />
+        <TextBox Grid.Row="2" x:Name="InputBox" MinHeight="40" Padding="12,8" FontSize="14" Background="{DynamicResource Surface0Brush}" BorderBrush="{DynamicResource BorderStrongBrush}" />
+        
+        <w:DockPanel Grid.Row="3" Margin="0,20,0,0" LastChildFill="False">
+            <Button DockPanel.Dock="Right" Content="OK" Theme="{StaticResource AccentButton}" MinWidth="96" IsDefault="True" c:On.Click="OnOk" />
+            <Button DockPanel.Dock="Right" Content="Cancel" MinWidth="96" Margin="0,0,8,0" IsCancel="True" c:On.Click="OnCancel" />
+        </w:DockPanel>
+    </w:Grid>
+</ww:Window>

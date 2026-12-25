@@ -1,0 +1,55 @@
+<!-- Ported from CloudLauncher/Views/PlanDiscordCard.xaml by tools/linux-port. Do not edit: change that file and run the tool. -->
+<w:UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" xmlns:slate="using:CloudLauncher.Controls" x:CompileBindings="False" x:Class="CloudLauncher.Views.PlanDiscordCard">
+    <slate:SlateBorder Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1" CornerRadius="12" Padding="22" Width="560">
+        <slate:SlateBorder.Effect>
+            <DropShadowDirectionEffect Color="#000000" Opacity="0.55" BlurRadius="28" ShadowDepth="6" />
+        </slate:SlateBorder.Effect>
+
+        <w:StackPanel>
+            <w:TextBlock Theme="{StaticResource H2}" Text="Show in Discord" />
+            <w:TextBlock Theme="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,10,0,0" Text="Every board becomes a message in the channel: a picture of it and how far along each section is. The messages follow every change to the boards by themselves, and link to a live view anyone there can zoom around." />
+
+            
+            <w:TextBlock Theme="{StaticResource H3}" Text="Channels" Margin="0,18,0,6" />
+            <slate:SlateBorder x:Name="LinkBox" Background="{DynamicResource Surface1Brush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="8" Padding="4" c:El.Visibility="Collapsed">
+                <w:StackPanel x:Name="LinkList" />
+            </slate:SlateBorder>
+            <w:TextBlock x:Name="EmptyLabel" Theme="{StaticResource Caption}" Text="Loading..." />
+            
+            <w:TextBlock x:Name="KeptOutLabel" Theme="{StaticResource Caption}" TextWrapping="Wrap" Margin="2,8,0,0" c:El.Visibility="Collapsed" />
+
+            
+            <w:TextBlock Theme="{StaticResource H3}" Text="Add a channel" Margin="0,18,0,6" />
+            <w:TextBlock Theme="{StaticResource Caption}" TextWrapping="Wrap" Text="In Discord, open the channel's settings, then Integrations, Webhooks, New Webhook, Copy Webhook URL. Paste it here." />
+            <w:DockPanel Margin="0,8,0,0">
+                <Button x:Name="LinkButton" DockPanel.Dock="Right" Content="Link" Theme="{StaticResource AccentButton}" Margin="8,0,0,0" Padding="16,5" c:On.Click="OnLinkWebhook" />
+                <TextBox x:Name="WebhookBox" ToolTip.Tip="https://discord.com/api/webhooks/..." />
+            </w:DockPanel>
+            <CheckBox x:Name="OnlyBoardBox" Margin="0,8,0,0" Content="Only this board" />
+
+            
+            <w:StackPanel x:Name="BotPanel" c:El.Visibility="Collapsed" Margin="0,14,0,0">
+                <w:TextBlock Theme="{StaticResource Caption}" TextWrapping="Wrap" Text="Or use the CloudLauncher app: add it to the server, get a code, and type the command in the channel. Boards the app posts have a button that opens them right inside Discord." />
+                <w:StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                    <Button Content="Add the app to a server" c:On.Click="OnInviteBot" Padding="12,5" />
+                    <Button x:Name="CodeButton" Content="Get a code" c:On.Click="OnGetCode" Margin="8,0,0,0" Padding="12,5" />
+                </w:StackPanel>
+                <slate:SlateBorder x:Name="CodePanel" c:El.Visibility="Collapsed" Margin="0,8,0,0" Background="{DynamicResource Surface1Brush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="8" Padding="12,8">
+                    <w:DockPanel>
+                        <Button DockPanel.Dock="Right" Content="Copy" Theme="{StaticResource LinkButton}" Margin="10,0,0,0" VerticalAlignment="Center" c:On.Click="OnCopyCommand" />
+                        <w:TextBlock x:Name="CommandText" FontFamily="{DynamicResource MonoFont}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                    </w:DockPanel>
+                </slate:SlateBorder>
+            </w:StackPanel>
+
+            <w:Grid Margin="0,18,0,0">
+                <w:Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </w:Grid.ColumnDefinitions>
+                <w:TextBlock x:Name="StatusLabel" Theme="{StaticResource Caption}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,12,0" />
+                <Button Grid.Column="1" Content="Close" c:On.Click="OnClose" Padding="14,5" />
+            </w:Grid>
+        </w:StackPanel>
+    </slate:SlateBorder>
+</w:UserControl>

@@ -1,0 +1,58 @@
+<!-- Ported from CloudLauncher/Views/ModDownloadOptionsDialog.xaml by tools/linux-port. Do not edit: change that file and run the tool. -->
+<w:UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" xmlns:slate="using:CloudLauncher.Controls" x:CompileBindings="False" x:Class="CloudLauncher.Views.ModDownloadOptionsDialog">
+    <slate:SlateBorder Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1" CornerRadius="12" Padding="24" MinWidth="340" MaxWidth="420">
+        <slate:SlateBorder.Effect>
+            <DropShadowDirectionEffect Color="#000000" Opacity="0.55" BlurRadius="28" ShadowDepth="6" />
+        </slate:SlateBorder.Effect>
+        <w:StackPanel>
+            <w:TextBlock x:Name="TitleText" Theme="{StaticResource H2}" TextTrimming="CharacterEllipsis" />
+            <w:TextBlock Theme="{StaticResource Muted}" Margin="0,2,0,16" Text="Set the options to apply to this mod, then download." />
+
+            
+            <ScrollViewer MaxHeight="430" VerticalScrollBarVisibility="Auto" Padding="0,0,4,0">
+            <w:StackPanel>
+            <w:TextBlock Theme="{StaticResource Caption}" Text="Priority" />
+            <ComboBox x:Name="PriorityBox" Margin="0,4,0,14" SelectedIndex="0">
+                <ComboBoxItem Content="Normal (0)" />
+                <ComboBoxItem Content="P1" />
+                <ComboBoxItem Content="P2" />
+                <ComboBoxItem Content="P3" />
+                <ComboBoxItem Content="P4" />
+                <ComboBoxItem Content="P5" />
+            </ComboBox>
+
+            
+            <w:TextBlock Theme="{StaticResource Caption}" Text="Content size" />
+            <ComboBox x:Name="ContentSizeBox" Margin="0,4,0,14" ToolTip.Tip="How much this mod adds to the pack - independent of priority, which is how much you care about it." />
+
+            <w:StackPanel x:Name="CategoryPanel">
+                <w:TextBlock Theme="{StaticResource Caption}" Text="Category" />
+                <ComboBox x:Name="CategoryBox" Margin="0,4,0,14" ToolTip.Tip="File the mod straight into one of this pack's categories." />
+            </w:StackPanel>
+
+            <w:TextBlock Theme="{StaticResource Caption}" Text="Note" />
+            <TextBox x:Name="NoteBox" Margin="0,4,0,14" MaxLength="200" ToolTip.Tip="Why you are adding it, what to test - shown on the mod's card." />
+
+            <w:TextBlock Theme="{StaticResource Caption}" Text="Side" />
+            <w:StackPanel Margin="0,6,0,14">
+                <RadioButton x:Name="SideBoth" Content="Client + Server" GroupName="side" IsChecked="True" Margin="0,3" />
+                <RadioButton x:Name="SideClient" Content="Client only" GroupName="side" Margin="0,3" />
+                <RadioButton x:Name="SideServer" Content="Server only" GroupName="side" Margin="0,3" />
+            </w:StackPanel>
+
+            <w:TextBlock Theme="{StaticResource Caption}" Text="Flags" />
+            <w:StackPanel Margin="0,6,0,18">
+                <CheckBox x:Name="LibraryBox" Content="Library" Margin="0,3" />
+                <CheckBox x:Name="TestingBox" Content="Testing" Margin="0,3" />
+                <CheckBox x:Name="ExtraBox" Content="Extra (optional)" Margin="0,3" />
+            </w:StackPanel>
+            </w:StackPanel>
+            </ScrollViewer>
+
+            <w:StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,4,0,0">
+                <Button Content="Cancel" Theme="{StaticResource SubtleButton}" Margin="0,0,8,0" c:On.Click="OnCancel" />
+                <Button Content="Download" Theme="{StaticResource AccentButton}" c:On.Click="OnDownload" />
+            </w:StackPanel>
+        </w:StackPanel>
+    </slate:SlateBorder>
+</w:UserControl>

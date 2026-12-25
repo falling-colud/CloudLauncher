@@ -1,0 +1,31 @@
+<!-- Ported from CloudLauncher/Views/AccountDeleteCard.xaml by tools/linux-port. Do not edit: change that file and run the tool. -->
+<w:UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" xmlns:slate="using:CloudLauncher.Controls" x:CompileBindings="False" x:Class="CloudLauncher.Views.AccountDeleteCard">
+    <slate:SlateBorder Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1" CornerRadius="12" Padding="24" MinWidth="400" MaxWidth="460">
+        <slate:SlateBorder.Effect>
+            <DropShadowDirectionEffect Color="#000000" Opacity="0.55" BlurRadius="28" ShadowDepth="6" />
+        </slate:SlateBorder.Effect>
+        <w:StackPanel>
+            <w:TextBlock Theme="{StaticResource H2}" Text="Delete account" TextWrapping="Wrap" />
+            <w:TextBlock Theme="{StaticResource Body}" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,10,0,0" Text="This deletes your CloudLauncher account. Instances, hosted content and teams you own are deleted too, for everyone who uses them." />
+            <w:TextBlock Theme="{StaticResource Body}" Foreground="{DynamicResource DangerBrush}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,8,0,0" Text="This cannot be undone." />
+            <w:TextBlock Theme="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,8,0,0" Text="Files on this PC are not touched." />
+
+            <w:TextBlock x:Name="PasswordLabel" Theme="{StaticResource Caption}" Text="Password" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,16,0,4" TextWrapping="Wrap" />
+            <w:PasswordBox x:Name="PasswordInput" />
+
+            <w:TextBlock Theme="{StaticResource Caption}" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,12,0,4">
+                <Run Text="Type" />
+                <Run Text="DELETE" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                <Run Text="to confirm" />
+            </w:TextBlock>
+            <TextBox x:Name="ConfirmBox" c:On.TextChanged="OnConfirmChanged" />
+
+            <w:TextBlock x:Name="ErrorLabel" Theme="{StaticResource ErrorText}" TextWrapping="Wrap" Margin="0,12,0,0" c:El.Visibility="Collapsed" />
+
+            <w:StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
+                <Button x:Name="CancelButton" Content="Cancel" Theme="{StaticResource SubtleButton}" Margin="0,0,8,0" c:On.Click="OnCancel" />
+                <Button x:Name="DeleteButton" Content="Delete account" Theme="{StaticResource DangerButton}" IsEnabled="False" c:On.Click="OnSubmit" />
+            </w:StackPanel>
+        </w:StackPanel>
+    </slate:SlateBorder>
+</w:UserControl>

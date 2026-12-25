@@ -1,7 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- CloudLauncher for Linux: an Avalonia front end over the same services as the Windows launcher.
-       The service files are compiled from ../CloudLauncher/Services (not copied), so sync, launching,
+  <!-- CloudLauncher for Linux: the Windows launcher's own pages (Ported/, written by tools/linux-port) on
+       Avalonia, with the part of WPF they use in Wpf/, over the same services as on Windows. The
+       service files are compiled from ../CloudLauncher/Services (not copied), so sync, launching,
        mods and downloads behave the same on both; code that only works on Windows sits behind
        #if WINDOWS in those files, and the WINDOWS symbol is never defined here. -->
 
@@ -14,9 +15,11 @@
     <AssemblyName>cloudlauncher</AssemblyName>
     <Description>CloudLauncher, a cloud-synced Minecraft launcher</Description>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
-    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <AvaloniaUseCompiledBindingsByDefault>false</AvaloniaUseCompiledBindingsByDefault>
+    <!-- For the text shaper, which gives a tab its width (Wpf/Exact.cs). -->
+    <AvaloniaAccessUnstablePrivateApis>true</AvaloniaAccessUnstablePrivateApis>
     <!-- The Linux launcher's own version; it follows the Windows launcher's release numbers. -->
-    <Version>0.9.23</Version>
+    <Version>0.9.24</Version>
     <DefineConstants>$(DefineConstants);CL_LINUX</DefineConstants>
     <ApplicationIcon>..\CloudLauncher\Assets\appicon.ico</ApplicationIcon>
     <!-- Code shared with the Windows launcher carries its own analysers' expectations. -->
@@ -41,7 +44,6 @@
     <PackageReference Include="Avalonia" Version="11.3.23" />
     <PackageReference Include="Avalonia.Desktop" Version="11.3.23" />
     <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.23" />
-    <PackageReference Include="Avalonia.Fonts.Inter" Version="11.3.23" />
     <PackageReference Include="CmlLib.Core" Version="4.0.6" />
     <PackageReference Include="CmlLib.Core.Auth.Microsoft" Version="3.3.1" />
     <PackageReference Include="CmlLib.Core.Installer.Forge" Version="1.1.1" />
@@ -51,33 +53,27 @@
     <PackageReference Include="XboxAuthNet.Game" Version="1.4.1" />
   </ItemGroup>
 
-  <!-- The Windows launcher's services, as they are. Left out: the ones that are WPF through and through
-       (theme, sounds, window placement, clipboard, keybinds, the background picture). Shims/ stands in
-       for the little of them the rest refers to. -->
+  <!-- The Windows launcher's services, as they are. Left out: the ones that draw (theme, sounds, looks, keys,
+       clipboard, the background picture), which are ported with the pages, and three that Platform/ has a
+       Linux version of. -->
   <ItemGroup>
     <Compile Include="..\CloudLauncher\Services\*.cs" Link="Shared\Services\%(Filename)%(Extension)" />
-    <Compile Remove="..\CloudLauncher\Services\ThemeService.cs" />
-    <Compile Remove="..\CloudLauncher\Services\UiSounds.cs" />
-    <Compile Remove="..\CloudLauncher\Services\LookState.cs" />
-    <Compile Remove="..\CloudLauncher\Services\BackgroundImageService.cs" />
-    <Compile Remove="..\CloudLauncher\Services\ClipboardHelper.cs" />
-    <Compile Remove="..\CloudLauncher\Services\LauncherKeybinds.cs" />
-    <Compile Remove="..\CloudLauncher\Services\WindowWorkArea.cs" />
+    <Compile Remove="..\CloudLauncher\Services\ThemeService.cs;..\CloudLauncher\Services\UiSounds.cs;..\CloudLauncher\Services\LookState.cs" />
+    <Compile Remove="..\CloudLauncher\Services\BackgroundImageService.cs;..\CloudLauncher\Services\ClipboardHelper.cs" />
+    <Compile Remove="..\CloudLauncher\Services\LauncherKeybinds.cs;..\CloudLauncher\Services\PriorityPalette.cs" />
+    <Compile Remove="..\CloudLauncher\Services\WindowWorkArea.cs;..\CloudLauncher\Services\UpdateService.cs;..\CloudLauncher\Services\InstallCheck.cs" />
     <Compile Include="..\CloudLauncher\AppState.cs" Link="Shared\AppState.cs" />
     <Compile Include="..\CloudLauncher\Views\ModUpdater.cs" Link="Shared\Views\ModUpdater.cs" />
-    <Compile Include="..\CloudLauncher\Views\AccentPalette.cs" Link="Shared\Views\AccentPalette.cs" />
   </ItemGroup>
 
   <ItemGroup>
     <AvaloniaResource Include="Assets\**" />
-    <AvaloniaResource Include="..\CloudLauncher\Assets\Fonts\PixeloidSans*.ttf" Link="Assets\Fonts\%(Filename)%(Extension)" />
-    <AvaloniaResource Include="..\CloudLauncher\Assets\Fonts\Monocraft*.ttf;..\CloudLauncher\Assets\Fonts\PixelifySans*.ttf" Link="Assets\Fonts\%(Filename)%(Extension)" />
-    <AvaloniaResource Include="..\CloudLauncher\Assets\Fonts\SlateIcons.ttf" Link="Assets\Fonts\SlateIcons.ttf" />
+    <AvaloniaResource Include="..\CloudLauncher\Assets\Fonts\*.ttf" Exclude="..\CloudLauncher\Assets\Fonts\SlateIcons.ttf" Link="Assets\Fonts\%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>
     <None Include="..\LICENSE" Link="LICENSE.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <None Include="..\THIRD-PARTY-NOTICES.txt" Link="THIRD-PARTY-NOTICES.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Update="THIRD-PARTY-NOTICES.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

@@ -1,0 +1,286 @@
+<!-- Ported from CloudLauncher/Views/ResourcePackListView.xaml by tools/linux-port. Do not edit: change that file and run the tool. -->
+<w:UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" xmlns:slate="using:CloudLauncher.Controls" xmlns:local="using:CloudLauncher.Views" x:CompileBindings="False" x:Class="CloudLauncher.Views.ResourcePackListView" Background="Transparent">
+    <w:UserControl.Resources>
+        <local:BoolToVisibilityConverter x:Key="BoolVis" />
+
+        
+        <ControlTheme x:Key="PackToggleSwitch" TargetType="ToggleButton">
+<Setter Property="FocusAdorner" Value="{x:Null}" />
+<Setter Property="Cursor" Value="Hand" />
+<Setter Property="Width" Value="36" />
+<Setter Property="Height" Value="20" />
+<Setter Property="Padding" Value="0" />
+<Setter Property="MinWidth" Value="0" />
+<Setter Property="MinHeight" Value="0" />
+<Setter Property="Template"><ControlTemplate TargetType="ToggleButton">
+                        <slate:SlateBorder x:Name="Track" Width="36" Height="20" CornerRadius="10" Background="{DynamicResource Surface3Brush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
+                            <Ellipse x:Name="Thumb" Width="14" Height="14" Fill="White" HorizontalAlignment="Left" Margin="3,0,0,0" />
+                        </slate:SlateBorder>
+                        
+                    </ControlTemplate></Setter>
+<Style Selector="^:checked /template/ slate|SlateBorder#Track"><Setter Property="Background" Value="{DynamicResource AccentBrush}" /><Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" /></Style>
+<Style Selector="^:checked /template/ Ellipse#Thumb"><Setter Property="HorizontalAlignment" Value="Right" /><Setter Property="Margin" Value="0,0,3,0" /></Style>
+<Style Selector="^:disabled"><Setter Property="Opacity" Value="0.45" /><Setter Property="Cursor" Value="Arrow" /></Style>
+</ControlTheme>
+    </w:UserControl.Resources>
+
+    <w:DockPanel c:On.PreviewKeyDown="OnPreviewKeyDown">
+        <w:DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+            <w:StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button x:Name="SortButton" Theme="{StaticResource IconButton}" Content="" FontFamily="{DynamicResource IconFont}" FontSize="13" c:On.Click="OnSortButtonClick" ToolTip.Tip="Sort the packs that are turned off - the enabled stack always stays in priority order">
+                    <Button.ContextMenu>
+                        <w:ContextMenu c:On.Opened="OnSortMenuOpened">
+                            <MenuItem x:Name="SortModifiedMenuItem" Header="Last modified" Tag="Modified" ToggleType="CheckBox" c:On.Click="OnSortMenuItemClick" />
+                            <MenuItem x:Name="SortNameMenuItem" Header="Name" Tag="Name" ToggleType="CheckBox" c:On.Click="OnSortMenuItemClick" />
+                            <MenuItem x:Name="SortSizeMenuItem" Header="Size" Tag="Size" ToggleType="CheckBox" c:On.Click="OnSortMenuItemClick" />
+                            <MenuItem x:Name="SortPackMenuItem" Header="Folder" Tag="Pack" ToggleType="CheckBox" c:On.Click="OnSortMenuItemClick" />
+                        </w:ContextMenu>
+                    </Button.ContextMenu>
+                </Button>
+                <Button Theme="{StaticResource IconButton}" Content="" FontFamily="{DynamicResource IconFont}" FontSize="13" ToolTip.Tip="Refresh (F5)" c:On.Click="OnRefresh" />
+                <Button Content="Browse resource packs" Theme="{StaticResource AccentButton}" c:On.Click="OnBrowseResourcePacks">
+                    <Button.ContentTemplate>
+                        <DataTemplate>
+                            <w:StackPanel Orientation="Horizontal">
+                                <w:TextBlock Text="" FontFamily="{c:Res IconFont}" FontSize="13" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                <w:TextBlock Text="Browse resource packs" VerticalAlignment="Center" FontWeight="SemiBold" />
+                            </w:StackPanel>
+                        </DataTemplate>
+                    </Button.ContentTemplate>
+                </Button>
+                <Button Content="Import..." c:On.Click="OnImportZip" ToolTip.Tip="Copy .zip packs into this instance's resourcepacks/ folder" />
+            </w:StackPanel>
+            <local:CompactSearchBox x:Name="SearchBox" DockPanel.Dock="Left" Margin="0,0,12,0" Placeholder="Filter packs" SearchToolTip="Filter by name, file, folder - or type &quot;on&quot; / &quot;off&quot; (Ctrl+F)" />
+            <w:TextBlock x:Name="StatusLabel" Theme="{StaticResource Caption}" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+        </w:DockPanel>
+
+        
+        <ScrollViewer DockPanel.Dock="Top" Margin="0,0,0,10" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+            <ItemsControl x:Name="FolderStrip">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <w:StackPanel Orientation="Horizontal" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        
+                        <slate:SlateBorder Theme="{StaticResource FolderChipBorder}" c:On.MouseLeftButtonUp="OnFolderChipClick">
+                            <w:StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <w:TextBlock Text="{Binding Icon}" Theme="{StaticResource FolderChipGlyph}" />
+                                <w:TextBlock Text="{Binding Label}" Theme="{StaticResource FolderChipLabel}" />
+                                <w:TextBlock Text="{Binding CountLabel}" Theme="{StaticResource FolderChipCount}" />
+                            </w:StackPanel>
+                        </slate:SlateBorder>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+
+        
+        <slate:SlateBorder x:Name="SelectionBar" DockPanel.Dock="Top" c:El.Visibility="Collapsed" Margin="0,0,0,10" Padding="12,8" CornerRadius="6" Background="{DynamicResource AccentSoftBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1">
+            <w:DockPanel>
+                <w:StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button Content="Turn on" c:On.Click="OnBulkEnable" Padding="10,3" MinHeight="0" MinWidth="0" Margin="0,0,6,0" ToolTip.Tip="Add every selected pack to the top of the stack" />
+                    <Button Content="Turn off" c:On.Click="OnBulkDisable" Padding="10,3" MinHeight="0" MinWidth="0" Margin="0,0,6,0" />
+                    <Button x:Name="BulkCopyButton" Content="Copy to..." c:On.Click="OnBulkCopyTo" Padding="10,3" MinHeight="0" MinWidth="0" Margin="0,0,6,0" />
+                    <Button x:Name="BulkDeleteButton" Content="Delete" c:On.Click="OnBulkDelete" Padding="10,3" MinHeight="0" MinWidth="0" Foreground="{DynamicResource DangerBrush}" />
+                </w:StackPanel>
+                <w:StackPanel Orientation="Horizontal">
+                    <w:TextBlock x:Name="SelectionLabel" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                    <Button Content="Select all" c:On.Click="OnSelectAll" Theme="{StaticResource LinkButton}" Margin="12,0,0,0" VerticalAlignment="Center" />
+                    <Button Content="Clear" c:On.Click="OnClearSelection" Theme="{StaticResource LinkButton}" Margin="10,0,0,0" VerticalAlignment="Center" />
+                </w:StackPanel>
+            </w:DockPanel>
+        </slate:SlateBorder>
+
+        
+        <ScrollViewer x:Name="AlwaysOnHost" DockPanel.Dock="Bottom" MaxHeight="260" Margin="0,12,0,0" VerticalScrollBarVisibility="Auto" c:El.Visibility="Collapsed">
+            <local:AlwaysOnPacksPanel x:Name="AlwaysOnPanel" />
+        </ScrollViewer>
+
+        <slate:SlateBorder Background="{DynamicResource Surface1Brush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" DragDrop.AllowDrop="True" c:On.DragOver="OnGridDragOver" c:On.Drop="OnGridDrop">
+            <w:Grid>
+                <w:DataGrid x:Name="ResourcePackGrid" AutoGenerateColumns="False" CanUserAddRows="False" CanUserSortColumns="False" HeadersVisibility="Column" RowHeaderWidth="0" SelectionMode="Multiple" SelectionUnit="FullRow" IsReadOnly="True" Background="Transparent" BorderThickness="0" c:On.SelectionChanged="OnGridSelectionChanged" c:On.PreviewMouseRightButtonDown="OnGridPreviewMouseRightButtonDown" c:On.MouseDoubleClick="OnRowDoubleClick">
+                    <w:DataGrid.Columns>
+                        <w:DataGridTemplateColumn Header="" Width="46" CanUserSort="False">
+                            <w:DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <slate:SlateBorder Width="28" Height="28" Background="{c:Res Surface3Brush}" BorderBrush="{c:Res BorderBrush}" BorderThickness="1" CornerRadius="6" ClipToBounds="True">
+                                        <w:Grid>
+                                            <w:TextBlock Text="{Binding Initial}" FontWeight="SemiBold" FontSize="12" Foreground="{c:Res TextSecondaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                            
+                                            <w:Image Source="{Binding IconSource, Converter={x:Static wmi:AnyPicture.Instance}}" Stretch="UniformToFill" RenderOptions.BitmapInterpolationMode="HighQuality" />
+                                        </w:Grid>
+                                    </slate:SlateBorder>
+                                </DataTemplate>
+                            </w:DataGridTemplateColumn.CellTemplate>
+                        </w:DataGridTemplateColumn>
+
+                        <w:DataGridTemplateColumn Header="Name" Width="*" MinWidth="140" CanUserSort="False">
+                            <w:DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <w:StackPanel VerticalAlignment="Center">
+                                        
+                                        <w:TextBlock Text="{Binding DisplayName}" TextTrimming="CharacterEllipsis" c:On.MouseLeftButtonUp="OnRowNameClick" ToolTip.Tip="Open this pack">
+                                            <w:TextBlock.Theme><ControlTheme TargetType="TextBlock">
+<Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+<Setter Property="Cursor" Value="Hand" />
+<Style Selector="^:pointerover"><Setter Property="Foreground" Value="{DynamicResource AccentHoverBrush}" /><Setter Property="TextDecorations" Value="Underline" /></Style>
+</ControlTheme></w:TextBlock.Theme>
+                                        </w:TextBlock>
+                                        <w:TextBlock Text="{Binding PackDescription}" Theme="{StaticResource Caption}" TextTrimming="CharacterEllipsis" MaxHeight="16" c:El.Visibility="{Binding HasDescription, Converter={StaticResource BoolVis}}" />
+                                    </w:StackPanel>
+                                </DataTemplate>
+                            </w:DataGridTemplateColumn.CellTemplate>
+                        </w:DataGridTemplateColumn>
+
+                        <w:DataGridTextColumn Header="File" Binding="{Binding FileName}" Width="170" />
+                        <w:DataGridTemplateColumn Header="Where" Width="142" CanUserSort="False">
+                            <w:DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <w:StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <slate:SlateBorder Theme="{StaticResource Pill}" Background="{c:Res Surface4Brush}" Margin="0,0,4,0">
+                                            <w:TextBlock Text="{Binding Folder}" Theme="{StaticResource PillText}" Foreground="{c:Res TextSecondaryBrush}" />
+                                        </slate:SlateBorder>
+                                        <slate:SlateBorder Theme="{StaticResource Pill}" Background="{c:Res Surface4Brush}" Margin="0,0,4,0" ToolTip.Tip="An unpacked pack folder rather than a zip" c:El.Visibility="{Binding IsFolder, Converter={StaticResource BoolVis}}">
+                                            <w:TextBlock Text="FOLDER" Theme="{StaticResource PillText}" Foreground="{c:Res TextSecondaryBrush}" />
+                                        </slate:SlateBorder>
+                                        
+                                        <slate:SlateBorder Theme="{StaticResource Pill}" Margin="0,0,4,0" Background="{c:Res AccentSoftBrush}" ToolTip.Tip="The shared copy - one file, used by every instance you put it in" c:El.Visibility="{Binding LibraryPillVisibility}">
+                                            <w:TextBlock Text="SHARED" Theme="{StaticResource PillText}" Foreground="{c:Res TextPrimaryBrush}" />
+                                        </slate:SlateBorder>
+                                        <slate:SlateBorder Theme="{StaticResource Pill}" Background="{c:Res Surface4Brush}" ToolTip.Tip="This instance has its own copy of this file; the shared one is not in use here" c:El.Visibility="{Binding ShadowPillVisibility}">
+                                            <w:TextBlock Text="OWN COPY" Theme="{StaticResource PillText}" Foreground="{c:Res WarningBrush}" />
+                                        </slate:SlateBorder>
+                                    </w:StackPanel>
+                                </DataTemplate>
+                            </w:DataGridTemplateColumn.CellTemplate>
+                        </w:DataGridTemplateColumn>
+                        <w:DataGridTextColumn Header="Size" Binding="{Binding SizeLabel}" Width="80" />
+
+                        
+                        <w:DataGridTemplateColumn Header="Priority" Width="104" CanUserSort="False">
+                            <w:DataGridTemplateColumn.HeaderTheme><ControlTheme TargetType="w:DataGridColumnHeader" BasedOn="{StaticResource {x:Type w:DataGridColumnHeader}}">
+<Setter Property="ToolTip.Tip" Value="Higher rows override lower ones - row 1 is the pack that wins" />
+</ControlTheme></w:DataGridTemplateColumn.HeaderTheme>
+                            <w:DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <w:StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                        <w:TextBlock Text="{Binding PriorityLabel}" Theme="{StaticResource Caption}" VerticalAlignment="Center" Margin="0,0,6,0" MinWidth="14" TextAlignment="Right" />
+                                        <Button Theme="{StaticResource IconButton}" Content="" FontFamily="{c:Res IconFont}" FontSize="11" Padding="5,2" MinWidth="0" MinHeight="0" c:On.Click="OnMoveUp" IsEnabled="{Binding Enabled}" ToolTip.Tip="Move up - override the packs below it" />
+                                        <Button Theme="{StaticResource IconButton}" Content="" FontFamily="{c:Res IconFont}" FontSize="11" Padding="5,2" MinWidth="0" MinHeight="0" c:On.Click="OnMoveDown" IsEnabled="{Binding Enabled}" ToolTip.Tip="Move down" />
+                                    </w:StackPanel>
+                                </DataTemplate>
+                            </w:DataGridTemplateColumn.CellTemplate>
+                        </w:DataGridTemplateColumn>
+
+                        
+                        <w:DataGridTemplateColumn Header="" Width="46" CanUserSort="False">
+                            <w:DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Button Theme="{StaticResource IconButton}" Content="" FontFamily="{c:Res IconFont}" FontSize="14" Padding="6,3" MinWidth="0" MinHeight="0" HorizontalAlignment="Right" VerticalAlignment="Center" c:On.Click="OnRowOptions" c:On.MouseRightButtonUp="OnRowOptionsRightClick" ToolTip.Tip="Quick actions - right-click for every option" />
+                                </DataTemplate>
+                            </w:DataGridTemplateColumn.CellTemplate>
+                        </w:DataGridTemplateColumn>
+
+                        <w:DataGridTemplateColumn Header="On" Width="56" CanUserSort="False">
+                            <w:DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <ToggleButton Theme="{StaticResource PackToggleSwitch}" IsChecked="{Binding Enabled, Mode=OneWay}" c:On.Click="OnEnabledToggle" VerticalAlignment="Center" HorizontalAlignment="Center" ToolTip.Tip="Turn this pack on or off in options.txt" />
+                                </DataTemplate>
+                            </w:DataGridTemplateColumn.CellTemplate>
+                        </w:DataGridTemplateColumn>
+                    </w:DataGrid.Columns>
+
+                    <w:DataGrid.RowTheme><ControlTheme TargetType="w:DataGridRow" BasedOn="{StaticResource {x:Type w:DataGridRow}}">
+<Setter Property="ToolTip.Tip" Value="{Binding RowTooltip}" />
+</ControlTheme></w:DataGrid.RowTheme>
+
+                    <w:DataGrid.ContextMenu>
+                        <w:ContextMenu c:On.Opened="OnContextMenuOpened">
+                            <MenuItem x:Name="CtxToggle" Header="Turn on" c:On.Click="OnCtxToggle">
+                                <MenuItem.Icon>
+                                    <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="12" />
+                                </MenuItem.Icon>
+                            </MenuItem>
+                            <MenuItem x:Name="CtxMoveTop" Header="Move to top of stack" c:On.Click="OnCtxMoveTop">
+                                <MenuItem.Icon>
+                                    <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="12" />
+                                </MenuItem.Icon>
+                            </MenuItem>
+                            <MenuItem x:Name="CtxMoveBottom" Header="Move to bottom of stack" c:On.Click="OnCtxMoveBottom">
+                                <MenuItem.Icon>
+                                    <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="12" />
+                                </MenuItem.Icon>
+                            </MenuItem>
+                            <Separator />
+                            <MenuItem x:Name="CtxEdit" Header="Edit details..." c:On.Click="OnCtxEdit">
+                                <MenuItem.Icon>
+                                    <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="12" />
+                                </MenuItem.Icon>
+                            </MenuItem>
+                            <MenuItem x:Name="CtxRename" Header="Rename..." c:On.Click="OnCtxRename" c:El.InputGestureText="F2">
+                                <MenuItem.Icon>
+                                    <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="12" />
+                                </MenuItem.Icon>
+                            </MenuItem>
+                            <MenuItem x:Name="CtxRenameFile" Header="Rename file on disk..." c:On.Click="OnCtxRenameFile">
+                                <MenuItem.Icon>
+                                    <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="12" />
+                                </MenuItem.Icon>
+                            </MenuItem>
+                            <MenuItem x:Name="CtxAddToFolder" Header="Add to folder" c:On.SubmenuOpened="OnCtxAddToFolderOpened">
+                                <MenuItem.Icon>
+                                    <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="12" />
+                                </MenuItem.Icon>
+                                <MenuItem Header="(placeholder)" />
+                            </MenuItem>
+                            <Separator />
+                            <MenuItem x:Name="CtxCopyTo" Header="Copy to instance..." c:On.Click="OnCtxCopyTo">
+                                <MenuItem.Icon>
+                                    <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="12" />
+                                </MenuItem.Icon>
+                            </MenuItem>
+                            
+                            <MenuItem x:Name="CtxMakeAlwaysOn" Header="Make always on" c:On.Click="OnCtxMakeAlwaysOn" c:El.Visibility="Collapsed">
+                                <MenuItem.Icon>
+                                    <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="12" />
+                                </MenuItem.Icon>
+                            </MenuItem>
+                            <MenuItem x:Name="CtxCreateHosted" Header="Create hosted resource pack from zip" c:On.Click="OnCtxCreateHosted">
+                                <MenuItem.Icon>
+                                    <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="12" />
+                                </MenuItem.Icon>
+                            </MenuItem>
+                            <MenuItem Header="Copy file path" c:On.Click="OnCtxCopyPath">
+                                <MenuItem.Icon>
+                                    <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="12" />
+                                </MenuItem.Icon>
+                            </MenuItem>
+                            <Separator />
+                            <MenuItem Header="Reveal in the file manager" c:On.Click="OnCtxReveal">
+                                <MenuItem.Icon>
+                                    <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="12" />
+                                </MenuItem.Icon>
+                            </MenuItem>
+                            <MenuItem x:Name="CtxDelete" Header="Delete file" c:On.Click="OnCtxDelete" c:El.InputGestureText="Del" Foreground="{DynamicResource DangerBrush}">
+                                <MenuItem.Icon>
+                                    <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="12" />
+                                </MenuItem.Icon>
+                            </MenuItem>
+                        </w:ContextMenu>
+                    </w:DataGrid.ContextMenu>
+                </w:DataGrid>
+
+                <w:StackPanel x:Name="EmptyState" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="20" c:El.Visibility="Collapsed" IsHitTestVisible="False">
+                    <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="40" HorizontalAlignment="Center" Foreground="{DynamicResource TextTertiaryBrush}" />
+                    <w:TextBlock x:Name="EmptyTitle" Theme="{StaticResource H3}" Text="No resource packs yet" HorizontalAlignment="Center" Margin="0,10,0,4" />
+                    <w:TextBlock x:Name="EmptyDetail" Theme="{StaticResource Muted}" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" MaxWidth="360" Text="Drop a .zip here, use Import, or browse the catalog to install one." />
+                </w:StackPanel>
+
+                <ProgressBar x:Name="BusyBar" Height="2" VerticalAlignment="Top" IsIndeterminate="True" c:El.Visibility="Collapsed" Background="Transparent" />
+            </w:Grid>
+        </slate:SlateBorder>
+    </w:DockPanel>
+</w:UserControl>

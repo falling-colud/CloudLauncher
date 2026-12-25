@@ -1,0 +1,207 @@
+<!-- Ported from CloudLauncher/Views/SharingOverviewPanel.xaml by tools/linux-port. Do not edit: change that file and run the tool. -->
+<w:UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" xmlns:slate="using:CloudLauncher.Controls" xmlns:v="using:CloudLauncher.Views" xmlns:anim="using:CloudLauncher.Animations" x:CompileBindings="False" x:Class="CloudLauncher.Views.SharingOverviewPanel" Background="Transparent">
+    <w:UserControl.Resources>
+        <v:BoolToVisibilityConverter x:Key="BoolVis" />
+        <v:NotEmptyToVisibilityConverter x:Key="NotEmptyVis" />
+
+        
+        <ControlTheme x:Key="FaceChip" TargetType="w:Border">
+<Setter Property="Width" Value="24" />
+<Setter Property="Height" Value="24" />
+<Setter Property="CornerRadius" Value="12" />
+<Setter Property="Margin" Value="0,0,-6,0" />
+<Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+<Setter Property="BorderBrush" Value="{DynamicResource Surface2Brush}" />
+<Setter Property="BorderThickness" Value="1" />
+</ControlTheme>
+
+        <ControlTheme x:Key="FaceText" TargetType="TextBlock">
+<Setter Property="FontFamily" Value="{DynamicResource UiFont}" />
+<Setter Property="FontSize" Value="9" />
+<Setter Property="FontWeight" Value="SemiBold" />
+<Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+<Setter Property="HorizontalAlignment" Value="Center" />
+<Setter Property="VerticalAlignment" Value="Center" />
+</ControlTheme>
+
+        
+        <DataTemplate x:Key="FaceTemplate">
+            <slate:SlateBorder Theme="{StaticResource FaceChip}" ToolTip.Tip="{Binding Tip}">
+                <w:Grid>
+                    <w:TextBlock Text="{Binding Initials}" Theme="{StaticResource FaceText}" c:El.Visibility="{Binding IsTeam, Converter={StaticResource BoolVis}, ConverterParameter=invert}" />
+                    <w:TextBlock Text="" FontFamily="{c:Res IconFont}" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{c:Res TextPrimaryBrush}" c:El.Visibility="{Binding IsTeam, Converter={StaticResource BoolVis}}" />
+                </w:Grid>
+            </slate:SlateBorder>
+        </DataTemplate>
+
+        
+        <ControlTheme x:Key="KindChip" TargetType="w:Border" BasedOn="{StaticResource Pill}">
+<Setter Property="MinWidth" Value="112" />
+<Setter Property="Margin" Value="0,0,14,0" />
+<Setter Property="VerticalAlignment" Value="Center" />
+</ControlTheme>
+
+        
+        <DataTemplate x:Key="SharedRowTemplate">
+            <w:Border Background="Transparent" Padding="14,9" BorderThickness="0,0,0,1" BorderBrush="{c:Res BorderSubtleBrush}">
+                <w:Grid>
+                    <w:Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </w:Grid.ColumnDefinitions>
+
+                    <slate:SlateBorder Grid.Column="0" Theme="{StaticResource KindChip}">
+                        <w:StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                            <w:TextBlock Text="{Binding TypeGlyph}" FontFamily="{c:Res IconFont}" FontSize="11" Margin="0,0,6,0" VerticalAlignment="Center" Theme="{StaticResource PillText}" />
+                            <w:TextBlock Text="{Binding Kind}" Theme="{StaticResource PillText}" VerticalAlignment="Center" />
+                        </w:StackPanel>
+                    </slate:SlateBorder>
+
+                    <w:StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <w:TextBlock Text="{Binding Name}" Theme="{StaticResource H3}" TextTrimming="CharacterEllipsis" />
+                        <w:TextBlock Text="{Binding SubLine}" Theme="{StaticResource Caption}" TextTrimming="CharacterEllipsis" Margin="0,1,0,0" ToolTip.Tip="{Binding SubLine}" />
+                    </w:StackPanel>
+
+                    
+                    <w:Grid Grid.Column="2" VerticalAlignment="Center" Margin="12,0,6,0">
+                        <ItemsControl ItemsSource="{Binding Faces}" ItemTemplate="{StaticResource FaceTemplate}" Margin="0,0,6,0">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate><w:StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                        </ItemsControl>
+                        <w:TextBlock Text="{Binding MoreAccessLabel}" Theme="{StaticResource Caption}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,-14,0" c:El.Visibility="{Binding MoreAccessLabel, Converter={StaticResource NotEmptyVis}}" />
+                    </w:Grid>
+
+                    
+                    <slate:SlateBorder Grid.Column="3" Theme="{StaticResource Pill}" Margin="10,0,0,0" VerticalAlignment="Center" c:El.Visibility="{Binding HasSync, Converter={StaticResource BoolVis}}">
+                        <w:TextBlock Text="{Binding SyncLabel}" Theme="{StaticResource PillText}" />
+                    </slate:SlateBorder>
+
+                    
+                    <w:Grid Grid.Column="4" VerticalAlignment="Center" Margin="10,0,0,0">
+                        <slate:SlateBorder Background="{c:Res TagPublicBgBrush}" CornerRadius="10" Padding="8,2" c:El.Visibility="{Binding IsPublic, Converter={StaticResource BoolVis}}">
+                            <w:TextBlock Text="Public" FontSize="10" FontWeight="SemiBold" Foreground="{c:Res TagPublicFgBrush}" />
+                        </slate:SlateBorder>
+                        <slate:SlateBorder Background="{c:Res TagTeamBgBrush}" CornerRadius="10" Padding="8,2" c:El.Visibility="{Binding IsTeamVisible, Converter={StaticResource BoolVis}}">
+                            <w:TextBlock Text="Team" FontSize="10" FontWeight="SemiBold" Foreground="{c:Res TagTeamFgBrush}" />
+                        </slate:SlateBorder>
+                    </w:Grid>
+
+                    <w:StackPanel Grid.Column="5" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+                        
+                        <Button Theme="{StaticResource IconButton}" Content="" FontFamily="{c:Res IconFont}" FontSize="13" Margin="0,0,6,0" c:On.Click="OnManageAccess" c:El.Visibility="{Binding CanManageAccess, Converter={StaticResource BoolVis}}" IsEnabled="{Binding CanAct, RelativeSource={RelativeSource AncestorType={x:Type v:SharingOverviewPanel}}}" ToolTip.Tip="Who can reach this, and what they can do" ToolTip.ShowOnDisabled="True" />
+                        
+                        <Button Content="{Binding ActionLabel}" Padding="12,4" Margin="0,0,6,0" c:On.Click="OnRowAction" c:El.Visibility="{Binding HasAction, Converter={StaticResource BoolVis}}" IsEnabled="{Binding CanAct, RelativeSource={RelativeSource AncestorType={x:Type v:SharingOverviewPanel}}}" ToolTip.Tip="{Binding ActionTip, RelativeSource={RelativeSource AncestorType={x:Type v:SharingOverviewPanel}}}" ToolTip.ShowOnDisabled="True" />
+                        <Button Content="Open" Padding="12,4" c:On.Click="OnOpenRow" ToolTip.Tip="Open its page" />
+                    </w:StackPanel>
+                </w:Grid>
+            </w:Border>
+        </DataTemplate>
+
+        
+        <DataTemplate x:Key="IncomingInviteTemplate">
+            <w:Border Background="Transparent" Padding="0,7" BorderThickness="0,0,0,1" BorderBrush="{c:Res BorderSubtleBrush}">
+                <w:DockPanel>
+                    <w:StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Content="Accept" Theme="{StaticResource AccentButton}" Padding="14,5" c:On.Click="OnAcceptInvite" IsEnabled="{Binding CanAct, RelativeSource={RelativeSource AncestorType={x:Type v:SharingOverviewPanel}}}" ToolTip.Tip="{Binding ActionTip, RelativeSource={RelativeSource AncestorType={x:Type v:SharingOverviewPanel}}}" ToolTip.ShowOnDisabled="True" />
+                        <Button Content="Decline" Margin="8,0,0,0" Padding="12,5" c:On.Click="OnDeclineInvite" IsEnabled="{Binding CanAct, RelativeSource={RelativeSource AncestorType={x:Type v:SharingOverviewPanel}}}" ToolTip.Tip="{Binding ActionTip, RelativeSource={RelativeSource AncestorType={x:Type v:SharingOverviewPanel}}}" ToolTip.ShowOnDisabled="True" />
+                    </w:StackPanel>
+                    <w:TextBlock DockPanel.Dock="Left" Text="" FontFamily="{c:Res IconFont}" FontSize="14" Foreground="{c:Res TextSecondaryBrush}" VerticalAlignment="Center" Margin="2,0,12,0" />
+                    <w:StackPanel VerticalAlignment="Center">
+                        <w:TextBlock Text="{Binding Headline}" Theme="{StaticResource H3}" TextTrimming="CharacterEllipsis" />
+                        <w:TextBlock Text="{Binding SubLine}" Theme="{StaticResource Caption}" TextTrimming="CharacterEllipsis" Margin="0,1,0,0" />
+                    </w:StackPanel>
+                </w:DockPanel>
+            </w:Border>
+        </DataTemplate>
+
+        
+        <DataTemplate x:Key="OutgoingInviteTemplate">
+            <w:Border Background="Transparent" Padding="0,7" BorderThickness="0,0,0,1" BorderBrush="{c:Res BorderSubtleBrush}">
+                <w:DockPanel>
+                    <w:StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Theme="{StaticResource IconButton}" Content="" FontFamily="{c:Res IconFont}" FontSize="13" ToolTip.Tip="Copy the invitation link" c:On.Click="OnCopyInviteLink" c:El.Visibility="{Binding IsLink, Converter={StaticResource BoolVis}}" />
+                        <Button Content="Revoke" Theme="{StaticResource DangerButton}" Margin="8,0,0,0" Padding="12,5" c:On.Click="OnRevokeInvite" IsEnabled="{Binding CanAct, RelativeSource={RelativeSource AncestorType={x:Type v:SharingOverviewPanel}}}" ToolTip.Tip="{Binding ActionTip, RelativeSource={RelativeSource AncestorType={x:Type v:SharingOverviewPanel}}}" ToolTip.ShowOnDisabled="True" />
+                    </w:StackPanel>
+                    <w:TextBlock DockPanel.Dock="Left" Text="" FontFamily="{c:Res IconFont}" FontSize="14" Foreground="{c:Res TextSecondaryBrush}" VerticalAlignment="Center" Margin="2,0,12,0" />
+                    <w:StackPanel VerticalAlignment="Center">
+                        <w:TextBlock Text="{Binding Headline}" Theme="{StaticResource H3}" TextTrimming="CharacterEllipsis" />
+                        <w:TextBlock Text="{Binding SubLine}" Theme="{StaticResource Caption}" TextTrimming="CharacterEllipsis" Margin="0,1,0,0" />
+                    </w:StackPanel>
+                </w:DockPanel>
+            </w:Border>
+        </DataTemplate>
+    </w:UserControl.Resources>
+
+    <w:Grid Margin="0,12,0,0">
+        <w:Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </w:Grid.RowDefinitions>
+
+        
+        <w:Grid Grid.Row="0" Margin="0,0,0,10">
+            <w:Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </w:Grid.ColumnDefinitions>
+
+            <ComboBox x:Name="DirectionBox" Grid.Column="0" Width="180" Margin="0,0,8,0" c:On.SelectionChanged="OnFilterChanged" ToolTip.Tip="Things you share, things shared with you, or both" />
+            <ComboBox x:Name="KindBox" Grid.Column="1" Width="180" c:On.SelectionChanged="OnFilterChanged" ToolTip.Tip="Which kind of thing to list" />
+            <w:TextBlock x:Name="SubLabel" Grid.Column="2" Theme="{StaticResource Caption}" VerticalAlignment="Center" Margin="14,0,12,0" TextTrimming="CharacterEllipsis" />
+            <v:CompactSearchBox x:Name="SearchBox" Grid.Column="3" HorizontalAlignment="Right" Placeholder="Search what's shared..." SearchToolTip="Search by name, person or kind (Ctrl+F)" />
+        </w:Grid>
+
+        
+        <w:Grid Grid.Row="1">
+            <ScrollViewer x:Name="ContentScroller" VerticalScrollBarVisibility="Auto" anim:Animate.SmoothScroll="True">
+                <w:StackPanel Margin="0,0,10,0">
+
+                    <slate:SlateBorder x:Name="InvitesCard" Theme="{StaticResource Card}" Margin="0,0,0,14" c:El.Visibility="Collapsed">
+                        <w:StackPanel>
+                            <w:DockPanel Margin="0,0,0,4">
+                                <w:TextBlock x:Name="InvitesCountLabel" DockPanel.Dock="Right" Theme="{StaticResource Caption}" VerticalAlignment="Center" />
+                                <w:TextBlock Text="Invitations" Theme="{StaticResource H3}" />
+                            </w:DockPanel>
+
+                            <w:TextBlock x:Name="IncomingHeader" Text="Waiting for you" Theme="{StaticResource Caption}" FontWeight="SemiBold" Margin="0,4,0,0" c:El.Visibility="Collapsed" />
+                            <ItemsControl x:Name="IncomingList" ItemTemplate="{StaticResource IncomingInviteTemplate}" />
+
+                            
+                            <Button x:Name="OutgoingHeader" Theme="{StaticResource LinkButton}" HorizontalAlignment="Left" Margin="-2,8,0,0" c:El.Visibility="Collapsed" c:On.Click="OnToggleOutgoing" ToolTip.Tip="Show or hide the invitations and links you have sent">
+                                <w:StackPanel Orientation="Horizontal">
+                                    <w:TextBlock x:Name="OutgoingCaret" Text="" FontFamily="{DynamicResource IconFont}" FontSize="10" Margin="0,0,6,0" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                    <w:TextBlock x:Name="OutgoingHeaderText" Text="Sent by you" Theme="{StaticResource Caption}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                </w:StackPanel>
+                            </Button>
+                            <ItemsControl x:Name="OutgoingList" ItemTemplate="{StaticResource OutgoingInviteTemplate}" c:El.Visibility="Collapsed" />
+                        </w:StackPanel>
+                    </slate:SlateBorder>
+
+                    <slate:SlateBorder x:Name="ListCard" Theme="{StaticResource Card}" Padding="0">
+                        <w:StackPanel>
+                            <ItemsControl x:Name="RowList" ItemTemplate="{StaticResource SharedRowTemplate}" />
+                            
+                            <w:TextBlock x:Name="ListNote" Theme="{StaticResource Muted}" Margin="16,14" TextWrapping="Wrap" c:El.Visibility="Collapsed" />
+                        </w:StackPanel>
+                    </slate:SlateBorder>
+                </w:StackPanel>
+            </ScrollViewer>
+
+            <v:PageStateView x:Name="PageStateHost" />
+        </w:Grid>
+
+        
+        <w:DockPanel Grid.Row="2" Margin="0,8,0,0">
+            <ProgressBar x:Name="BusyBar" DockPanel.Dock="Right" Width="140" Height="4" IsIndeterminate="True" c:El.Visibility="Collapsed" VerticalAlignment="Center" />
+            <w:TextBlock x:Name="StatusLabel" Theme="{StaticResource Caption}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+        </w:DockPanel>
+    </w:Grid>
+</w:UserControl>

@@ -1,0 +1,24 @@
+<!-- Ported from CloudLauncher/Views/TeamsView.xaml by tools/linux-port. Do not edit: change that file and run the tool. -->
+<w:Page xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" x:CompileBindings="False" x:Class="CloudLauncher.Views.TeamsView" Title="Teams" Background="{DynamicResource PageBackgroundBrush}">
+    
+    <w:Grid Margin="18,14,18,14">
+        <w:Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </w:Grid.RowDefinitions>
+
+        <w:DockPanel Grid.Row="0" Theme="{StaticResource PageHeaderPanelSide}">
+            
+            <Button x:Name="NewTeamButton" DockPanel.Dock="Right" Content="New team" Theme="{StaticResource AccentButton}" VerticalAlignment="Center" c:On.Click="OnNewTeam" ToolTip.Tip="Create a team. The name only has to be unique among your own teams." />
+            <w:StackPanel>
+                <w:TextBlock Text="Teams" Theme="{StaticResource H2}" />
+                <w:TextBlock Theme="{StaticResource PageSubtitle}" Text="Share instances, mods, worlds and packs with several people at once." />
+            </w:StackPanel>
+        </w:DockPanel>
+
+        <w:Border Grid.Row="1" Theme="{StaticResource PageDivider}" Margin="0,4,0,10" />
+
+        <w:Grid x:Name="PanelHost" Grid.Row="2" />
+    </w:Grid>
+</w:Page>

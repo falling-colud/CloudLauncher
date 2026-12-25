@@ -1,0 +1,72 @@
+<!-- Ported from CloudLauncher/Views/TeamMemberPickerDialog.xaml by tools/linux-port. Do not edit: change that file and run the tool. -->
+<w:UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" xmlns:slate="using:CloudLauncher.Controls" x:CompileBindings="False" x:Class="CloudLauncher.Views.TeamMemberPickerDialog">
+    
+    <slate:SlateBorder Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1" CornerRadius="12" Padding="22" Width="440" MaxHeight="560">
+        <slate:SlateBorder.Effect>
+            <DropShadowDirectionEffect Color="#000000" Opacity="0.55" BlurRadius="28" ShadowDepth="6" />
+        </slate:SlateBorder.Effect>
+        <w:DockPanel>
+            <w:TextBlock x:Name="TitleLabel" DockPanel.Dock="Top" Theme="{StaticResource H2}" />
+            <w:TextBlock x:Name="DescriptionLabel" DockPanel.Dock="Top" Theme="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,4,0,12" />
+
+            <w:Grid DockPanel.Dock="Bottom" Margin="0,12,0,0">
+                <w:StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Content="Cancel" Theme="{StaticResource SubtleButton}" c:On.Click="OnCancel" Margin="0,0,8,0" />
+                    <Button x:Name="ApplyButton" Content="Choose" Theme="{StaticResource AccentButton}" c:On.Click="OnApply" IsDefault="True" />
+                </w:StackPanel>
+            </w:Grid>
+
+            
+            <w:DockPanel x:Name="RoleRow" DockPanel.Dock="Bottom" Margin="0,12,0,0" c:El.Visibility="Collapsed">
+                <w:TextBlock DockPanel.Dock="Left" Text="Joins as" Theme="{StaticResource Caption}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                <ComboBox x:Name="RoleBox" SelectedIndex="0" ToolTip.Tip="An admin can invite people and remove ordinary members. Ownership is handed over separately.">
+                    <ComboBoxItem Content="Member - can see what the team can see" />
+                    <ComboBoxItem Content="Admin - can also invite and remove members" />
+                </ComboBox>
+            </w:DockPanel>
+
+            <slate:SlateBorder DockPanel.Dock="Top" Background="{DynamicResource Surface1Brush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" MinHeight="34" Margin="0,0,0,10">
+                <w:Grid>
+                    <w:Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </w:Grid.ColumnDefinitions>
+                    <w:TextBlock Grid.Column="0" Text="" FontFamily="{DynamicResource IconFont}" FontSize="13" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="11,0,8,0" />
+                    <w:Grid Grid.Column="1">
+                        <w:TextBlock x:Name="SearchPlaceholder" IsHitTestVisible="False" Foreground="{DynamicResource TextTertiaryBrush}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                        <TextBox x:Name="SearchBox" Background="Transparent" BorderThickness="0" VerticalAlignment="Center" Margin="0,0,10,0" c:On.TextChanged="OnSearchChanged" c:On.PreviewKeyDown="OnSearchKeyDown">
+                            <TextBox.Template>
+                                <ControlTemplate TargetType="TextBox">
+                                    <ScrollViewer VerticalAlignment="Center" x:Name="PART_ScrollViewer" Padding="{TemplateBinding Padding}" HorizontalScrollBarVisibility="{TemplateBinding (ScrollViewer.HorizontalScrollBarVisibility)}" VerticalScrollBarVisibility="{TemplateBinding (ScrollViewer.VerticalScrollBarVisibility)}"><c:TextLines x:Name="PART_TextPresenter" Margin="2,0" CaretIndex="{TemplateBinding CaretIndex}" SelectionStart="{TemplateBinding SelectionStart}" SelectionEnd="{TemplateBinding SelectionEnd}" TextAlignment="{TemplateBinding TextAlignment}" TextWrapping="{TemplateBinding TextWrapping}" LineHeight="{TemplateBinding LineHeight}" LetterSpacing="{TemplateBinding LetterSpacing}" PasswordChar="{TemplateBinding PasswordChar}" RevealPassword="{TemplateBinding RevealPassword}" SelectionBrush="{TemplateBinding SelectionBrush, Converter={x:Static c:Half.Text}}" SelectionForegroundBrush="{TemplateBinding SelectionForegroundBrush}" CaretBrush="{TemplateBinding CaretBrush}" Text="{TemplateBinding Text, Mode=TwoWay}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" /></ScrollViewer>
+                                </ControlTemplate>
+                            </TextBox.Template>
+                        </TextBox>
+                    </w:Grid>
+                </w:Grid>
+            </slate:SlateBorder>
+
+            <slate:SlateBorder Background="{DynamicResource Surface1Brush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="4" MinHeight="180">
+                <w:Grid>
+                    <ListBox x:Name="PeopleList" Background="Transparent" BorderThickness="0" c:On.MouseDoubleClick="OnListDoubleClick">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <w:DockPanel Margin="4,3">
+                                    <slate:SlateBorder DockPanel.Dock="Left" Width="26" Height="26" CornerRadius="13" Background="{c:Res AccentSoftBrush}" VerticalAlignment="Center" Margin="0,0,10,0">
+                                        <w:TextBlock Text="" FontFamily="{c:Res IconFont}" FontSize="12" Foreground="{c:Res AccentTextBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </slate:SlateBorder>
+                                    <w:StackPanel VerticalAlignment="Center">
+                                        <w:TextBlock Text="{Binding Username}" TextTrimming="CharacterEllipsis" />
+                                        <w:TextBlock Text="{Binding Detail}" Theme="{StaticResource Caption}" TextTrimming="CharacterEllipsis" />
+                                    </w:StackPanel>
+                                </w:DockPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+
+                    
+                    <w:TextBlock x:Name="ListNote" Theme="{StaticResource Muted}" TextWrapping="Wrap" TextAlignment="Center" MaxWidth="320" HorizontalAlignment="Center" VerticalAlignment="Center" c:El.Visibility="Collapsed" />
+                </w:Grid>
+            </slate:SlateBorder>
+        </w:DockPanel>
+    </slate:SlateBorder>
+</w:UserControl>

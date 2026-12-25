@@ -3,6 +3,24 @@
 Version numbers went from 1.8.3 back to 0.8.4. Launchers on 1.x are offered the 0.x releases
 as 1.x so they keep updating; after 0.x the next major version is 2.0.
 
+## 0.9.24 - 2026-12-25
+
+The Linux launcher only; the Windows one stays at 0.9.23.
+
+- Every page, menu and dialog is now the Windows launcher's own: the same places, sizes, words,
+  colours and icons. The text uses free fonts cut to the measures of Windows' own.
+- With that come the parts Linux did not have: the Classic and Vanilla looks, a background picture,
+  the search in Settings, the size and row options of the mod list, click sounds, page transitions,
+  colours in the file editor, descriptions and changelogs with their formatting, and the window
+  that puts damaged launcher files back.
+- Files, folders and worlds are listed by name as on Windows, and a file ending in .JAR or .ZIP is
+  found like one in small letters.
+- `cloudlauncher --update` in a terminal installs the newest version without opening a window. A
+  launcher that could not open its window looks for an update by itself at the next start.
+- Not there yet: the description editor with its formatting buttons (descriptions are edited as
+  Markdown), dropping files in from the file manager, smooth icons in the Classic look, and the
+  custom game window.
+
 ## 0.9.23 - 2026-12-21
 
 Both launchers.

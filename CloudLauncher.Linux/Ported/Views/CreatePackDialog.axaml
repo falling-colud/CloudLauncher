@@ -1,0 +1,82 @@
+<!-- Ported from CloudLauncher/Views/CreatePackDialog.xaml by tools/linux-port. Do not edit: change that file and run the tool. -->
+<ww:Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" xmlns:slate="using:CloudLauncher.Controls" x:CompileBindings="False" x:Class="CloudLauncher.Views.CreatePackDialog" Title="Create instance" Height="760" Width="560" WindowStartupLocation="CenterOwner" ResizeMode="NoResize" Background="{DynamicResource Surface1Brush}" Foreground="{DynamicResource TextPrimaryBrush}">
+    <w:Grid Margin="22">
+        <w:Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </w:Grid.RowDefinitions>
+
+        <w:TextBlock Grid.Row="0" Theme="{StaticResource H2}" Text="Create a new instance" Margin="0,0,0,16" />
+
+        <w:StackPanel Grid.Row="1">
+            <Label Content="Instance name" />
+            <TextBox x:Name="NameBox" Margin="0,0,0,12" MaxLength="128" ToolTip.Tip="Shown in your instance list, and to anyone you publish this to" />
+
+            <w:DockPanel>
+                <Label Content="Summary" />
+                <w:TextBlock x:Name="SummaryCounter" DockPanel.Dock="Right" Theme="{StaticResource Caption}" VerticalAlignment="Center" HorizontalAlignment="Right" />
+            </w:DockPanel>
+            <TextBox x:Name="SummaryBox" Margin="0,0,0,12" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="52" MaxHeight="90" ScrollViewer.VerticalScrollBarVisibility="Auto" c:On.TextChanged="OnSummaryChanged" ToolTip.Tip="One or two lines describing the instance. This is the subtitle people see in the pack browser." />
+
+            <Label x:Name="VisibilityLabel" Content="Who can see it" />
+            <ComboBox x:Name="VisibilityBox" Margin="0,0,0,4" c:On.SelectionChanged="OnVisibilityChanged" ToolTip.Tip="You can change this later in the instance's Options" SelectedIndex="0">
+                <ComboBoxItem Content="Private - only me" Tag="Private" />
+                <ComboBoxItem Content="Team - the teams I share it with" Tag="Team" />
+                <ComboBoxItem Content="Public - anyone on this server" Tag="Public" />
+            </ComboBox>
+            <w:TextBlock x:Name="VisibilityNote" Theme="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,0,0,12" c:El.Visibility="Collapsed" Text="Publishing also turns on server hosting, so the files you put in this instance are uploaded for the people who add it." />
+            
+            <w:TextBlock x:Name="LocalNote" Theme="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,0,0,12" c:El.Visibility="Collapsed" Text="It is kept on this PC. Sign in later to add it to an account and share it." />
+        </w:StackPanel>
+
+        <slate:SlateBorder Grid.Row="2" Theme="{StaticResource Card}" Margin="0,0,0,12">
+            <w:StackPanel>
+                <RadioButton x:Name="PlayableRadio" GroupName="Kind" IsChecked="True" c:On.Checked="OnKindChanged">
+                    <w:StackPanel>
+                        <w:TextBlock Text="Playable instance" FontWeight="SemiBold" />
+                        <w:TextBlock Text="Pick a Minecraft version + (optional) mod loader." Theme="{StaticResource Caption}" />
+                    </w:StackPanel>
+                </RadioButton>
+                <RadioButton x:Name="EmptyRadio" GroupName="Kind" c:On.Checked="OnKindChanged" Margin="0,8,0,0">
+                    <w:StackPanel>
+                        <w:TextBlock Text="Empty instance" FontWeight="SemiBold" />
+                        <w:TextBlock Text="Just a shared folder. Can't launch Minecraft." Theme="{StaticResource Caption}" />
+                    </w:StackPanel>
+                </RadioButton>
+            </w:StackPanel>
+        </slate:SlateBorder>
+
+        <slate:SlateBorder Grid.Row="3" x:Name="PlayablePanel" Theme="{StaticResource Card}" IsEnabled="True" Margin="0,0,0,12">
+            <w:StackPanel>
+                <w:DockPanel Margin="0,0,0,8">
+                    <Label Content="Minecraft version" Width="140" />
+                    <ComboBox x:Name="McVersionBox" c:On.SelectionChanged="OnMcChanged" />
+                </w:DockPanel>
+                <w:DockPanel Margin="0,0,0,8">
+                    <Label Content="Loader" Width="140" />
+                    <ComboBox x:Name="LoaderBox" c:On.SelectionChanged="OnLoaderChanged" SelectedIndex="0">
+                        <ComboBoxItem Content="None (Vanilla)" Tag="None" />
+                        <ComboBoxItem Content="Fabric" Tag="Fabric" />
+                        <ComboBoxItem Content="Forge" Tag="Forge" />
+                        <ComboBoxItem Content="NeoForge" Tag="NeoForge" />
+                    </ComboBox>
+                </w:DockPanel>
+                <w:DockPanel x:Name="LoaderVersionRow">
+                    <Label Content="Loader version" Width="140" />
+                    <ComboBox x:Name="LoaderVersionBox" />
+                </w:DockPanel>
+            </w:StackPanel>
+        </slate:SlateBorder>
+
+        <w:TextBlock Grid.Row="4" x:Name="StatusLabel" Theme="{StaticResource ErrorText}" />
+
+        <w:StackPanel Grid.Row="5" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+            <Button Content="Cancel" c:On.Click="OnCancel" IsCancel="True" />
+            <Button Content="Create" Theme="{StaticResource AccentButton}" c:On.Click="OnCreate" IsDefault="True" />
+        </w:StackPanel>
+    </w:Grid>
+</ww:Window>

@@ -1,0 +1,71 @@
+<!-- The window, page and card classes. WPF gives a style by type to that exact type only, so the styles in the Windows App.xaml reach
+     a plain "new Window" (App.axaml's PlainWindow) and none of the launcher's own windows and pages: those get what is here. -->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:c="using:CloudLauncher.Wpf"
+                    xmlns:ww="using:System.Windows"
+                    xmlns:w="using:System.Windows.Controls"
+                    xmlns:anim="using:CloudLauncher.Animations">
+
+    <ControlTheme x:Key="{x:Type ww:Window}" TargetType="ww:Window">
+        <Setter Property="Background" Value="White"/>
+        <Setter Property="Foreground" Value="Black"/>
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="TopLevel.SystemBarColor" Value="{x:Null}"/>
+        <Setter Property="TransparencyBackgroundFallback" Value="{DynamicResource Surface1Brush}"/>
+        <Setter Property="Template">
+            <ControlTemplate>
+                <w:Panel>
+                    <Border x:Name="PART_TransparencyFallback" IsHitTestVisible="False"/>
+                    <w:Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
+                        <VisualLayerManager>
+                            <ww:WindowRoom>
+                                <w:ContentPresenter x:Name="PART_ContentPresenter" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                                                  Margin="{TemplateBinding Padding}"/>
+                            </ww:WindowRoom>
+                        </VisualLayerManager>
+                    </w:Border>
+                </w:Panel>
+            </ControlTemplate>
+        </Setter>
+    </ControlTheme>
+    <ControlTheme x:Key="{x:Type ww:PlainWindow}" TargetType="ww:Window" BasedOn="{StaticResource {x:Type ww:Window}}">
+        <Setter Property="anim:Animate.WindowFadeIn" Value="True"/>
+        <Setter Property="Background" Value="{DynamicResource Surface1Brush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+        <Setter Property="FontFamily" Value="{DynamicResource UiFont}"/>
+        <Setter Property="FontSize" Value="13"/>
+    </ControlTheme>
+
+    <!--  What a button makes of its words when they may hold an access key: a text like any other.  -->
+    <ControlTheme x:Key="{x:Type AccessText}" TargetType="AccessText" BasedOn="{StaticResource {x:Type TextBlock}}"/>
+    <ControlTheme x:Key="{x:Type SelectableTextBlock}" TargetType="SelectableTextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+        <Setter Property="SelectionBrush" Value="{DynamicResource TextSelectionBrush}"/>
+    </ControlTheme>
+
+    <ControlTheme x:Key="Host" TargetType="ContentControl">
+        <Setter Property="Template">
+            <ControlTemplate>
+                <w:Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                          Padding="{TemplateBinding Padding}">
+                    <w:ContentPresenter x:Name="PART_ContentPresenter" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"/>
+                </w:Border>
+            </ControlTemplate>
+        </Setter>
+    </ControlTheme>
+    <ControlTheme x:Key="{x:Type w:UserControl}" TargetType="w:UserControl" BasedOn="{StaticResource Host}"/>
+    <ControlTheme x:Key="{x:Type w:Page}" TargetType="w:Page" BasedOn="{StaticResource Host}"/>
+    <ControlTheme x:Key="{x:Type w:PlainPage}" TargetType="w:Page" BasedOn="{StaticResource Host}">
+        <Setter Property="Background" Value="{DynamicResource PageBackgroundBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+        <Setter Property="FontFamily" Value="{DynamicResource UiFont}"/>
+    </ControlTheme>
+    <!--  A frame hands nothing down from where it stands: its pages start from the plain text settings.  -->
+    <ControlTheme x:Key="{x:Type w:Frame}" TargetType="w:Frame" BasedOn="{StaticResource Host}">
+        <Setter Property="FontFamily" Value="{x:Static c:WpfFonts.Plain}"/>
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="FontWeight" Value="Normal"/>
+        <Setter Property="FontStyle" Value="Normal"/>
+        <Setter Property="Foreground" Value="Black"/>
+    </ControlTheme>
+</ResourceDictionary>

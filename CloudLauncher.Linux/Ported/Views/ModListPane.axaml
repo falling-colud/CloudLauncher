@@ -1,0 +1,217 @@
+<!-- Ported from CloudLauncher/Views/ModListPane.xaml by tools/linux-port. Do not edit: change that file and run the tool. -->
+<w:UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" xmlns:slate="using:CloudLauncher.Controls" xmlns:local="using:CloudLauncher.Views" xmlns:sys="clr-namespace:System;assembly=System.Runtime" x:CompileBindings="False" x:Class="CloudLauncher.Views.ModListPane">
+    
+    <w:UserControl.Resources>
+        <sys:Double x:Key="ModRowContentWidth">620</sys:Double>
+        <local:PriorityToBrushConverter x:Key="PriorityBrush" />
+        <local:PriorityToVisibilityConverter x:Key="PriorityVis" />
+        <local:BoolToVisibilityConverter x:Key="BoolVis" />
+        <local:NotEmptyToVisibilityConverter x:Key="NotEmptyVis" />
+        <local:ModSideLabelConverter x:Key="SideLabel" />
+        <local:ModListCategoryBrushConverter x:Key="CategoryBrush" />
+        <local:TagPillBrushConverter x:Key="TagPillBrush" />
+
+        
+        <ControlTheme x:Key="PaneNoteButton" TargetType="Button" BasedOn="{StaticResource IconButton}">
+<Setter Property="Foreground" Value="{DynamicResource TextTertiaryBrush}" />
+<Setter Property="ToolTip.Tip" Value="Add a note" />
+<Setter Property="c:Dt.B0" Value="{Binding Mod.HasNote}" />
+<Setter Property="c:Dt.V0" Value="True" />
+<Style Selector="^:d0"><Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" /><Setter Property="ToolTip.Tip" Value="{Binding Mod.Note}" /></Style>
+</ControlTheme>
+
+        <ControlTheme x:Key="PaneToggleSwitch" TargetType="ToggleButton">
+<Setter Property="FocusAdorner" Value="{x:Null}" />
+<Setter Property="Cursor" Value="Hand" />
+<Setter Property="Template"><ControlTemplate TargetType="ToggleButton">
+                        <slate:SlateBorder x:Name="Track" Width="36" Height="20" CornerRadius="10" Background="{DynamicResource Surface3Brush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
+                            <Ellipse x:Name="Thumb" Width="14" Height="14" Fill="White" HorizontalAlignment="Left" Margin="3,0,0,0" />
+                        </slate:SlateBorder>
+                        
+                    </ControlTemplate></Setter>
+<Style Selector="^:checked /template/ slate|SlateBorder#Track"><Setter Property="Background" Value="{DynamicResource AccentBrush}" /><Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" /></Style>
+<Style Selector="^:checked /template/ Ellipse#Thumb"><Setter Property="HorizontalAlignment" Value="Right" /><Setter Property="Margin" Value="0,0,3,0" /></Style>
+</ControlTheme>
+    </w:UserControl.Resources>
+
+    <w:DockPanel>
+        
+        <slate:SlateBorder x:Name="SelectionBar" DockPanel.Dock="Top" c:El.Visibility="Collapsed" Margin="0,0,0,8" Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" CornerRadius="6" Padding="12,7">
+            <w:DockPanel>
+                <Button DockPanel.Dock="Right" Content="Clear" Theme="{StaticResource SubtleButton}" Padding="12,3" MinHeight="0" c:On.Click="OnClearSelection" />
+                <Button DockPanel.Dock="Right" Content="Select all" Theme="{StaticResource SubtleButton}" Padding="12,3" MinHeight="0" Margin="0,0,8,0" c:On.Click="OnSelectAll" />
+                <w:Border DockPanel.Dock="Right" Width="1" Margin="10,2,10,2" Background="{DynamicResource BorderBrush}" />
+                <Button DockPanel.Dock="Right" x:Name="BulkOptionsButton" Content="Options ▾" Theme="{StaticResource SubtleButton}" Padding="12,3" MinHeight="0" Margin="0,0,8,0" c:On.Click="OnBulkOptions" ToolTip.Tip="Every mod option, applied to the whole selection" />
+                <Button DockPanel.Dock="Right" x:Name="BulkDisableButton" Content="Disable" Theme="{StaticResource SubtleButton}" Padding="12,3" MinHeight="0" Margin="0,0,8,0" c:On.Click="OnBulkDisable" />
+                <Button DockPanel.Dock="Right" x:Name="BulkEnableButton" Content="Enable" Theme="{StaticResource SubtleButton}" Padding="12,3" MinHeight="0" Margin="0,0,8,0" c:On.Click="OnBulkEnable" />
+                <w:TextBlock x:Name="SelectionLabel" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextPrimaryBrush}" />
+            </w:DockPanel>
+        </slate:SlateBorder>
+
+        <slate:SlateBorder Background="{DynamicResource Surface1Brush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" DragDrop.AllowDrop="True" c:On.DragOver="OnListDragOver" c:On.Drop="OnListDrop" c:On.MouseRightButtonUp="OnListBackgroundRightClick">
+            <ItemsControl x:Name="ModItems" Padding="8" ScrollViewer.VerticalScrollBarVisibility="Auto">
+                <ItemsControl.Template>
+                    <ControlTemplate TargetType="ItemsControl">
+                        <w:Border Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
+                            <ScrollViewer Focusable="False" VerticalScrollBarVisibility="Auto">
+                                <ItemsPresenter x:Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}" />
+                            </ScrollViewer>
+                        </w:Border>
+                    </ControlTemplate>
+                </ItemsControl.Template>
+                <c:El.GroupHeader><DataTemplate>
+                                <w:Grid Margin="2,14,2,6">
+                                    <w:Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </w:Grid.ColumnDefinitions>
+                                    <slate:SlateBorder Grid.Column="0" Width="8" Height="8" CornerRadius="4" VerticalAlignment="Center" Margin="0,0,8,0" Background="{Binding Name, Converter={StaticResource CategoryBrush}}" />
+                                    <w:TextBlock Grid.Column="1" Text="{Binding Name}" FontWeight="SemiBold" FontSize="12" VerticalAlignment="Center" Foreground="{Binding Name, Converter={StaticResource CategoryBrush}}" />
+                                    <w:TextBlock Grid.Column="2" Text="{Binding ItemCount}" Theme="{StaticResource Caption}" Margin="8,0,10,0" VerticalAlignment="Center" />
+                                    <w:Border Grid.Column="3" Height="1" VerticalAlignment="Center" Background="{c:Res BorderBrush}" />
+                                </w:Grid>
+                            </DataTemplate></c:El.GroupHeader>
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <w:VirtualizingStackPanel />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <slate:SlateBorder Margin="2,2,2,8" CornerRadius="8" Cursor="Hand" c:On.MouseRightButtonUp="OnCardRightClick" c:On.MouseLeftButtonUp="OnCardLeftClick" ToolTip.ShowDelay="350">
+                            <slate:SlateBorder.Theme><ControlTheme TargetType="w:Border">
+<Setter Property="Background" Value="{DynamicResource Surface2Brush}" />
+<Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+<Setter Property="BorderThickness" Value="1" />
+<Style Selector="^:pointerover"><Setter Property="Background" Value="{DynamicResource Surface3Brush}" /><Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" /></Style>
+<Setter Property="c:Dt.B0" Value="{Binding IsSelected}" />
+<Setter Property="c:Dt.V0" Value="True" />
+<Style Selector="^:d0"><Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" /></Style>
+</ControlTheme></slate:SlateBorder.Theme>
+                            <ToolTip.Tip>
+                                <w:ToolTip MaxWidth="440">
+                                    <w:TextBlock Text="{Binding Mod.TooltipText}" TextWrapping="Wrap" />
+                                </w:ToolTip>
+                            </ToolTip.Tip>
+                            <w:Grid>
+                                <w:Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="5" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" MaxWidth="{c:Res ModRowContentWidth}" />
+                                    <ColumnDefinition Width="*" />
+                                </w:Grid.ColumnDefinitions>
+
+                                
+                                <slate:SlateBorder Grid.Column="0" CornerRadius="8,0,0,8" Background="{Binding Mod.Priority, Converter={StaticResource PriorityBrush}}" c:El.Visibility="{Binding Mod.Priority, Converter={StaticResource PriorityVis}}" />
+
+                                <CheckBox Grid.Column="1" IsChecked="{Binding IsSelected, Mode=TwoWay}" VerticalAlignment="Center" Margin="10,0,0,0" c:On.Click="OnSelectToggle" ToolTip.Tip="Select for bulk actions" />
+
+                                <slate:SlateBorder Grid.Column="2" Width="36" Height="36" Margin="12,10,12,10" CornerRadius="7" Background="{c:Res Surface3Brush}" BorderBrush="{c:Res BorderBrush}" BorderThickness="1" ClipToBounds="True">
+                                    <w:Grid>
+                                        <w:TextBlock Text="{Binding Mod.Initial}" FontWeight="SemiBold" Foreground="{c:Res TextSecondaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        
+                                        <w:Image local:IconLoader.Url="{Binding Mod.IconUrl}" local:IconLoader.DecodeWidth="36" Stretch="Uniform" />
+                                    </w:Grid>
+                                </slate:SlateBorder>
+
+                                <w:StackPanel Grid.Column="3" VerticalAlignment="Center" Margin="0,8,8,8">
+                                    <w:StackPanel Orientation="Horizontal">
+                                        
+                                        <w:TextBlock Text="{Binding Mod.DisplayName}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" c:On.MouseLeftButtonUp="OnModNameClick" ToolTip.Tip="{Binding Mod.PageUrl}">
+                                            <w:TextBlock.Theme><ControlTheme TargetType="TextBlock">
+<Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+<Setter Property="FontWeight" Value="SemiBold" />
+<Setter Property="FontSize" Value="14" />
+<Setter Property="c:Dt.B0" Value="{Binding Mod.HasPage}" />
+<Setter Property="c:Dt.V0" Value="True" />
+<Style Selector="^:d0:pointerover"><Setter Property="Foreground" Value="{DynamicResource AccentHoverBrush}" /><Setter Property="TextDecorations" Value="Underline" /></Style>
+</ControlTheme></w:TextBlock.Theme>
+                                        </w:TextBlock>
+                                        <local:ContentSizeMeter Size="{Binding Mod.ContentSize}" Margin="9,2,0,0" />
+
+                                        
+                                        <slate:SlateBorder Theme="{StaticResource Pill}" Margin="8,0,0,0" ToolTip.Tip="{Binding LibraryLabel}" c:El.Visibility="{Binding IsDefault, Converter={StaticResource BoolVis}}">
+                                            <w:TextBlock Text="DEFAULT" Theme="{StaticResource PillText}" Foreground="{c:Res AccentTextBrush}" />
+                                        </slate:SlateBorder>
+                                        <slate:SlateBorder Theme="{StaticResource Pill}" Margin="6,0,0,0" ToolTip.Tip="An instance has its own copy of this mod; the shared one is not in use there." c:El.Visibility="{Binding AnyShadowed, Converter={StaticResource BoolVis}}">
+                                            <w:TextBlock Text="OWN COPY" Theme="{StaticResource PillText}" />
+                                        </slate:SlateBorder>
+                                        <slate:SlateBorder Theme="{StaticResource Pill}" Margin="6,0,0,0" ToolTip.Tip="These flags come from your defaults, not from this instance." c:El.Visibility="{Binding Mod.MetaInherited, Converter={StaticResource BoolVis}}">
+                                            <w:TextBlock Text="INHERITED" Theme="{StaticResource PillText}" />
+                                        </slate:SlateBorder>
+                                        <slate:SlateBorder Theme="{StaticResource Pill}" Margin="6,0,0,0" ToolTip.Tip="On in some instances and off in others." c:El.Visibility="{Binding MixedEnabled, Converter={StaticResource BoolVis}}">
+                                            <w:TextBlock Text="MIXED" Theme="{StaticResource PillText}" />
+                                        </slate:SlateBorder>
+
+                                        <slate:SlateBorder Theme="{StaticResource Pill}" Margin="6,0,0,0" c:El.Visibility="{Binding Mod.IsLibrary, Converter={StaticResource BoolVis}}">
+                                            <w:TextBlock Text="LIB" Theme="{StaticResource PillText}" />
+                                        </slate:SlateBorder>
+                                        <slate:SlateBorder Theme="{StaticResource Pill}" Margin="6,0,0,0" c:El.Visibility="{Binding Mod.IsTesting, Converter={StaticResource BoolVis}}">
+                                            <w:TextBlock Text="TEST" Theme="{StaticResource PillText}" />
+                                        </slate:SlateBorder>
+                                        <slate:SlateBorder Theme="{StaticResource Pill}" Margin="6,0,0,0" c:El.Visibility="{Binding Mod.IsSideRestricted, Converter={StaticResource BoolVis}}">
+                                            <w:TextBlock Text="{Binding Mod.Side, Converter={StaticResource SideLabel}}" Theme="{StaticResource PillText}" />
+                                        </slate:SlateBorder>
+                                        <slate:SlateBorder Theme="{StaticResource Pill}" Margin="6,0,0,0" c:El.Visibility="{Binding Mod.IsExtra, Converter={StaticResource BoolVis}}">
+                                            <w:TextBlock Text="EXTRA" Theme="{StaticResource PillText}" />
+                                        </slate:SlateBorder>
+                                        <slate:SlateBorder Theme="{StaticResource Pill}" Margin="6,0,0,0" ToolTip.Tip="Updates locked - a bulk update skips this mod" c:El.Visibility="{Binding Mod.IsUpdateLocked, Converter={StaticResource BoolVis}}">
+                                            <w:TextBlock Text="LOCKED" Theme="{StaticResource PillText}" />
+                                        </slate:SlateBorder>
+                                        <slate:SlateBorder Theme="{StaticResource Pill}" Margin="6,0,0,0" ToolTip.Tip="Early access - left out of released packs" c:El.Visibility="{Binding Mod.IsEarlyAccess, Converter={StaticResource BoolVis}}">
+                                            <w:TextBlock Text="EARLY" Theme="{StaticResource PillText}" />
+                                        </slate:SlateBorder>
+                                        
+                                        <ItemsControl ItemsSource="{Binding Mod.Tags}" Focusable="False" VerticalAlignment="Center">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <w:StackPanel Orientation="Horizontal" />
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <slate:SlateBorder Theme="{StaticResource Pill}" Margin="6,0,0,0" Background="{Binding Color, Converter={StaticResource TagPillBrush}, ConverterParameter=Background}">
+                                                        <w:TextBlock Text="{Binding Name}" Theme="{StaticResource PillText}" MaxWidth="160" TextTrimming="CharacterEllipsis" Foreground="{Binding Color, Converter={StaticResource TagPillBrush}, ConverterParameter=Foreground}" />
+                                                    </slate:SlateBorder>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                        <slate:SlateBorder Theme="{StaticResource Pill}" Margin="6,0,0,0" ToolTip.Tip="{Binding Mod.ConflictLabel}" c:El.Visibility="{Binding Mod.HasConflict, Converter={StaticResource BoolVis}}">
+                                            <w:TextBlock Text="CONFLICT" Theme="{StaticResource PillText}" Foreground="{c:Res DangerBrush}" />
+                                        </slate:SlateBorder>
+                                    </w:StackPanel>
+
+                                    <w:StackPanel Orientation="Horizontal" Margin="0,3,0,0">
+                                        <w:TextBlock Text="{Binding Mod.MetaLine}" Theme="{StaticResource Caption}" Foreground="{c:Res TextSecondaryBrush}" />
+                                        <w:TextBlock Text="·" Theme="{StaticResource Caption}" Margin="8,0,8,0" Foreground="{c:Res TextTertiaryBrush}" c:El.Visibility="{Binding Mod.WhereLabel, Converter={StaticResource NotEmptyVis}}" />
+                                        <w:TextBlock Text="{Binding Mod.WhereLabel}" Theme="{StaticResource Caption}" Foreground="{c:Res TextSecondaryBrush}" ToolTip.Tip="{Binding WhereTooltip}" c:El.Visibility="{Binding Mod.WhereLabel, Converter={StaticResource NotEmptyVis}}" />
+                                        <w:TextBlock Text="·" Theme="{StaticResource Caption}" Margin="8,0,8,0" Foreground="{c:Res TextTertiaryBrush}" c:El.Visibility="{Binding Mod.AddedLabel, Converter={StaticResource NotEmptyVis}}" />
+                                        <w:TextBlock Text="{Binding Mod.AddedLabel}" Theme="{StaticResource Caption}" Foreground="{c:Res TextTertiaryBrush}" ToolTip.Tip="When this mod was first seen" c:El.Visibility="{Binding Mod.AddedLabel, Converter={StaticResource NotEmptyVis}}" />
+                                    </w:StackPanel>
+
+                                    <w:TextBlock Text="{Binding LibraryLabel}" Theme="{StaticResource Caption}" Foreground="{c:Res TextTertiaryBrush}" Margin="0,1,0,0" TextTrimming="CharacterEllipsis" ToolTip.Tip="What your rule for this mod narrows down to" c:El.Visibility="{Binding LibraryLabel, Converter={StaticResource NotEmptyVis}}" />
+                                    <w:TextBlock Text="{Binding Mod.CategoriesLabel}" Theme="{StaticResource Caption}" Foreground="{c:Res TextTertiaryBrush}" Margin="0,1,0,0" c:El.Visibility="{Binding Mod.CategoriesLabel, Converter={StaticResource NotEmptyVis}}" />
+                                    <w:StackPanel Orientation="Horizontal" Margin="0,3,0,0" c:El.Visibility="{Binding Mod.HasNote, Converter={StaticResource BoolVis}}">
+                                        <w:TextBlock Text="" FontFamily="{c:Res IconFont}" FontSize="10" Foreground="{c:Res AccentTextBrush}" VerticalAlignment="Center" Margin="0,0,5,0" />
+                                        <w:TextBlock Text="{Binding Mod.NotePreview}" Theme="{StaticResource Caption}" Foreground="{c:Res TextSecondaryBrush}" FontStyle="Italic" TextTrimming="CharacterEllipsis" />
+                                    </w:StackPanel>
+                                </w:StackPanel>
+
+                                
+                                <w:StackPanel Grid.Column="4" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,14,0">
+                                    <Button Theme="{StaticResource PaneNoteButton}" Content="" FontSize="14" Margin="0,0,2,0" c:On.Click="OnNoteClick" />
+                                    <ToggleButton IsChecked="{Binding EnabledEverywhere, Mode=OneWay}" c:On.Click="OnToggleEnabled" Theme="{StaticResource PaneToggleSwitch}" Width="36" Height="20" VerticalAlignment="Center" ToolTip.Tip="Enable or disable, in every instance that has it" />
+                                    
+                                    <Button Theme="{StaticResource IconButton}" Content="" FontFamily="{c:Res IconFont}" FontSize="14" Margin="8,0,0,0" c:On.Click="OnOptions" c:On.MouseRightButtonUp="OnOptionsRightClick" ToolTip.Tip="Quick actions - right-click for every option" />
+                                </w:StackPanel>
+                            </w:Grid>
+                        </slate:SlateBorder>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </slate:SlateBorder>
+    </w:DockPanel>
+</w:UserControl>

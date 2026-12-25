@@ -1,0 +1,136 @@
+<!-- Ported from CloudLauncher/Views/DevWindow.xaml by tools/linux-port. Do not edit: change that file and run the tool. -->
+<ww:Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" xmlns:slate="using:CloudLauncher.Controls" xmlns:local="using:CloudLauncher.Views" x:CompileBindings="False" x:Class="CloudLauncher.Views.DevWindow" Title="Dev tools" Height="760" Width="800" WindowStartupLocation="CenterOwner" Background="{DynamicResource Surface1Brush}" Foreground="{DynamicResource TextPrimaryBrush}">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <w:Grid Margin="22">
+            <w:Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </w:Grid.RowDefinitions>
+
+            <w:StackPanel Grid.Row="0" Margin="0,0,0,16">
+                <w:TextBlock Theme="{StaticResource H2}" Text="Dev tools" />
+                <w:TextBlock Theme="{StaticResource Muted}" Text="Only visible to administrators." />
+            </w:StackPanel>
+
+            <slate:SlateBorder Grid.Row="1" Theme="{StaticResource Card}" Margin="0,0,0,16">
+                <w:StackPanel>
+                    <w:TextBlock Theme="{StaticResource H3}" Text="Mod platform API keys" Margin="0,0,0,4" />
+                    <w:TextBlock Theme="{StaticResource Muted}" Margin="0,0,0,8" TextWrapping="Wrap" Text="Stored on the server and used by every launcher to download mods. Keys are never returned to clients - leave the box empty unless changing the key." />
+                    <w:DockPanel Margin="0,0,0,2">
+                        <w:TextBlock Text="CurseForge API key" Width="180" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <Button DockPanel.Dock="Right" Content="Save" c:On.Click="OnSaveApiKeys" Theme="{StaticResource AccentButton}" />
+                        <Button DockPanel.Dock="Right" Content="Clear" Theme="{StaticResource DangerButton}" Margin="0,0,6,0" c:On.Click="OnClearCfKey" />
+                        <TextBox x:Name="CfKeyBox" Margin="0,0,8,0" ToolTip.Tip="Free key at https://console.curseforge.com/" />
+                    </w:DockPanel>
+                    <w:TextBlock x:Name="CfStatusLabel" Theme="{StaticResource Caption}" Margin="180,0,0,8" />
+
+                    <w:DockPanel Margin="0,0,0,2">
+                        <w:TextBlock Text="Modrinth token (optional)" Width="180" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <Button DockPanel.Dock="Right" Content="Save" c:On.Click="OnSaveApiKeys" Theme="{StaticResource AccentButton}" />
+                        <Button DockPanel.Dock="Right" Content="Clear" Theme="{StaticResource DangerButton}" Margin="0,0,6,0" c:On.Click="OnClearMrToken" />
+                        <TextBox x:Name="MrTokenBox" ToolTip.Tip="Optional - generate at https://modrinth.com/settings/pats" />
+                    </w:DockPanel>
+                    <w:TextBlock x:Name="MrStatusLabel" Theme="{StaticResource Caption}" Margin="180,0,0,0" />
+                    <w:TextBlock x:Name="ApiKeyStatus" Theme="{StaticResource Caption}" Margin="0,6,0,0" />
+                </w:StackPanel>
+            </slate:SlateBorder>
+
+            <w:TextBlock Grid.Row="2" Theme="{StaticResource H3}" Text="Global default rules" Margin="0,0,0,6" />
+
+            <slate:SlateBorder Grid.Row="3" Theme="{StaticResource Card}" Padding="0">
+                <w:Grid>
+                    <w:Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </w:Grid.RowDefinitions>
+
+                    <w:TextBlock Grid.Row="0" Theme="{StaticResource Muted}" Margin="14,10,14,4" TextWrapping="Wrap">
+                        These rules are copied to any new instance that has no instance-specific rules yet.
+                        Patterns: exact file (<Run FontFamily="{DynamicResource MonoFont}">options.txt</Run>),
+                        folder prefix (<Run FontFamily="{DynamicResource MonoFont}">mods/</Run>),
+                        or glob (<Run FontFamily="{DynamicResource MonoFont}">config/*.json</Run>).
+                    </w:TextBlock>
+
+                    <w:DataGrid Grid.Row="1" x:Name="DefaultRulesGrid" AutoGenerateColumns="False" CanUserAddRows="False" HeadersVisibility="Column" RowHeaderWidth="0" MinHeight="120" MaxHeight="220" Background="Transparent" BorderThickness="0" Margin="6,0,6,0">
+                        <w:DataGrid.Columns>
+                            <w:DataGridTextColumn Header="Pattern" Binding="{Binding Pattern, UpdateSourceTrigger=PropertyChanged}" Width="*" />
+                            <w:DataGridComboBoxColumn Header="Action" Width="130" SelectedValueBinding="{Binding Action, UpdateSourceTrigger=PropertyChanged}" ItemsSource="{x:Static local:DevWindow.ActionValues}" />
+                            <w:DataGridTemplateColumn Width="80">
+                                <w:DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Button Content="Delete" Theme="{StaticResource DangerButton}" Padding="6,2" MinWidth="0" MinHeight="0" FontSize="11" c:On.Click="OnDeleteDefaultRule" />
+                                    </DataTemplate>
+                                </w:DataGridTemplateColumn.CellTemplate>
+                            </w:DataGridTemplateColumn>
+                        </w:DataGrid.Columns>
+                    </w:DataGrid>
+
+                    <w:Border Grid.Row="2" Padding="12,8" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,1,0,0">
+                        <w:DockPanel>
+                            <w:TextBlock Text="Add rule" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="{DynamicResource TextSecondaryBrush}" />
+                            <ComboBox x:Name="NewActionBox2" Width="130" DockPanel.Dock="Right" Margin="8,0,0,0" />
+                            <Button Content="Add" Theme="{StaticResource AccentButton}" DockPanel.Dock="Right" c:On.Click="OnAddDefaultRule" />
+                            <TextBox x:Name="NewPatternBox2" ToolTip.Tip="e.g. mods/ or options.txt" />
+                        </w:DockPanel>
+                    </w:Border>
+
+                    <w:StackPanel Grid.Row="3" Orientation="Horizontal" Margin="12,8,12,12">
+                        <Button Content="Reset to hardcoded defaults" c:On.Click="OnResetToHardcoded" />
+                        <Button Content="Clear all" Theme="{StaticResource DangerButton}" c:On.Click="OnClearAll" />
+                        <w:TextBlock x:Name="DevStatusLabel" Theme="{StaticResource Caption}" VerticalAlignment="Center" Margin="12,0,0,0" />
+                    </w:StackPanel>
+                </w:Grid>
+            </slate:SlateBorder>
+
+            <w:Grid Grid.Row="4" Margin="0,18,0,0">
+                <w:Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </w:Grid.RowDefinitions>
+
+                <w:DockPanel Grid.Row="0" Margin="0,0,0,8">
+                    <w:TextBlock Theme="{StaticResource H3}" Text="User storage quotas" VerticalAlignment="Center" />
+                    <Button DockPanel.Dock="Right" Theme="{StaticResource IconButton}" Content="" FontFamily="{DynamicResource IconFont}" FontSize="13" c:On.Click="OnRefreshQuotas" ToolTip.Tip="Refresh" />
+                </w:DockPanel>
+
+                <slate:SlateBorder Grid.Row="1" Theme="{StaticResource Card}" Padding="0">
+                    <w:DataGrid x:Name="QuotaGrid" AutoGenerateColumns="False" CanUserAddRows="False" HeadersVisibility="Column" RowHeaderWidth="0" MinHeight="120" MaxHeight="200" Background="Transparent" BorderThickness="0">
+                        <w:DataGrid.Columns>
+                            <w:DataGridTextColumn Header="Username" Binding="{Binding Username}" Width="*" IsReadOnly="True" />
+                            <w:DataGridTextColumn Header="Used" Binding="{Binding UsedLabel}" Width="110" IsReadOnly="True" />
+                            <w:DataGridTextColumn Header="Quota (MB)" Binding="{Binding QuotaMb, UpdateSourceTrigger=PropertyChanged}" Width="110" />
+                            <w:DataGridTextColumn Header="% used" Binding="{Binding PercentLabel}" Width="80" IsReadOnly="True" />
+                            <w:DataGridTemplateColumn Width="100">
+                                <w:DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Button Content="Save" Theme="{StaticResource AccentButton}" Padding="8,2" MinWidth="0" MinHeight="0" FontSize="11" c:On.Click="OnSaveQuota" />
+                                    </DataTemplate>
+                                </w:DataGridTemplateColumn.CellTemplate>
+                            </w:DataGridTemplateColumn>
+                            <w:DataGridTemplateColumn Width="100">
+                                <w:DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Button Content="Unlimited" Padding="6,2" MinWidth="0" MinHeight="0" FontSize="11" c:On.Click="OnSetUnlimited" />
+                                    </DataTemplate>
+                                </w:DataGridTemplateColumn.CellTemplate>
+                            </w:DataGridTemplateColumn>
+                        </w:DataGrid.Columns>
+                    </w:DataGrid>
+                </slate:SlateBorder>
+
+                <w:TextBlock Grid.Row="2" x:Name="QuotaStatusLabel" Theme="{StaticResource ErrorText}" Margin="0,6,0,0" />
+            </w:Grid>
+
+            <w:DockPanel Grid.Row="5" Margin="0,16,0,0">
+                <Button DockPanel.Dock="Right" Content="Save and close" Theme="{StaticResource AccentButton}" c:On.Click="OnSaveClose" />
+            </w:DockPanel>
+        </w:Grid>
+    </ScrollViewer>
+</ww:Window>

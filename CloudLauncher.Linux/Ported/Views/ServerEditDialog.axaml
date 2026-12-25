@@ -1,0 +1,30 @@
+<!-- Ported from CloudLauncher/Views/ServerEditDialog.xaml by tools/linux-port. Do not edit: change that file and run the tool. -->
+<w:UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" xmlns:slate="using:CloudLauncher.Controls" x:CompileBindings="False" x:Class="CloudLauncher.Views.ServerEditDialog">
+    <slate:SlateBorder Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1" CornerRadius="12" Padding="22" Width="470">
+        <slate:SlateBorder.Effect>
+            <DropShadowDirectionEffect Color="#000000" Opacity="0.55" BlurRadius="28" ShadowDepth="6" />
+        </slate:SlateBorder.Effect>
+        <w:StackPanel>
+            <w:TextBlock x:Name="TitleLabel" Theme="{StaticResource H2}" Text="Add server" />
+            <w:TextBlock x:Name="SubLabel" Theme="{StaticResource Muted}" Margin="0,2,0,16" TextWrapping="Wrap" Text="This is written to the instance's own multiplayer list." />
+
+            <w:TextBlock Text="Name" Theme="{StaticResource Caption}" Margin="0,0,0,4" />
+            <TextBox x:Name="NameBox" Padding="8,6" Margin="0,0,0,14" ToolTip.Tip="What the server is called on the multiplayer screen" />
+
+            <w:TextBlock Text="Address" Theme="{StaticResource Caption}" Margin="0,0,0,4" />
+            <TextBox x:Name="AddressBox" Padding="8,6" c:On.TextChanged="OnAddressChanged" ToolTip.Tip="host, or host:port - Minecraft's default port is 25565" />
+            <w:TextBlock x:Name="AddressHint" Theme="{StaticResource Caption}" Margin="0,4,0,14" Foreground="{DynamicResource TextTertiaryBrush}" TextWrapping="Wrap" Text="Leave the port off for 25565." />
+
+            <w:TextBlock x:Name="InstanceLabel" Text="Instance" Theme="{StaticResource Caption}" Margin="0,0,0,4" />
+            <ComboBox x:Name="InstanceBox" c:El.DisplayMember="Label" Margin="0,0,0,6" ToolTip.Tip="Which instance's server list this entry goes into" />
+            <w:TextBlock Theme="{StaticResource Caption}" Margin="0,0,0,4" TextWrapping="Wrap" Foreground="{DynamicResource TextTertiaryBrush}" Text="Server lists are per-machine - servers.dat is never synced to a shared pack, so this only changes your own copy." />
+
+            <w:TextBlock x:Name="ErrorLabel" Theme="{StaticResource Caption}" Margin="0,10,0,0" TextWrapping="Wrap" Foreground="{DynamicResource DangerBrush}" c:El.Visibility="Collapsed" />
+
+            <w:StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
+                <Button Content="Cancel" Theme="{StaticResource SubtleButton}" c:On.Click="OnCancel" Margin="0,0,8,0" />
+                <Button x:Name="SaveButton" Content="Add" Theme="{StaticResource AccentButton}" c:On.Click="OnSave" />
+            </w:StackPanel>
+        </w:StackPanel>
+    </slate:SlateBorder>
+</w:UserControl>

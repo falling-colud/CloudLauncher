@@ -1,0 +1,307 @@
+<!-- Ported from CloudLauncher/Views/SharingStoragePanel.xaml by tools/linux-port. Do not edit: change that file and run the tool. -->
+<w:Page xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" xmlns:slate="using:CloudLauncher.Controls" xmlns:v="using:CloudLauncher.Views" xmlns:anim="using:CloudLauncher.Animations" x:CompileBindings="False" x:Class="CloudLauncher.Views.SharingStoragePanel" Title="Storage" Background="{DynamicResource PageBackgroundBrush}">
+    <w:Page.Resources>
+        <v:BoolToVisibilityConverter x:Key="BoolVis" />
+        <v:NotEmptyToVisibilityConverter x:Key="NotEmptyVis" />
+
+        
+        <ControlTheme x:Key="MeterTrack" TargetType="w:Grid">
+<Setter Property="Height" Value="6" />
+<Setter Property="VerticalAlignment" Value="Center" />
+</ControlTheme>
+
+        <ControlTheme x:Key="SizeText" TargetType="TextBlock" BasedOn="{StaticResource Body}">
+<Setter Property="FontFamily" Value="{DynamicResource MonoFont}" />
+<Setter Property="FontSize" Value="12" />
+<Setter Property="HorizontalAlignment" Value="Right" />
+<Setter Property="VerticalAlignment" Value="Center" />
+</ControlTheme>
+
+        
+        <ControlTheme x:Key="RevealButton" TargetType="Button" BasedOn="{StaticResource ToolbarIconButton}">
+<Setter Property="Content" Value="" />
+<Setter Property="FontFamily" Value="{DynamicResource IconFont}" />
+<Setter Property="FontSize" Value="13" />
+<Setter Property="Margin" Value="6,0,0,0" />
+<Setter Property="ToolTip.Tip" Value="Open this in the file manager" />
+</ControlTheme>
+
+        
+        <DataTemplate x:Key="CategoryTemplate">
+            <w:Grid Margin="0,7,0,0">
+                <w:Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="200" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </w:Grid.ColumnDefinitions>
+
+                <slate:SlateBorder Grid.Column="0" Width="10" Height="10" CornerRadius="3" Background="{Binding Swatch}" VerticalAlignment="Center" Margin="2,0,10,0" />
+
+                <w:StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,14,0">
+                    <w:TextBlock Text="{Binding Name}" Theme="{StaticResource Body}" TextTrimming="CharacterEllipsis" />
+                    <w:TextBlock Text="{Binding Note}" Theme="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,1,0,0" />
+                </w:StackPanel>
+
+                <w:Grid Grid.Column="2" Theme="{StaticResource MeterTrack}" Margin="0,0,14,0">
+                    <w:Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="{Binding Fill}" />
+                        <ColumnDefinition Width="{Binding Rest}" />
+                    </w:Grid.ColumnDefinitions>
+                    <slate:SlateBorder Grid.Column="0" CornerRadius="3" Background="{Binding Swatch}" />
+                    <slate:SlateBorder Grid.Column="1" CornerRadius="3" Background="{c:Res Surface4Brush}" />
+                </w:Grid>
+
+                <w:TextBlock Grid.Column="3" Text="{Binding SizeLabel}" Theme="{StaticResource SizeText}" MinWidth="72" />
+                <w:TextBlock Grid.Column="4" Text="{Binding PercentLabel}" Theme="{StaticResource Caption}" HorizontalAlignment="Right" VerticalAlignment="Center" MinWidth="42" Margin="8,0,0,0" />
+            </w:Grid>
+        </DataTemplate>
+
+        
+        <DataTemplate x:Key="OwnerTemplate">
+            <w:Border Background="Transparent" Padding="0,8" BorderThickness="0,0,0,1" BorderBrush="{c:Res BorderSubtleBrush}">
+                <w:Grid>
+                    <w:Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </w:Grid.ColumnDefinitions>
+
+                    <w:TextBlock Grid.Column="0" Text="{Binding Glyph}" FontFamily="{c:Res IconFont}" FontSize="14" Foreground="{c:Res TextSecondaryBrush}" VerticalAlignment="Center" Margin="2,0,12,0" />
+
+                    <w:StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,14,0">
+                        <w:TextBlock Text="{Binding Name}" Theme="{StaticResource H3}" TextTrimming="CharacterEllipsis" />
+                        <w:TextBlock Text="{Binding SubLine}" Theme="{StaticResource Caption}" TextTrimming="CharacterEllipsis" Margin="0,1,0,5" />
+                        <w:Grid Theme="{StaticResource MeterTrack}">
+                            <w:Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="{Binding Unique}" />
+                                <ColumnDefinition Width="{Binding Shared}" />
+                                <ColumnDefinition Width="{Binding Rest}" />
+                            </w:Grid.ColumnDefinitions>
+                            <slate:SlateBorder Grid.Column="0" CornerRadius="3" Background="{c:Res AccentBrush}" />
+                            
+                            <slate:SlateBorder Grid.Column="1" CornerRadius="3" Opacity="0.45" Background="{c:Res AccentBrush}" />
+                            <slate:SlateBorder Grid.Column="2" CornerRadius="3" Background="{c:Res Surface4Brush}" />
+                        </w:Grid>
+                    </w:StackPanel>
+
+                    <w:StackPanel Grid.Column="2" VerticalAlignment="Center" MinWidth="86">
+                        <w:TextBlock Text="{Binding SizeLabel}" Theme="{StaticResource SizeText}" />
+                        <w:TextBlock Text="unique" Theme="{StaticResource Caption}" HorizontalAlignment="Right" />
+                    </w:StackPanel>
+
+                    <w:StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center" Margin="10,0,0,0">
+                        <Button Content="Open" Padding="12,5" c:On.Click="OnOpenOwner" c:El.Visibility="{Binding CanOpen, Converter={StaticResource BoolVis}}" ToolTip.Tip="Open this instance" />
+                        <Button Theme="{StaticResource RevealButton}" c:On.Click="OnReveal" />
+                    </w:StackPanel>
+                </w:Grid>
+            </w:Border>
+        </DataTemplate>
+
+        
+        <DataTemplate x:Key="ItemTemplate">
+            <w:Grid Margin="0,0,0,2">
+                <w:Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="26" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </w:Grid.ColumnDefinitions>
+
+                <w:TextBlock Grid.Column="0" Text="{Binding Rank}" Theme="{StaticResource Caption}" VerticalAlignment="Center" />
+
+                <w:StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,12,0">
+                    <w:TextBlock Text="{Binding Name}" Theme="{StaticResource Body}" TextTrimming="CharacterEllipsis" />
+                    <w:TextBlock Text="{Binding SubLine}" Theme="{StaticResource Caption}" TextTrimming="CharacterEllipsis" />
+                </w:StackPanel>
+
+                <slate:SlateBorder Grid.Column="2" Theme="{StaticResource Pill}" Margin="0,0,10,0" c:El.Visibility="{Binding IsShared, Converter={StaticResource BoolVis}}">
+                    <w:TextBlock Text="shared" Theme="{StaticResource PillText}" />
+                </slate:SlateBorder>
+
+                <w:TextBlock Grid.Column="3" Text="{Binding SizeLabel}" Theme="{StaticResource SizeText}" MinWidth="72" />
+                <Button Grid.Column="4" Theme="{StaticResource RevealButton}" c:On.Click="OnReveal" />
+            </w:Grid>
+        </DataTemplate>
+
+        
+        <DataTemplate x:Key="ReclaimTemplate">
+            <w:Border Background="Transparent" Padding="0,8" BorderThickness="0,0,0,1" BorderBrush="{c:Res BorderSubtleBrush}">
+                <w:Grid>
+                    <w:Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </w:Grid.ColumnDefinitions>
+
+                    <w:StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,14,0">
+                        <w:TextBlock Text="{Binding Name}" Theme="{StaticResource Body}" TextTrimming="CharacterEllipsis" />
+                        <w:TextBlock Text="{Binding SubLine}" Theme="{StaticResource Caption}" TextTrimming="CharacterEllipsis" />
+                        <w:TextBlock Text="{Binding Evidence}" Theme="{StaticResource Caption}" TextWrapping="Wrap" MaxWidth="560" Margin="0,3,0,0" HorizontalAlignment="Left" />
+                    </w:StackPanel>
+
+                    <w:TextBlock Grid.Column="1" Text="{Binding SizeLabel}" Theme="{StaticResource SizeText}" MinWidth="72" />
+                    <Button Grid.Column="2" Theme="{StaticResource RevealButton}" c:On.Click="OnReveal" />
+                </w:Grid>
+            </w:Border>
+        </DataTemplate>
+    </w:Page.Resources>
+
+    
+    <w:Grid>
+        <w:Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </w:Grid.RowDefinitions>
+
+        
+        <w:DockPanel Grid.Row="0" Theme="{StaticResource PageHeaderPanel}">
+            <w:StackPanel>
+                <w:TextBlock Text="Storage" Theme="{StaticResource H1}" />
+                <w:TextBlock Theme="{StaticResource PageSubtitle}" Text="Where your disk went - what the launcher is using on this PC, what it is, and what deleting a thing would actually give back." />
+            </w:StackPanel>
+        </w:DockPanel>
+
+        
+        <w:Grid Grid.Row="1" Theme="{StaticResource PageFilterBar}">
+            <w:Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </w:Grid.ColumnDefinitions>
+            <w:StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button x:Name="RefreshButton" Theme="{StaticResource HeaderIconButton}" Content="" FontFamily="{DynamicResource IconFont}" c:On.Click="OnRefresh" ToolTip.Tip="Read every folder again (F5). Nothing here is live - a launch, a sync or a save moves these numbers and the launcher does not watch for it." />
+            </w:StackPanel>
+        </w:Grid>
+
+        <w:Border Grid.Row="2" Theme="{StaticResource PageDivider}" />
+
+        
+        <w:Grid Grid.Row="3" Margin="28,0,28,16">
+            <ScrollViewer x:Name="ContentScroller" VerticalScrollBarVisibility="Auto" anim:Animate.SmoothScroll="True">
+                <w:StackPanel Margin="0,0,10,0">
+
+                    
+                    <slate:SlateBorder Theme="{StaticResource Card}" Margin="0,0,0,14">
+                        <w:StackPanel>
+                            <w:Grid>
+                                <w:Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </w:Grid.ColumnDefinitions>
+
+                                <w:StackPanel Grid.Column="0">
+                                    <w:TextBlock x:Name="TotalLabel" Theme="{StaticResource H1}" />
+                                    <w:TextBlock x:Name="TotalNote" Theme="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                                    
+                                    <w:TextBlock x:Name="DriveLabel" Theme="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,10,0,0" />
+                                </w:StackPanel>
+
+                                <w:StackPanel Grid.Column="1" VerticalAlignment="Top" HorizontalAlignment="Right" Margin="18,2,0,0">
+                                    <w:TextBlock x:Name="SharedLabel" Theme="{StaticResource Body}" HorizontalAlignment="Right" />
+                                    <w:TextBlock x:Name="SharedNote" Theme="{StaticResource Caption}" HorizontalAlignment="Right" TextAlignment="Right" TextWrapping="Wrap" MaxWidth="300" Margin="0,2,0,0" />
+                                </w:StackPanel>
+                            </w:Grid>
+
+                            
+                            <w:Grid x:Name="CompositionHost" Height="14" Margin="0,16,0,0" />
+                            <w:TextBlock x:Name="CompositionNote" Theme="{StaticResource Caption}" Margin="0,8,0,0" TextWrapping="Wrap" />
+                        </w:StackPanel>
+                    </slate:SlateBorder>
+
+                    
+                    <slate:SlateBorder Theme="{StaticResource Card}" Margin="0,0,0,14">
+                        <w:StackPanel>
+                            <w:DockPanel>
+                                <w:TextBlock x:Name="CategoryCountLabel" DockPanel.Dock="Right" Theme="{StaticResource Caption}" VerticalAlignment="Center" />
+                                <w:TextBlock Text="What the space is" Theme="{StaticResource H3}" />
+                            </w:DockPanel>
+                            <w:TextBlock Theme="{StaticResource Caption}" Margin="0,2,0,2" TextWrapping="Wrap" Text="Each row counts a file once, wherever it appears. The runtime and Java rows are global - every instance uses them, so they are not divided up between instances and deleting an instance does not shrink them." />
+                            <ItemsControl x:Name="CategoryList" ItemTemplate="{StaticResource CategoryTemplate}" />
+                        </w:StackPanel>
+                    </slate:SlateBorder>
+
+                    
+                    <slate:SlateBorder Theme="{StaticResource Card}" Margin="0,0,0,14">
+                        <w:StackPanel>
+                            <w:DockPanel>
+                                <w:TextBlock x:Name="InstanceCountLabel" DockPanel.Dock="Right" Theme="{StaticResource Caption}" VerticalAlignment="Center" />
+                                <w:TextBlock Text="By instance" Theme="{StaticResource H3}" />
+                            </w:DockPanel>
+                            <w:TextBlock Theme="{StaticResource Caption}" Margin="0,2,0,6" TextWrapping="Wrap" Text="'Unique' is what deleting this instance would actually give back. The paler band beside it is content it shares with another instance, or with the launcher's own copy: those bytes exist once, are counted once in the total above, and stay on the disk until the last instance holding them is gone." />
+                            <ItemsControl x:Name="InstanceList" ItemTemplate="{StaticResource OwnerTemplate}" />
+                            <w:TextBlock x:Name="InstanceNote" Theme="{StaticResource Muted}" Margin="0,10,0,0" TextWrapping="Wrap" c:El.Visibility="Collapsed" />
+                        </w:StackPanel>
+                    </slate:SlateBorder>
+
+                    
+                    <slate:SlateBorder x:Name="GlobalCard" Theme="{StaticResource Card}" Margin="0,0,0,14">
+                        <w:StackPanel>
+                            <w:TextBlock Text="Shared, and not owned by any instance" Theme="{StaticResource H3}" />
+                            <w:TextBlock Theme="{StaticResource Caption}" Margin="0,2,0,6" TextWrapping="Wrap" Text="These four are kept once and used by everything. The runtime is frequently the largest single thing on the disk, and it belongs here rather than spread thinly across forty instances that would each look bigger than they are." />
+                            <ItemsControl x:Name="GlobalList" ItemTemplate="{StaticResource OwnerTemplate}" />
+                        </w:StackPanel>
+                    </slate:SlateBorder>
+
+                    
+                    <slate:SlateBorder Theme="{StaticResource Card}" Margin="0,0,0,14">
+                        <w:StackPanel>
+                            <w:DockPanel>
+                                <w:TextBlock x:Name="ItemCountLabel" DockPanel.Dock="Right" Theme="{StaticResource Caption}" VerticalAlignment="Center" />
+                                <w:TextBlock Text="Biggest things" Theme="{StaticResource H3}" />
+                            </w:DockPanel>
+                            <w:TextBlock Theme="{StaticResource Caption}" Margin="0,2,0,8" TextWrapping="Wrap" Text="One row per world, pack, mods folder or runtime tree. A row marked 'shared' is bytes more than one instance reaches, so removing it from one of them frees nothing." />
+                            <ItemsControl x:Name="ItemList" ItemTemplate="{StaticResource ItemTemplate}" />
+                        </w:StackPanel>
+                    </slate:SlateBorder>
+
+                    
+                    <slate:SlateBorder Theme="{StaticResource Card}" Margin="0,0,0,14">
+                        <w:StackPanel>
+                            <w:DockPanel>
+                                <w:TextBlock x:Name="ReclaimTotalLabel" DockPanel.Dock="Right" Theme="{StaticResource Caption}" VerticalAlignment="Center" />
+                                <w:TextBlock Text="Written by the launcher, and written again" Theme="{StaticResource H3}" />
+                            </w:DockPanel>
+                            <w:TextBlock Theme="{StaticResource Caption}" Margin="0,2,0,6" TextWrapping="Wrap" Text="Every row here is a folder this launcher regenerates, and the reason is on the row. Nothing on this page deletes anything - the button opens the folder in the file manager. An instance's Files page has a Cleanup tab that ticks files individually and moves them to that instance's .trash, which is the safe way to do this in bulk." />
+                            <w:TextBlock x:Name="ReclaimNever" Theme="{StaticResource Caption}" Margin="0,0,0,4" TextWrapping="Wrap" Text="Worlds, mods, configs, screenshots and anything the launcher shares into instances are never listed here, whatever their size." />
+                            <ItemsControl x:Name="ReclaimList" ItemTemplate="{StaticResource ReclaimTemplate}" />
+                            <w:TextBlock x:Name="ReclaimMore" Theme="{StaticResource Muted}" Margin="0,10,0,0" TextWrapping="Wrap" c:El.Visibility="Collapsed" />
+                        </w:StackPanel>
+                    </slate:SlateBorder>
+
+                    
+                    <slate:SlateBorder Theme="{StaticResource Card}" Margin="0,0,0,4">
+                        <w:StackPanel>
+                            <w:TextBlock Text="How this was counted" Theme="{StaticResource H3}" />
+                            <w:TextBlock x:Name="MethodLabel" Theme="{StaticResource Caption}" Margin="0,4,0,0" TextWrapping="Wrap" />
+                            <w:TextBlock x:Name="ProblemsLabel" Theme="{StaticResource ErrorText}" Margin="0,8,0,0" TextWrapping="Wrap" c:El.Visibility="{Binding Text, RelativeSource={RelativeSource Self}, Converter={StaticResource NotEmptyVis}}" />
+                        </w:StackPanel>
+                    </slate:SlateBorder>
+                </w:StackPanel>
+            </ScrollViewer>
+
+            <v:PageStateView x:Name="PageStateHost" />
+        </w:Grid>
+
+        
+        <w:Border Grid.Row="4" Theme="{StaticResource PageStatusBar}">
+            <w:Grid>
+                <w:Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </w:Grid.ColumnDefinitions>
+                <w:TextBlock x:Name="StatusLabel" Grid.Column="0" Theme="{StaticResource Caption}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                <w:TextBlock x:Name="CountLabel" Grid.Column="1" Theme="{StaticResource Caption}" VerticalAlignment="Center" Margin="12,0,0,0" />
+                <ProgressBar x:Name="BusyBar" Grid.Column="2" Width="140" Height="4" Minimum="0" Maximum="1" c:El.Visibility="Collapsed" VerticalAlignment="Center" Margin="12,0,0,0" />
+                <Button x:Name="BusyCancelButton" Grid.Column="3" Content="Stop" Padding="12,4" Margin="10,0,0,0" c:El.Visibility="Collapsed" VerticalAlignment="Center" ToolTip.Tip="Stop counting. What is already on screen stays; nothing half-counted is kept." />
+            </w:Grid>
+        </w:Border>
+    </w:Grid>
+</w:Page>

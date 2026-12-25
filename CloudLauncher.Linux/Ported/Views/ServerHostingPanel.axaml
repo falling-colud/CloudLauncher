@@ -1,0 +1,278 @@
+<!-- Ported from CloudLauncher/Views/ServerHostingPanel.xaml by tools/linux-port. Do not edit: change that file and run the tool. -->
+<w:UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" xmlns:slate="using:CloudLauncher.Controls" xmlns:v="using:CloudLauncher.Views" x:CompileBindings="False" x:Class="CloudLauncher.Views.ServerHostingPanel">
+    <w:UserControl.Resources>
+        <ControlTheme x:Key="MiniCommandButton" TargetType="Button" BasedOn="{StaticResource SubtleButton}">
+<Setter Property="Padding" Value="9,4" />
+<Setter Property="Margin" Value="0,0,5,0" />
+<Setter Property="MinHeight" Value="28" />
+</ControlTheme>
+        <ControlTheme x:Key="CountValue" TargetType="TextBlock" BasedOn="{StaticResource H3}">
+<Setter Property="FontSize" Value="18" />
+</ControlTheme>
+    </w:UserControl.Resources>
+
+    <w:Grid>
+        <w:Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </w:Grid.RowDefinitions>
+
+        
+        <slate:SlateBorder Grid.Row="0" Theme="{StaticResource Card}" Padding="16" Margin="0,10,0,0">
+            <w:StackPanel>
+                <w:DockPanel>
+                    <w:StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
+                        <Button x:Name="InstallButton" Theme="{StaticResource HeaderActionButton}" c:On.Click="OnInstall" ToolTip.Tip="Mirror the pack into server-run/ and install the loader's server, without starting it">
+                            <w:StackPanel Orientation="Horizontal">
+                                <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="12" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                <w:TextBlock Text="Install" VerticalAlignment="Center" />
+                            </w:StackPanel>
+                        </Button>
+                        <Button x:Name="StartButton" Theme="{StaticResource AccentButton}" Padding="14,6" Margin="0,0,8,0" c:On.Click="OnStart" ToolTip.Tip="Start this instance as a dedicated server on this PC">
+                            <w:StackPanel Orientation="Horizontal">
+                                <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="12" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                <w:TextBlock Text="Start" VerticalAlignment="Center" />
+                            </w:StackPanel>
+                        </Button>
+                        <Button x:Name="StopButton" Theme="{StaticResource HeaderActionButton}" c:On.Click="OnStop" ToolTip.Tip="Save the world and shut the server down">
+                            <w:StackPanel Orientation="Horizontal">
+                                <w:TextBlock x:Name="StopGlyph" Text="" FontFamily="{DynamicResource IconFont}" FontSize="12" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                <w:TextBlock x:Name="StopLabel" Text="Stop" VerticalAlignment="Center" />
+                            </w:StackPanel>
+                        </Button>
+                        <Button x:Name="RestartButton" Theme="{StaticResource HeaderActionButton}" c:On.Click="OnRestart" ToolTip.Tip="Stop it, then start it again">
+                            <w:StackPanel Orientation="Horizontal">
+                                <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="12" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                <w:TextBlock Text="Restart" VerticalAlignment="Center" />
+                            </w:StackPanel>
+                        </Button>
+                        <Button x:Name="OpenFolderButton" Theme="{StaticResource HeaderIconButton}" Content="" FontFamily="{DynamicResource IconFont}" c:On.Click="OnOpenServerFolder" ToolTip.Tip="Open the server-run folder" />
+                        <Button x:Name="RefreshButton" Theme="{StaticResource HeaderIconButton}" Content="" FontFamily="{DynamicResource IconFont}" c:On.Click="OnRefresh" ToolTip.Tip="Re-read the server folder (F5)" />
+                    </w:StackPanel>
+
+                    <w:StackPanel>
+                        <w:StackPanel Orientation="Horizontal">
+                            <slate:SlateBorder x:Name="StatusBadge" Theme="{StaticResource Pill}" VerticalAlignment="Center">
+                                <w:TextBlock x:Name="StatusBadgeText" Theme="{StaticResource PillText}" Text="-" />
+                            </slate:SlateBorder>
+                            <w:TextBlock x:Name="StatusTitle" Theme="{StaticResource H3}" Margin="10,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                        </w:StackPanel>
+                        <w:TextBlock x:Name="StatusDetail" Theme="{StaticResource Caption}" Margin="0,7,0,0" TextWrapping="Wrap" />
+                        <w:StackPanel x:Name="ConnectRow" Orientation="Horizontal" Margin="0,5,0,0" c:El.Visibility="Collapsed">
+                            <w:TextBlock x:Name="ConnectLabel" Theme="{StaticResource Caption}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                            <Button x:Name="CopyAddressButton" Theme="{StaticResource IconButton}" Content="" FontFamily="{DynamicResource IconFont}" FontSize="12" Margin="6,0,0,0" c:On.Click="OnCopyAddress" ToolTip.Tip="Copy the address players on your network type" />
+                        </w:StackPanel>
+                    </w:StackPanel>
+                </w:DockPanel>
+
+                
+                <slate:SlateBorder x:Name="EulaPanel" Background="{DynamicResource Surface1Brush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="12,9" Margin="0,14,0,0">
+                    <w:DockPanel>
+                        <Button DockPanel.Dock="Right" Theme="{StaticResource LinkButton}" Content="Read the EULA" c:On.Click="OnOpenEula" VerticalAlignment="Center" />
+                        <CheckBox x:Name="EulaCheck" c:On.Click="OnEulaToggled" VerticalAlignment="Center" Content="I accept the Minecraft EULA" />
+                    </w:DockPanel>
+                </slate:SlateBorder>
+                <w:TextBlock x:Name="EulaNote" Theme="{StaticResource Caption}" Margin="0,6,0,0" TextWrapping="Wrap" />
+
+                
+                <slate:SlateBorder x:Name="CrashPanel" Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource DangerBrush}" BorderThickness="1" CornerRadius="8" Padding="12,9" Margin="0,12,0,0" c:El.Visibility="Collapsed">
+                    <w:DockPanel>
+                        <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="14" Foreground="{DynamicResource DangerBrush}" Margin="0,0,10,0" VerticalAlignment="Top" DockPanel.Dock="Left" />
+                        <w:StackPanel>
+                            <w:TextBlock x:Name="CrashTitle" FontWeight="SemiBold" FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}" />
+                            <w:TextBlock x:Name="CrashLines" FontFamily="{DynamicResource MonoFont}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,6,0,0" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+                        </w:StackPanel>
+                    </w:DockPanel>
+                </slate:SlateBorder>
+            </w:StackPanel>
+        </slate:SlateBorder>
+
+        
+        <TabControl x:Name="InnerTabs" Grid.Row="1" Margin="0,12,0,0" c:On.SelectionChanged="OnInnerTabChanged">
+
+            
+            <TabItem Header="Console">
+                <w:DockPanel Margin="0,10,0,0">
+                    <w:DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                        <w:StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                            <ToggleButton x:Name="FollowToggle" Theme="{StaticResource ToolbarToggleButton}" Content="" IsChecked="True" c:On.Click="OnFollowToggled" ToolTip.Tip="Follow the newest line. Scrolling up turns this off by itself." />
+                            <Button Theme="{StaticResource ToolbarIconButton}" Content="" FontFamily="{DynamicResource IconFont}" c:On.Click="OnCopyConsole" ToolTip.Tip="Copy the whole scrollback" />
+                            <Button Theme="{StaticResource MiniCommandButton}" Content="Clear" Margin="0" c:On.Click="OnClearConsole" ToolTip.Tip="Empty this view. The server's own log file is untouched." />
+                        </w:StackPanel>
+                        <w:StackPanel Orientation="Horizontal">
+                            <Button Theme="{StaticResource MiniCommandButton}" Content="list" Tag="list" c:On.Click="OnQuickCommand" ToolTip.Tip="Who is online right now" />
+                            <Button Theme="{StaticResource MiniCommandButton}" Content="save-all" Tag="save-all" c:On.Click="OnQuickCommand" ToolTip.Tip="Flush the world to disk" />
+                            <Button Theme="{StaticResource MiniCommandButton}" Content="tps" Tag="tps" c:On.Click="OnQuickCommand" ToolTip.Tip="Server tick rate - only on Paper/Spigot and some modded servers" />
+                            <Button Theme="{StaticResource MiniCommandButton}" Content="whitelist" Tag="whitelist list" c:On.Click="OnQuickCommand" ToolTip.Tip="Who is on the whitelist" />
+                        </w:StackPanel>
+                    </w:DockPanel>
+
+                    <w:DockPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+                        <Button x:Name="SendButton" DockPanel.Dock="Right" Content="Send" Padding="12,4" Margin="8,0,0,0" c:On.Click="OnSendCommand" ToolTip.Tip="Run this command (Enter)" />
+                        <TextBox x:Name="CommandBox" Padding="8,6" FontFamily="{DynamicResource MonoFont}" c:On.PreviewKeyDown="OnCommandKeyDown" ToolTip.Tip="Type a server command. Up and down walk back through what you have run here." />
+                    </w:DockPanel>
+
+                    <slate:SlateBorder Background="{DynamicResource LogBackgroundBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6">
+                        <w:Grid>
+                            <v:LogTextView x:Name="ConsoleLog" />
+                            
+                            <w:TextBlock x:Name="ConsoleEmptyHint" Theme="{StaticResource Muted}" HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center" MaxWidth="420" TextWrapping="Wrap" IsHitTestVisible="False" Text="Nothing here yet. Install or Start the server and its whole output - the mirror, the loader installer and the server itself - arrives here." />
+                        </w:Grid>
+                    </slate:SlateBorder>
+                </w:DockPanel>
+            </TabItem>
+
+            
+            <TabItem Header="Server settings">
+                <w:Grid Margin="0,10,0,0">
+                    <w:Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </w:Grid.RowDefinitions>
+
+                    
+                    <slate:SlateBorder Grid.Row="0" Theme="{StaticResource Card}" Margin="0,0,0,12">
+                        <w:StackPanel>
+                            <w:TextBlock Text="Memory, Java and restarts" Theme="{StaticResource H3}" Margin="0,0,0,12" />
+                            <w:DockPanel Margin="0,0,0,10">
+                                <w:TextBlock x:Name="RamValueLabel" DockPanel.Dock="Right" Theme="{StaticResource Caption}" VerticalAlignment="Center" MinWidth="190" TextAlignment="Right" />
+                                <w:TextBlock Text="Server memory" Theme="{StaticResource Caption}" VerticalAlignment="Center" Width="120" />
+                                <Slider x:Name="RamSlider" Minimum="1024" Maximum="32768" TickFrequency="512" IsSnapToTickEnabled="True" Margin="10,0,14,0" VerticalAlignment="Center" c:On.ValueChanged="OnRamChanged" />
+                            </w:DockPanel>
+                            <w:StackPanel Orientation="Horizontal" Margin="120,0,0,10">
+                                <Button x:Name="RamInheritButton" Theme="{StaticResource MiniCommandButton}" Content="Use the client's value" c:On.Click="OnRamInherit" ToolTip.Tip="Forget the server's own figure and follow the instance's memory slider again" />
+                            </w:StackPanel>
+                            <w:DockPanel Margin="0,0,0,10">
+                                <w:TextBlock Text="Server JVM arguments" Theme="{StaticResource Caption}" VerticalAlignment="Center" Width="120" />
+                                <TextBox x:Name="JvmArgsBox" Margin="10,0,0,0" FontFamily="{DynamicResource MonoFont}" c:On.LostFocus="OnJvmArgsCommitted" ToolTip.Tip="Added to the stock flags, not instead of them. Picking your own -XX:+Use...GC stands the stock G1 tuning aside." />
+                            </w:DockPanel>
+                            <CheckBox x:Name="AutoRestartCheck" c:On.Click="OnAutoRestartToggled" Margin="120,2,0,0" Content="Start it again by itself if it crashes" ToolTip.Tip="Five tries with a growing delay, then it stays down with the reason on screen" />
+                        </w:StackPanel>
+                    </slate:SlateBorder>
+
+                    <w:Border Grid.Row="1" x:Name="PropertiesHost" BorderThickness="0" />
+                </w:Grid>
+            </TabItem>
+
+            
+            <TabItem Header="Players">
+                <w:Grid Margin="0,10,0,0">
+                    <w:Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </w:Grid.RowDefinitions>
+
+                    <w:DockPanel Grid.Row="0" Margin="0,0,0,10">
+                        <CheckBox x:Name="WhitelistOnCheck" DockPanel.Dock="Right" VerticalAlignment="Center" Content="Whitelist on" c:On.Click="OnWhitelistToggled" ToolTip.Tip="Turns the whitelist on or off. While the server is up this is sent as a command." />
+                        <ComboBox x:Name="ListKindBox" Width="190" c:On.SelectionChanged="OnListKindChanged">
+                            <ComboBoxItem Content="Operators" />
+                            <ComboBoxItem Content="Whitelist" />
+                            <ComboBoxItem Content="Banned players" />
+                            <ComboBoxItem Content="Banned IPs" />
+                        </ComboBox>
+                        <w:TextBlock x:Name="ListCountLabel" Theme="{StaticResource Caption}" VerticalAlignment="Center" Margin="12,0,0,0" />
+                    </w:DockPanel>
+
+                    <w:DockPanel Grid.Row="1" Margin="0,0,0,10">
+                        <Button x:Name="AddEntryButton" DockPanel.Dock="Right" Padding="12,4" Margin="8,0,0,0" c:On.Click="OnAddEntry">
+                            <w:StackPanel Orientation="Horizontal">
+                                <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="12" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                <w:TextBlock x:Name="AddEntryLabel" Text="Add" VerticalAlignment="Center" />
+                            </w:StackPanel>
+                        </Button>
+                        <TextBox x:Name="EntryReasonBox" DockPanel.Dock="Right" Width="220" Margin="8,0,0,0" c:El.Visibility="Collapsed" Padding="8,6" ToolTip.Tip="Why they are banned. Players see this when they try to join." />
+                        <TextBox x:Name="EntryNameBox" Padding="8,6" c:On.KeyDown="OnEntryBoxKeyDown" ToolTip.Tip="A player name, or an IP address for the ban-IP list" />
+                    </w:DockPanel>
+
+                    <w:Grid Grid.Row="2">
+                        <slate:SlateBorder x:Name="EntryListCard" Theme="{StaticResource Card}" Padding="0">
+                            <ListBox x:Name="EntryList" BorderThickness="0" Background="Transparent">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <w:DockPanel Margin="10,7">
+                                            <Button DockPanel.Dock="Right" Theme="{StaticResource IconButton}" Content="" FontFamily="{c:Res IconFont}" FontSize="12" c:On.Click="OnRemoveEntry" Tag="{Binding Name}" ToolTip.Tip="{Binding RemoveHint}" />
+                                            <w:StackPanel>
+                                                <w:TextBlock Text="{Binding Name}" FontWeight="SemiBold" Foreground="{c:Res TextPrimaryBrush}" />
+                                                <w:TextBlock Text="{Binding Detail}" Theme="{StaticResource Caption}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis" />
+                                            </w:StackPanel>
+                                        </w:DockPanel>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </slate:SlateBorder>
+                        <v:PageStateView x:Name="PlayersStateHost" />
+                    </w:Grid>
+                </w:Grid>
+            </TabItem>
+
+            
+            <TabItem Header="Files &amp; mirror">
+                <w:Grid Margin="0,10,0,0">
+                    <w:Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="360" />
+                        <ColumnDefinition Width="14" />
+                        <ColumnDefinition Width="*" />
+                    </w:Grid.ColumnDefinitions>
+
+                    <slate:SlateBorder Grid.Column="0" Theme="{StaticResource Card}">
+                        <w:DockPanel>
+                            <w:DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+                                <Button x:Name="MirrorRecheckButton" DockPanel.Dock="Right" Theme="{StaticResource IconButton}" Content="" FontFamily="{DynamicResource IconFont}" FontSize="13" c:On.Click="OnRecheckMirror" ToolTip.Tip="Work out again what would go to the server" />
+                                <w:StackPanel>
+                                    <w:TextBlock Text="What goes to the server" Theme="{StaticResource H3}" />
+                                    <w:TextBlock x:Name="MirrorSubtitle" Theme="{StaticResource Caption}" Margin="0,2,0,0" TextWrapping="Wrap" />
+                                </w:StackPanel>
+                            </w:DockPanel>
+
+                            <wp:UniformGrid DockPanel.Dock="Top" Columns="2" Margin="0,0,0,12">
+                                <w:StackPanel Margin="0,0,10,10">
+                                    <w:TextBlock x:Name="MirrorLinkedValue" Theme="{StaticResource CountValue}" Text="-" />
+                                    <w:TextBlock Text="jars linked" Theme="{StaticResource Caption}" />
+                                </w:StackPanel>
+                                <w:StackPanel Margin="0,0,0,10">
+                                    <w:TextBlock x:Name="MirrorCopiedValue" Theme="{StaticResource CountValue}" Text="-" />
+                                    <w:TextBlock Text="files copied" Theme="{StaticResource Caption}" />
+                                </w:StackPanel>
+                                <w:StackPanel Margin="0,0,10,0">
+                                    <w:TextBlock x:Name="MirrorRemovedValue" Theme="{StaticResource CountValue}" Text="-" />
+                                    <w:TextBlock Text="stale files removed" Theme="{StaticResource Caption}" />
+                                </w:StackPanel>
+                                <w:StackPanel>
+                                    <w:TextBlock x:Name="MirrorSkippedValue" Theme="{StaticResource CountValue}" Text="-" />
+                                    <w:TextBlock Text="client-side or private files left out" Theme="{StaticResource Caption}" TextWrapping="Wrap" />
+                                </w:StackPanel>
+                            </wp:UniformGrid>
+
+                            <w:TextBlock x:Name="ClientOnlyHeading" DockPanel.Dock="Top" Theme="{StaticResource Caption}" Margin="0,0,0,6" TextWrapping="Wrap" />
+                            
+                            <slate:SlateBorder x:Name="ClientOnlyBox" c:El.Visibility="Collapsed" Background="{DynamicResource Surface1Brush}" CornerRadius="6" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1">
+                                <ListBox x:Name="ClientOnlyList" BorderThickness="0" Background="Transparent" FontFamily="{DynamicResource MonoFont}" FontSize="11" />
+                            </slate:SlateBorder>
+                        </w:DockPanel>
+                    </slate:SlateBorder>
+
+                    <slate:SlateBorder Grid.Column="2" Theme="{StaticResource Card}" Padding="0">
+                        <w:DockPanel>
+                            <w:DockPanel DockPanel.Dock="Top" Margin="14,14,14,10">
+                                <Button DockPanel.Dock="Right" Theme="{StaticResource IconButton}" Content="" FontFamily="{DynamicResource IconFont}" FontSize="13" c:On.Click="OnOpenOverrideFolder" ToolTip.Tip="Open this folder in the file manager" />
+                                <w:StackPanel>
+                                    <w:TextBlock Text="Server-only files" Theme="{StaticResource H3}" />
+                                    <w:TextBlock x:Name="OverrideSubtitle" Theme="{StaticResource Caption}" Margin="0,2,0,0" TextWrapping="Wrap" Text="Anything in this folder is laid over the mirrored pack after it is copied, so a config here wins. Mods in its mods folder are kept even though the pack has no such jar." />
+                                </w:StackPanel>
+                            </w:DockPanel>
+                            <v:FolderView x:Name="OverrideFiles" />
+                        </w:DockPanel>
+                    </slate:SlateBorder>
+                </w:Grid>
+            </TabItem>
+        </TabControl>
+
+        
+        <w:DockPanel Grid.Row="2" Margin="0,10,0,0">
+            <ProgressBar x:Name="BusyBar" DockPanel.Dock="Right" Width="140" Height="4" IsIndeterminate="True" c:El.Visibility="Collapsed" VerticalAlignment="Center" Margin="12,0,0,0" />
+            <w:TextBlock x:Name="StatusLabel" Theme="{StaticResource Caption}" TextWrapping="Wrap" />
+        </w:DockPanel>
+    </w:Grid>
+</w:UserControl>

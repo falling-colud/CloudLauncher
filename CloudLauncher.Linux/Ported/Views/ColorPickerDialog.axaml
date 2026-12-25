@@ -1,0 +1,97 @@
+<!-- Ported from CloudLauncher/Views/ColorPickerDialog.xaml by tools/linux-port. Do not edit: change that file and run the tool. -->
+<w:UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" xmlns:slate="using:CloudLauncher.Controls" x:CompileBindings="False" x:Class="CloudLauncher.Views.ColorPickerDialog">
+    <slate:SlateBorder Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1" CornerRadius="12" Padding="22" Width="380">
+        <slate:SlateBorder.Effect>
+            <DropShadowDirectionEffect Color="#000000" Opacity="0.55" BlurRadius="28" ShadowDepth="6" />
+        </slate:SlateBorder.Effect>
+        <w:StackPanel>
+            <w:TextBlock x:Name="TitleLabel" Theme="{StaticResource H2}" Margin="0,0,0,14" />
+
+            
+            <w:Grid Height="170" Margin="0,0,0,14">
+                <w:Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </w:Grid.ColumnDefinitions>
+
+                <slate:SlateBorder Grid.Column="0" CornerRadius="8" ClipToBounds="True" BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1">
+                    <w:Canvas x:Name="ShadeCanvas" Background="Transparent" c:On.MouseLeftButtonDown="OnShadeDown" c:On.MouseMove="OnShadeMove" c:On.MouseLeftButtonUp="OnShadeUp" Cursor="Cross">
+                        
+                        <Rectangle x:Name="HueFill" Width="{Binding Bounds.Width, ElementName=ShadeCanvas}" Height="{Binding Bounds.Height, ElementName=ShadeCanvas}" />
+                        <Rectangle Width="{Binding Bounds.Width, ElementName=ShadeCanvas}" Height="{Binding Bounds.Height, ElementName=ShadeCanvas}" IsHitTestVisible="False">
+                            <Rectangle.Fill>
+                                <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,0%">
+                                    <GradientStop Offset="0" Color="#FFFFFFFF" />
+                                    <GradientStop Offset="1" Color="#00FFFFFF" />
+                                </LinearGradientBrush>
+                            </Rectangle.Fill>
+                        </Rectangle>
+                        <Rectangle Width="{Binding Bounds.Width, ElementName=ShadeCanvas}" Height="{Binding Bounds.Height, ElementName=ShadeCanvas}" IsHitTestVisible="False">
+                            <Rectangle.Fill>
+                                <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                                    <GradientStop Offset="0" Color="#00000000" />
+                                    <GradientStop Offset="1" Color="#FF000000" />
+                                </LinearGradientBrush>
+                            </Rectangle.Fill>
+                        </Rectangle>
+                        <Ellipse x:Name="ShadeThumb" Width="14" Height="14" IsHitTestVisible="False" Stroke="White" StrokeThickness="2" Fill="Transparent" />
+                    </w:Canvas>
+                </slate:SlateBorder>
+
+                <slate:SlateBorder Grid.Column="1" Width="26" Margin="12,0,0,0" CornerRadius="8" ClipToBounds="True" BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1">
+                    <w:Canvas x:Name="HueCanvas" Cursor="Cross" c:On.MouseLeftButtonDown="OnHueDown" c:On.MouseMove="OnHueMove" c:On.MouseLeftButtonUp="OnHueUp">
+                        <Rectangle Width="{Binding Bounds.Width, ElementName=HueCanvas}" Height="{Binding Bounds.Height, ElementName=HueCanvas}">
+                            <Rectangle.Fill>
+                                <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                                    <GradientStop Offset="0.00" Color="#FFFF0000" />
+                                    <GradientStop Offset="0.17" Color="#FFFFFF00" />
+                                    <GradientStop Offset="0.33" Color="#FF00FF00" />
+                                    <GradientStop Offset="0.50" Color="#FF00FFFF" />
+                                    <GradientStop Offset="0.67" Color="#FF0000FF" />
+                                    <GradientStop Offset="0.83" Color="#FFFF00FF" />
+                                    <GradientStop Offset="1.00" Color="#FFFF0000" />
+                                </LinearGradientBrush>
+                            </Rectangle.Fill>
+                        </Rectangle>
+                        <slate:SlateBorder x:Name="HueThumb" Width="26" Height="4" CornerRadius="2" IsHitTestVisible="False" Background="White" BorderBrush="#60000000" BorderThickness="1" />
+                    </w:Canvas>
+                </slate:SlateBorder>
+            </w:Grid>
+
+            
+            <w:Grid Margin="0,0,0,14">
+                <w:Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </w:Grid.ColumnDefinitions>
+                <slate:SlateBorder Grid.Column="0" x:Name="Preview" Width="40" Height="34" CornerRadius="7" BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1" Margin="0,0,10,0" />
+                <slate:SlateBorder Grid.Column="1" Background="{DynamicResource Surface1Brush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" MinHeight="34">
+                    <TextBox x:Name="HexBox" Background="Transparent" BorderThickness="0" VerticalAlignment="Center" Margin="11,0,10,0" FontFamily="{DynamicResource MonoFont}" c:On.TextChanged="OnHexChanged" MaxLength="7" ToolTip.Tip="Type or paste a #RRGGBB value">
+                        <TextBox.Template>
+                            <ControlTemplate TargetType="TextBox">
+                                <ScrollViewer VerticalAlignment="Center" x:Name="PART_ScrollViewer" Padding="{TemplateBinding Padding}" HorizontalScrollBarVisibility="{TemplateBinding (ScrollViewer.HorizontalScrollBarVisibility)}" VerticalScrollBarVisibility="{TemplateBinding (ScrollViewer.VerticalScrollBarVisibility)}"><c:TextLines x:Name="PART_TextPresenter" Margin="2,0" CaretIndex="{TemplateBinding CaretIndex}" SelectionStart="{TemplateBinding SelectionStart}" SelectionEnd="{TemplateBinding SelectionEnd}" TextAlignment="{TemplateBinding TextAlignment}" TextWrapping="{TemplateBinding TextWrapping}" LineHeight="{TemplateBinding LineHeight}" LetterSpacing="{TemplateBinding LetterSpacing}" PasswordChar="{TemplateBinding PasswordChar}" RevealPassword="{TemplateBinding RevealPassword}" SelectionBrush="{TemplateBinding SelectionBrush, Converter={x:Static c:Half.Text}}" SelectionForegroundBrush="{TemplateBinding SelectionForegroundBrush}" CaretBrush="{TemplateBinding CaretBrush}" Text="{TemplateBinding Text, Mode=TwoWay}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" /></ScrollViewer>
+                            </ControlTemplate>
+                        </TextBox.Template>
+                    </TextBox>
+                </slate:SlateBorder>
+            </w:Grid>
+
+            <w:TextBlock Text="PRESETS" Theme="{StaticResource Caption}" Foreground="{DynamicResource TextTertiaryBrush}" Margin="2,0,0,6" />
+            <ItemsControl x:Name="Swatches" Margin="0,0,0,16">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <w:WrapPanel />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+            </ItemsControl>
+
+            <w:Grid>
+                <Button x:Name="ClearButton" Content="No colour" Theme="{StaticResource SubtleButton}" HorizontalAlignment="Left" Padding="12,6" c:On.Click="OnClear" />
+                <w:StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Content="Cancel" Theme="{StaticResource SubtleButton}" c:On.Click="OnCancel" Margin="0,0,8,0" />
+                    <Button Content="Use colour" Theme="{StaticResource AccentButton}" c:On.Click="OnAccept" />
+                </w:StackPanel>
+            </w:Grid>
+        </w:StackPanel>
+    </slate:SlateBorder>
+</w:UserControl>

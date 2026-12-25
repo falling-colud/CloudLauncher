@@ -1,0 +1,154 @@
+<!-- Ported from CloudLauncher/Views/ModDetailView.xaml by tools/linux-port. Do not edit: change that file and run the tool. -->
+<w:Page xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" xmlns:slate="using:CloudLauncher.Controls" xmlns:anim="using:CloudLauncher.Animations" x:CompileBindings="False" x:Class="CloudLauncher.Views.ModDetailView" Title="Mod" c:On.PreviewKeyDown="OnPageKeyDown" Background="{DynamicResource PageBackgroundBrush}">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" anim:Animate.SmoothScroll="True">
+        <w:StackPanel Margin="22,16,22,28">
+
+            <slate:SlateBorder Theme="{StaticResource ElevatedCard}" Margin="0,0,0,16" Padding="20">
+                <w:DockPanel>
+                    
+                    <slate:SlateBorder x:Name="IconWell" DockPanel.Dock="Left" Width="64" Height="64" Margin="0,0,16,0" VerticalAlignment="Top" Background="{DynamicResource Surface3Brush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" ClipToBounds="True" DragDrop.AllowDrop="True" c:On.DragOver="OnIconDragOver" c:On.Drop="OnIconDrop" ToolTip.Tip="Drop a .png or .jpg here to use it as this mod's icon">
+                        <w:Grid>
+                            <w:TextBlock x:Name="IconFallback" Theme="{StaticResource H1}" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource TextTertiaryBrush}" />
+                            <w:Image x:Name="IconImage" Stretch="UniformToFill" />
+                        </w:Grid>
+                    </slate:SlateBorder>
+
+                    <w:StackPanel>
+                        <w:DockPanel Margin="0,0,0,8">
+                            <w:StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="12,0,0,0" VerticalAlignment="Center">
+                                <slate:SlateBorder Theme="{StaticResource Pill}" Background="{DynamicResource Surface4Brush}" VerticalAlignment="Center">
+                                    <w:TextBlock x:Name="VisibilityLabel" Theme="{StaticResource PillText}" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                </slate:SlateBorder>
+                                
+                                <Button x:Name="LeaveButton" Content="Leave..." c:On.Click="OnLeave" Theme="{StaticResource SubtleButton}" c:El.Visibility="Collapsed" Margin="10,0,0,0" Padding="12,5" MinWidth="0" MinHeight="0" ToolTip.ShowOnDisabled="True" />
+                                <Button x:Name="DeleteModButton" Content="Delete mod..." Theme="{StaticResource DangerButton}" c:On.Click="OnDeleteMod" Margin="10,0,0,0" Padding="12,5" MinWidth="0" MinHeight="0" ToolTip.ShowOnDisabled="True" ToolTip.Tip="Permanently delete this mod and every version uploaded to it" />
+                            </w:StackPanel>
+                            <w:TextBlock x:Name="ModNameLabel" Theme="{StaticResource H2}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                        </w:DockPanel>
+                        <w:TextBlock x:Name="MetaLabel" Theme="{StaticResource Muted}" />
+                        <w:TextBlock x:Name="SlugLabel" Theme="{StaticResource Caption}" Margin="0,2,0,0" Foreground="{DynamicResource TextTertiaryBrush}" ToolTip.Tip="The mod's stable identifier on this server" />
+
+                        
+                        <w:StackPanel x:Name="IconActions" Orientation="Horizontal" Margin="0,10,0,0" HorizontalAlignment="Right" c:El.Visibility="Collapsed">
+                            <Button x:Name="ChangeIconButton" Content="Change icon..." c:On.Click="OnChangeIcon" Padding="12,4" MinWidth="0" MinHeight="0" FontSize="11" ToolTip.Tip="Pick a .png or .jpg, up to 1 MB" />
+                            <Button x:Name="RemoveIconButton" Content="Remove" c:On.Click="OnRemoveIcon" Theme="{StaticResource SubtleButton}" Margin="8,0,0,0" Padding="12,4" MinWidth="0" MinHeight="0" FontSize="11" ToolTip.Tip="Go back to the letter tile" />
+                        </w:StackPanel>
+                    </w:StackPanel>
+                </w:DockPanel>
+            </slate:SlateBorder>
+
+            
+            <slate:SlateBorder Theme="{StaticResource Card}" Margin="0,0,0,12">
+                <w:StackPanel>
+                    <w:TextBlock Theme="{StaticResource H3}" Text="Overview" Margin="0,0,0,8" />
+
+                    <w:TextBlock Theme="{StaticResource Caption}" Text="Name" />
+                    <TextBox x:Name="NameBox" Margin="0,4,0,12" MaxLength="128" c:On.TextChanged="OnFieldChanged" ToolTip.Tip="The name shown wherever this mod is listed" />
+
+                    <w:TextBlock Theme="{StaticResource Caption}" Text="Summary" />
+                    <TextBox x:Name="SummaryBox" Margin="0,4,0,12" MaxLength="512" c:On.TextChanged="OnFieldChanged" />
+
+                    <w:TextBlock Theme="{StaticResource Caption}" Text="Description" />
+                    <TextBox x:Name="DescriptionBox" Margin="0,4,0,12" AcceptsReturn="True" TextWrapping="Wrap" ScrollViewer.VerticalScrollBarVisibility="Auto" MinHeight="90" MaxHeight="220" MaxLength="4096" c:On.TextChanged="OnFieldChanged" />
+
+                    <w:TextBlock Theme="{StaticResource Caption}" Text="Visibility" />
+                    <ComboBox x:Name="VisibilityBox" Margin="0,4,0,12" c:On.SelectionChanged="OnFieldSelectionChanged">
+                        <ComboBoxItem Content="Private" />
+                        <ComboBoxItem Content="Team" />
+                        <ComboBoxItem Content="Public" />
+                    </ComboBox>
+
+                    <slate:SlateBorder Background="{DynamicResource Surface1Brush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,2,0,12">
+                        <w:StackPanel>
+                            <w:TextBlock Theme="{StaticResource Caption}" Text="Compatibility" FontWeight="SemiBold" />
+                            <w:TextBlock Theme="{StaticResource Caption}" Margin="0,2,0,8" Foreground="{DynamicResource TextTertiaryBrush}" TextWrapping="Wrap" Text="What this mod advertises overall. An instance can only install it when both lines match, and an uploaded version can narrow it further." />
+
+                            <w:TextBlock Theme="{StaticResource Caption}" Text="Minecraft versions" />
+                            <TextBox x:Name="McVersionsBox" Margin="0,4,0,10" MaxLength="256" c:On.TextChanged="OnFieldChanged" ToolTip.Tip="Comma-separated, e.g. 1.20.1, 1.21.1" />
+
+                            <w:TextBlock Theme="{StaticResource Caption}" Text="Loaders" />
+                            <w:StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                <CheckBox x:Name="LoaderFabric" Content="fabric" Margin="0,0,12,0" c:On.Checked="OnFieldChecked" c:On.Unchecked="OnFieldChecked" />
+                                <CheckBox x:Name="LoaderForge" Content="forge" Margin="0,0,12,0" c:On.Checked="OnFieldChecked" c:On.Unchecked="OnFieldChecked" />
+                                <CheckBox x:Name="LoaderNeoForge" Content="neoforge" Margin="0,0,12,0" c:On.Checked="OnFieldChecked" c:On.Unchecked="OnFieldChecked" />
+                                <CheckBox x:Name="LoaderQuilt" Content="quilt" c:On.Checked="OnFieldChecked" c:On.Unchecked="OnFieldChecked" />
+                            </w:StackPanel>
+                        </w:StackPanel>
+                    </slate:SlateBorder>
+
+                    <w:DockPanel>
+                        <Button x:Name="SaveButton" DockPanel.Dock="Right" Content="Save" Theme="{StaticResource AccentButton}" c:On.Click="OnSave" Padding="14,5" IsEnabled="False" ToolTip.Tip="Save changes (Ctrl+S)" />
+                        <Button x:Name="PermissionsButton" DockPanel.Dock="Right" Content="Manage collaborators..." c:On.Click="OnEditPermissions" Margin="0,0,8,0" Padding="14,5" ToolTip.ShowOnDisabled="True" />
+                        <w:TextBlock x:Name="SaveStatus" Theme="{StaticResource Caption}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                    </w:DockPanel>
+                </w:StackPanel>
+            </slate:SlateBorder>
+
+            
+            <slate:SlateBorder Theme="{StaticResource Card}" Margin="0,0,0,12">
+                <w:StackPanel>
+                    <w:DockPanel Margin="0,0,0,8">
+                        <Button x:Name="UploadVersionButton" DockPanel.Dock="Right" Content="Upload version" Theme="{StaticResource AccentButton}" c:On.Click="OnUploadVersion" Padding="14,5" ToolTip.ShowOnDisabled="True" ToolTip.Tip="Publish a new jar with its own changelog, channel and compatibility" />
+                        <w:TextBlock x:Name="VersionsHeader" Theme="{StaticResource H3}" Text="Versions" VerticalAlignment="Center" />
+                    </w:DockPanel>
+                    <ItemsControl x:Name="VersionsList" anim:Animate.EntranceStagger="True">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <w:Border Padding="10" Margin="0,0,0,1" Background="{c:Res Surface1Brush}" BorderBrush="{c:Res BorderSubtleBrush}" BorderThickness="0,0,0,1">
+                                    <w:Border.ContextMenu>
+                                        <w:ContextMenu>
+                                            <MenuItem Header="View changelog" c:On.Click="OnCtxViewChangelog" />
+                                            <MenuItem Header="Install to instance..." c:On.Click="OnCtxInstallVersion" IsEnabled="{Binding CanDownload}" />
+                                            <MenuItem Header="Save as..." c:On.Click="OnCtxSaveVersionAs" IsEnabled="{Binding CanDownload}" />
+                                            <Separator />
+                                            <MenuItem Header="Copy version string" c:On.Click="OnCtxCopyVersionString" />
+                                            <MenuItem Header="Copy SHA-256" c:On.Click="OnCtxCopyHash" />
+                                            
+                                            <Separator c:El.Visibility="{Binding ManageActionVisibility}" />
+                                            <MenuItem Header="Edit details..." c:On.Click="OnCtxEditVersion" c:El.Visibility="{Binding EditActionVisibility}" ToolTip.Tip="Correct the version string, channel, changelog or compatibility - the file stays as it is" />
+                                            <MenuItem Header="Delete version..." c:On.Click="OnCtxDeleteVersion" c:El.Visibility="{Binding DeleteActionVisibility}" />
+                                        </w:ContextMenu>
+                                    </w:Border.ContextMenu>
+                                    <w:StackPanel>
+                                        <w:Grid>
+                                            <w:Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </w:Grid.ColumnDefinitions>
+                                            <w:StackPanel Grid.Column="0" Margin="0,0,10,0">
+                                                <w:TextBlock Text="{Binding VersionString}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                                <w:TextBlock Text="{Binding MetaLabel}" Theme="{StaticResource Caption}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis" />
+                                            </w:StackPanel>
+                                            <slate:SlateBorder Grid.Column="1" Theme="{StaticResource Pill}" Background="{c:Res Surface4Brush}" Margin="0,0,8,0" VerticalAlignment="Center">
+                                                <w:TextBlock Text="{Binding ReleaseChannel}" Theme="{StaticResource PillText}" Foreground="{c:Res TextSecondaryBrush}" />
+                                            </slate:SlateBorder>
+                                            <Button Grid.Column="2" Theme="{StaticResource IconButton}" Content="{Binding ExpandGlyph}" FontFamily="{c:Res IconFont}" FontSize="11" c:On.Click="OnToggleChangelog" Tag="{Binding}" Margin="0,0,4,0" VerticalAlignment="Center" ToolTip.Tip="Show the changelog for this version" />
+                                            <Button Grid.Column="3" Content="Install" Theme="{StaticResource AccentButton}" c:On.Click="OnInstallVersion" Tag="{Binding}" Padding="10,4" MinWidth="0" MinHeight="0" FontSize="11" Margin="0,0,4,0" VerticalAlignment="Center" IsEnabled="{Binding CanDownload}" ToolTip.Tip="{Binding DownloadHint}" ToolTip.ShowOnDisabled="True" />
+                                            
+                                            <Button Grid.Column="4" Theme="{StaticResource IconButton}" Content="" FontFamily="{c:Res IconFont}" FontSize="13" c:On.Click="OnVersionOptions" Tag="{Binding}" c:On.MouseRightButtonUp="OnVersionOptionsRightClick" VerticalAlignment="Center" ToolTip.Tip="More actions" />
+                                        </w:Grid>
+                                        <slate:SlateBorder Margin="0,8,0,2" Padding="10" Background="{c:Res Surface0Brush}" BorderBrush="{c:Res BorderSubtleBrush}" BorderThickness="1" CornerRadius="6" c:El.Visibility="{Binding ChangelogVisibility}">
+                                            <w:TextBlock Text="{Binding Changelog}" TextWrapping="Wrap" Theme="{StaticResource Caption}" Foreground="{c:Res TextSecondaryBrush}" />
+                                        </slate:SlateBorder>
+                                    </w:StackPanel>
+                                </w:Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <w:StackPanel x:Name="VersionsEmpty" Margin="0,10,0,0" c:El.Visibility="Collapsed">
+                        <w:TextBlock Theme="{StaticResource Muted}" Text="No versions uploaded yet." />
+                        <w:TextBlock x:Name="VersionsEmptyHint" Theme="{StaticResource Caption}" Margin="0,4,0,0" TextWrapping="Wrap" Text="Until a jar is uploaded this mod cannot be installed anywhere - Upload version publishes the first one." />
+                    </w:StackPanel>
+                </w:StackPanel>
+            </slate:SlateBorder>
+
+            <w:DockPanel Margin="0,4,0,0">
+                <ProgressBar x:Name="BusyBar" DockPanel.Dock="Bottom" Height="3" Margin="0,6,0,0" c:El.Visibility="Collapsed" IsIndeterminate="True" />
+                <w:TextBlock x:Name="StatusLabel" Theme="{StaticResource Caption}" TextWrapping="Wrap" Foreground="{DynamicResource DangerBrush}" />
+            </w:DockPanel>
+        </w:StackPanel>
+    </ScrollViewer>
+</w:Page>

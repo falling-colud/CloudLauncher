@@ -20,6 +20,8 @@ Microsoft sign-in: the launcher shows a code; open microsoft.com/link in any bro
 computer or your phone, and enter it.
 
 The launcher keeps itself up to date (Settings > Check for Updates), and checks the signature of
-every update before installing it.
+every update before installing it. If its window ever does not open, this gets the newest version:
+
+    ./cloudlauncher --update
 
 https://cloudlauncher.co

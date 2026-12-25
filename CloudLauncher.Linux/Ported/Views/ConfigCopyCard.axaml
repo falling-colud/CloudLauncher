@@ -1,0 +1,66 @@
+<!-- Ported from CloudLauncher/Views/ConfigCopyCard.xaml by tools/linux-port. Do not edit: change that file and run the tool. -->
+<w:UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" xmlns:slate="using:CloudLauncher.Controls" xmlns:anim="using:CloudLauncher.Animations" x:CompileBindings="False" x:Class="CloudLauncher.Views.ConfigCopyCard">
+    
+    <slate:SlateBorder x:Name="CardRoot" Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1" CornerRadius="12" Padding="22" Width="640" Height="580">
+        <slate:SlateBorder.Effect>
+            <DropShadowDirectionEffect Color="#000000" Opacity="0.55" BlurRadius="28" ShadowDepth="6" />
+        </slate:SlateBorder.Effect>
+        <w:DockPanel>
+            <w:StackPanel DockPanel.Dock="Top">
+                <w:TextBlock x:Name="TitleLabel" Theme="{StaticResource H2}" TextTrimming="CharacterEllipsis" />
+                <w:TextBlock x:Name="SubLabel" Theme="{StaticResource Muted}" Margin="0,2,0,0" TextWrapping="Wrap" />
+            </w:StackPanel>
+
+            <w:Grid DockPanel.Dock="Top" Margin="0,14,0,8">
+                <w:TextBlock x:Name="CountLabel" Theme="{StaticResource Caption}" VerticalAlignment="Center" />
+                <w:StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Content="Select all" Theme="{StaticResource LinkButton}" FontSize="11" c:On.Click="OnSelectAll" Margin="0,0,10,0" />
+                    <Button Content="None" Theme="{StaticResource LinkButton}" FontSize="11" c:On.Click="OnSelectNone" />
+                </w:StackPanel>
+            </w:Grid>
+
+            <w:Grid DockPanel.Dock="Bottom" Margin="0,14,0,0">
+                <w:TextBlock x:Name="FooterNote" Theme="{StaticResource Caption}" VerticalAlignment="Center" Foreground="{DynamicResource TextTertiaryBrush}" TextWrapping="Wrap" Margin="0,0,250,0" />
+                <w:StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Content="Cancel" Theme="{StaticResource SubtleButton}" c:On.Click="OnCancel" Margin="0,0,8,0" Padding="14,5" />
+                    <Button x:Name="CopyButton" Content="Copy" Theme="{StaticResource AccentButton}" c:On.Click="OnCopy" Padding="16,5" IsEnabled="False" />
+                </w:StackPanel>
+            </w:Grid>
+
+            <slate:SlateBorder CornerRadius="8" Background="{DynamicResource Surface1Brush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" Padding="6">
+                <w:Grid>
+                    <ItemsControl x:Name="TargetList" anim:Animate.EntranceStagger="True">
+                        <ItemsControl.Template>
+                            <ControlTemplate TargetType="ItemsControl">
+                                <ScrollViewer VerticalScrollBarVisibility="Auto" anim:Animate.SmoothScroll="True">
+                                    <ItemsPresenter x:Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}" />
+                                </ScrollViewer>
+                            </ControlTemplate>
+                        </ItemsControl.Template>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <slate:SlateBorder Padding="12,9" Margin="3,3" CornerRadius="8" Background="{c:Res Surface2Brush}" BorderBrush="{c:Res BorderSubtleBrush}" BorderThickness="1">
+                                    <w:DockPanel>
+                                        <CheckBox DockPanel.Dock="Right" VerticalAlignment="Center" Margin="10,0,2,0" IsChecked="{Binding IsChecked, Mode=TwoWay}" c:On.Checked="OnTargetToggled" c:On.Unchecked="OnTargetToggled" ToolTip.Tip="Copy into this instance" />
+                                        <slate:SlateBorder DockPanel.Dock="Right" Theme="{StaticResource Pill}" VerticalAlignment="Center" Margin="8,0,0,0" Background="{c:Res WarningBrush}" c:El.Visibility="{Binding SharedVisibility}" ToolTip.Tip="{Binding SharedHint}">
+                                            <w:TextBlock Text="SHARED" Theme="{StaticResource PillText}" Foreground="White" />
+                                        </slate:SlateBorder>
+                                        <w:StackPanel VerticalAlignment="Center">
+                                            <w:TextBlock Text="{Binding PackName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                            <w:TextBlock Text="{Binding MetaLabel}" Theme="{StaticResource Caption}" TextWrapping="Wrap" />
+                                        </w:StackPanel>
+                                    </w:DockPanel>
+                                </slate:SlateBorder>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <w:StackPanel x:Name="BusyState" HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <ProgressBar Width="160" Height="4" IsIndeterminate="True" />
+                        <w:TextBlock Theme="{StaticResource Caption}" Margin="0,10,0,0" HorizontalAlignment="Center" Text="Checking what each instance already has..." />
+                    </w:StackPanel>
+                </w:Grid>
+            </slate:SlateBorder>
+        </w:DockPanel>
+    </slate:SlateBorder>
+</w:UserControl>

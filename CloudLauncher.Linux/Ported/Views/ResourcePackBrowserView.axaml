@@ -1,0 +1,275 @@
+<!-- Ported from CloudLauncher/Views/ResourcePackBrowserView.xaml by tools/linux-port. Do not edit: change that file and run the tool. -->
+<w:Page xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" xmlns:slate="using:CloudLauncher.Controls" xmlns:views="using:CloudLauncher.Views" x:CompileBindings="False" x:Class="CloudLauncher.Views.ResourcePackBrowserView" Title="Resource pack browser" Background="{DynamicResource PageBackgroundBrush}">
+    <w:Grid>
+        <w:Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </w:Grid.RowDefinitions>
+
+        <w:Grid Grid.Row="0" Margin="22,18,22,12">
+            <w:StackPanel>
+                <w:TextBlock Theme="{StaticResource H2}" Text="Download a resource pack" />
+                <w:TextBlock Theme="{StaticResource Muted}" Text="Browse texture packs from CurseForge, Modrinth, and CloudLauncher. A download asks which instances should get it - tick as many as you like, or none and the launcher keeps it for later." />
+            </w:StackPanel>
+        </w:Grid>
+
+        <w:Grid Grid.Row="1" Margin="22,0,22,12">
+            <w:Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </w:Grid.ColumnDefinitions>
+            <slate:SlateBorder Grid.Column="0" Background="{DynamicResource Surface1Brush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="8,2" MinHeight="34">
+                <w:DockPanel>
+                    <w:TextBlock DockPanel.Dock="Left" Text="" FontFamily="{DynamicResource IconFont}" FontSize="13" VerticalAlignment="Center" Margin="2,0,8,0" Foreground="{DynamicResource TextTertiaryBrush}" />
+                    <views:SearchClearButton DockPanel.Dock="Right" Target="{Binding ElementName=SearchBox}" Cleared="OnSearchCleared" />
+                    <TextBox x:Name="SearchBox" BorderThickness="0" Background="Transparent" VerticalAlignment="Center" c:On.KeyDown="OnSearchKeyDown" c:On.TextChanged="OnSearchTextChanged" ToolTip.Tip="Search resource packs" />
+                </w:DockPanel>
+            </slate:SlateBorder>
+            <w:StackPanel Grid.Column="1" Orientation="Horizontal">
+                <ComboBox x:Name="SortBox" Width="130" Margin="6,0,0,0" c:On.SelectionChanged="OnSortChanged" ToolTip.Tip="Result order" SelectedIndex="0">
+                    <ComboBoxItem Content="Relevance" />
+                    <ComboBoxItem Content="Latest" />
+                    <ComboBoxItem Content="Downloads" />
+                </ComboBox>
+                <Button Theme="{StaticResource IconButton}" Margin="6,0,0,0" Padding="8,5" Content="" FontFamily="{DynamicResource IconFont}" FontSize="13" ToolTip.Tip="Filters" c:On.Click="OnFiltersClick" />
+                <Button Theme="{StaticResource IconButton}" Margin="4,0,0,0" Padding="8,5" Content="" FontFamily="{DynamicResource IconFont}" FontSize="13" ToolTip.Tip="Refresh (F5)" c:On.Click="OnRefresh" />
+            </w:StackPanel>
+            <wp:Popup x:Name="FiltersPopup" PlacementTarget="{Binding ElementName=SearchBox}" Placement="Top" StaysOpen="False" HorizontalOffset="0" VerticalOffset="-8">
+                <slate:SlateBorder Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="14" MinWidth="240">
+                    <w:StackPanel>
+                        <w:TextBlock Theme="{StaticResource H3}" Text="Filters" Margin="0,0,0,10" />
+                        
+                        <w:StackPanel x:Name="CategoryFilterPanel" c:El.Visibility="Collapsed">
+                            <w:Grid Margin="0,0,0,4">
+                                <w:TextBlock Theme="{StaticResource Caption}">
+                                    <Run Text="Categories" /><Run x:Name="CategorySourceLabel" Foreground="{DynamicResource TextTertiaryBrush}" />
+                                </w:TextBlock>
+                                <Button Content="Clear" HorizontalAlignment="Right" Theme="{StaticResource LinkButton}" FontSize="11" c:On.Click="OnClearCategories" />
+                            </w:Grid>
+                            <slate:SlateBorder Background="{DynamicResource Surface1Brush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" MaxHeight="168" Margin="0,0,0,10">
+                                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="8,6">
+                                    <ItemsControl x:Name="FilterCategoryList">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <CheckBox Content="{Binding Label}" Margin="0,3" IsChecked="{Binding IsChecked, Mode=TwoWay}" />
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </ScrollViewer>
+                            </slate:SlateBorder>
+                        </w:StackPanel>
+                        <w:TextBlock Theme="{StaticResource Caption}" Text="Minecraft version" />
+                        <TextBox x:Name="FilterMcBox" Margin="0,4,0,10" ToolTip.Tip="e.g. 1.20.1 - leave empty for any" />
+                        <w:StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                            <Button Content="Apply" Theme="{StaticResource AccentButton}" c:On.Click="OnApplyFilters" Padding="14,5" />
+                        </w:StackPanel>
+                    </w:StackPanel>
+                </slate:SlateBorder>
+            </wp:Popup>
+        </w:Grid>
+
+        <ScrollViewer Grid.Row="2" Margin="22,0,22,12" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+            <ItemsControl x:Name="SourceStrip">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <w:StackPanel Orientation="Horizontal" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <slate:SlateBorder Padding="0" Margin="0,2,8,2" Cursor="{Binding CursorHint}" Background="{Binding Background}" BorderBrush="{Binding BorderColor}" BorderThickness="1" CornerRadius="14" c:On.MouseLeftButtonUp="OnSourceChipClick" c:El.Visibility="{Binding ChipVisibility}">
+                            <w:StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <w:TextBlock Text="{Binding Label}" Margin="12,0,12,0" Padding="0,5,0,5" VerticalAlignment="Center" Foreground="{Binding Foreground}" FontWeight="{Binding FontWeight}" />
+                            </w:StackPanel>
+                        </slate:SlateBorder>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+
+        <w:Grid Grid.Row="3" Margin="22,0,22,8">
+            <w:Grid.ColumnDefinitions>
+                <ColumnDefinition Width="5*" />
+                <ColumnDefinition Width="14" />
+                <ColumnDefinition Width="4*" />
+            </w:Grid.ColumnDefinitions>
+
+            <slate:SlateBorder Grid.Column="0" Background="{DynamicResource Surface1Brush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8">
+                <w:Grid>
+                    <ListBox x:Name="ResultsList" c:On.SelectionChanged="OnResultSelected" c:On.MouseDoubleClick="OnResultDoubleClick" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled" c:On.ScrollChanged="OnResultsScroll">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <w:Border Padding="10" Background="Transparent">
+                                    <w:Grid>
+                                        <w:Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="56" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </w:Grid.ColumnDefinitions>
+                                        <slate:SlateBorder Grid.Column="0" Width="44" Height="44" Background="{c:Res Surface3Brush}" BorderBrush="{c:Res BorderBrush}" BorderThickness="1" CornerRadius="8" ClipToBounds="True" VerticalAlignment="Top">
+                                            <w:Grid>
+                                                <w:TextBlock Text="{Binding Initial}" Theme="{StaticResource H3}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                
+                                                <w:Image views:IconLoader.Url="{Binding IconUrl}" views:IconLoader.DecodeWidth="44" Stretch="Uniform" />
+                                            </w:Grid>
+                                        </slate:SlateBorder>
+                                        <w:StackPanel Grid.Column="1" Margin="0,0,12,0">
+                                            <w:DockPanel>
+                                                <slate:SlateBorder DockPanel.Dock="Right" Theme="{StaticResource Pill}" Background="{Binding SourceBadgeBackground}" Margin="6,0,0,0">
+                                                    <w:TextBlock Text="{Binding SourceBadge}" Theme="{StaticResource PillText}" Foreground="{Binding SourceBadgeForeground}" />
+                                                </slate:SlateBorder>
+                                                <w:TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="13" TextTrimming="CharacterEllipsis" Foreground="{c:Res TextPrimaryBrush}" />
+                                            </w:DockPanel>
+                                            <w:TextBlock Text="{Binding Subtitle}" Theme="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0" MaxHeight="36" TextTrimming="CharacterEllipsis" />
+                                            <w:TextBlock Text="{Binding MetaLabel}" Theme="{StaticResource Caption}" Margin="0,4,0,0" Foreground="{c:Res TextTertiaryBrush}" />
+                                        </w:StackPanel>
+                                        
+                                        <Button Grid.Column="2" Content="{Binding DownloadLabel}" c:On.Click="OnDownloadRow" Tag="{Binding}" Padding="12,5" MinHeight="30" MinWidth="0" VerticalAlignment="Center" IsEnabled="{Binding CanDownload}" ToolTip.ShowOnDisabled="True" ToolTip.Tip="{Binding DownloadTooltip}">
+                                            <Button.Theme><ControlTheme TargetType="Button" BasedOn="{StaticResource AccentButton}">
+<Setter Property="c:Dt.B0" Value="{Binding IsInstalled}" />
+<Setter Property="c:Dt.V0" Value="True" />
+<Style Selector="^:d0"><Setter Property="Background" Value="{DynamicResource Surface3Brush}" /><Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" /></Style>
+</ControlTheme></Button.Theme>
+                                        </Button>
+                                    </w:Grid>
+                                </w:Border>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+
+                    <w:StackPanel x:Name="EmptyState" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,80,0,0" c:El.Visibility="Collapsed">
+                        <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="40" HorizontalAlignment="Center" Foreground="{DynamicResource TextTertiaryBrush}" />
+                        <w:TextBlock x:Name="EmptyTitle" Theme="{StaticResource H3}" Text="Nothing found" HorizontalAlignment="Center" Margin="0,10,0,4" />
+                        <w:TextBlock x:Name="EmptyDetail" Theme="{StaticResource Muted}" HorizontalAlignment="Center" TextWrapping="Wrap" MaxWidth="320" TextAlignment="Center" Text="Try a different search or pick another source." />
+                    </w:StackPanel>
+                </w:Grid>
+            </slate:SlateBorder>
+
+            <w:Border Grid.Column="1" Width="1" Background="{DynamicResource BorderSubtleBrush}" HorizontalAlignment="Center" />
+
+            <slate:SlateBorder Grid.Column="2" Background="{DynamicResource Surface1Brush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="18">
+                <w:Grid>
+                    <w:TextBlock x:Name="DetailPlaceholder" Text="Pick a listing to browse overview, screenshots and versions, and download one into as many instances as you want." Theme="{StaticResource Muted}" TextWrapping="Wrap" HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center" MaxWidth="420" />
+
+                    <w:Grid x:Name="DetailPanel" c:El.Visibility="Collapsed">
+                        <w:Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </w:Grid.RowDefinitions>
+
+                        <w:Grid Grid.Row="0" Margin="0,0,0,12">
+                            <w:Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="56" />
+                                <ColumnDefinition Width="*" />
+                            </w:Grid.ColumnDefinitions>
+                            <w:Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </w:Grid.RowDefinitions>
+                            <slate:SlateBorder Grid.Column="0" Width="44" Height="44" Background="{DynamicResource Surface3Brush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" ClipToBounds="True" VerticalAlignment="Top">
+                                <w:Grid>
+                                    <w:TextBlock x:Name="SelectedIconFallback" Theme="{StaticResource H3}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    <w:Image x:Name="SelectedIconImage" Stretch="UniformToFill" />
+                                </w:Grid>
+                            </slate:SlateBorder>
+                            <w:StackPanel Grid.Column="1">
+                                
+                                <w:TextBlock x:Name="WorldNameLabel" Theme="{StaticResource H2}" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxHeight="54" />
+                                <w:TextBlock x:Name="WorldMetaLabel" Theme="{StaticResource Muted}" Margin="0,2,0,0" TextWrapping="Wrap" />
+                            </w:StackPanel>
+
+                            
+                            <w:WrapPanel Grid.Row="1" Grid.ColumnSpan="2" HorizontalAlignment="Right" Margin="0,10,0,0">
+                                <Button x:Name="OpenProjectButton" Content="Open page" c:On.Click="OnOpenSelectedProject" Padding="10,4" MinWidth="0" MinHeight="0" />
+                                <Button x:Name="DownloadSelectedButton" Content="Download" Theme="{StaticResource AccentButton}" c:On.Click="OnDownloadSelectedWorld" ToolTip.ShowOnDisabled="True" Padding="10,4" MinWidth="0" MinHeight="0" />
+                            </w:WrapPanel>
+                        </w:Grid>
+
+                        <TabControl Grid.Row="1" x:Name="PackTabs">
+                            <TabItem Header="Overview">
+                                <slate:SlateBorder CornerRadius="8" ClipToBounds="True" Margin="0,12,0,0" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
+                                    <w:Border x:Name="OverviewHost" ClipToBounds="True" Background="{DynamicResource Surface0Brush}">
+                                        <views:RichDescriptionView x:Name="OverviewBrowser" />
+                                    </w:Border>
+                                </slate:SlateBorder>
+                            </TabItem>
+
+                            <TabItem Header="Screenshots">
+                                <w:Grid Margin="0,12,0,0">
+                                    <w:TextBlock x:Name="ScreenshotsEmptyText" Theme="{StaticResource Muted}" Text="No screenshots are available for this world." HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" />
+                                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                        <ItemsControl x:Name="ScreenshotList">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <w:WrapPanel />
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <slate:SlateBorder Width="210" Margin="0,0,10,10" Theme="{StaticResource Card}" Padding="8" Cursor="Hand" ToolTip.Tip="Open screenshot" c:On.MouseLeftButtonUp="OnOpenScreenshot">
+                                                        <w:StackPanel>
+                                                            <slate:SlateBorder Height="112" Background="{c:Res Surface0Brush}" BorderBrush="{c:Res BorderBrush}" BorderThickness="1" CornerRadius="6" ClipToBounds="True">
+                                                                <w:Image Source="{Binding ImageUrl, Converter={x:Static wmi:AnyPicture.Instance}}" Stretch="UniformToFill" />
+                                                            </slate:SlateBorder>
+                                                            <w:TextBlock Text="{Binding Title}" Theme="{StaticResource Caption}" Margin="0,6,0,0" TextWrapping="Wrap" />
+                                                        </w:StackPanel>
+                                                    </slate:SlateBorder>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </ScrollViewer>
+                                </w:Grid>
+                            </TabItem>
+
+                            <TabItem Header="Links">
+                                <w:StackPanel Margin="0,14,0,0">
+                                    <w:TextBlock Text="Project links" Theme="{StaticResource H3}" Margin="0,0,0,8" />
+                                    <w:WrapPanel Margin="0,2,0,0">
+                                        <Button x:Name="ProjectPageButton" Content="Project page" c:On.Click="OnOpenLink" Margin="0,0,14,12" Padding="18,8" />
+                                        <Button x:Name="IssuesButton" Content="Issues" c:On.Click="OnOpenLink" Margin="0,0,14,12" Padding="18,8" />
+                                        <Button x:Name="SourceButton" Content="Source" c:On.Click="OnOpenLink" Margin="0,0,14,12" Padding="18,8" />
+                                        <Button x:Name="WikiButton" Content="Wiki" c:On.Click="OnOpenLink" Margin="0,0,14,12" Padding="18,8" />
+                                    </w:WrapPanel>
+                                    <w:TextBlock x:Name="LinksEmptyText" Theme="{StaticResource Muted}" Text="This project did not expose extra links for this provider." TextWrapping="Wrap" Margin="0,4,0,0" />
+                                </w:StackPanel>
+                            </TabItem>
+
+                            <TabItem Header="Versions">
+                                <slate:SlateBorder Background="{DynamicResource Surface0Brush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Margin="0,12,0,0">
+                                    <w:DataGrid x:Name="VersionsGrid" AutoGenerateColumns="False" CanUserAddRows="False" HeadersVisibility="Column" RowHeaderWidth="0" SelectionMode="Single" IsReadOnly="True" Background="Transparent" BorderThickness="0">
+                                        <w:DataGrid.Columns>
+                                            <w:DataGridTextColumn Header="Version" Binding="{Binding VersionNumber}" Width="*" />
+                                            <w:DataGridTextColumn Header="MC" Binding="{Binding McVersion}" Width="110" />
+                                            <w:DataGridTextColumn Header="Date" Binding="{Binding DateLabel}" Width="96" />
+                                            <w:DataGridTextColumn Header="Size" Binding="{Binding SizeLabel}" Width="74" />
+                                            <w:DataGridTemplateColumn Width="96">
+                                                <w:DataGridTemplateColumn.CellTemplate>
+                                                    <DataTemplate>
+                                                        <Button Content="Download" Theme="{StaticResource AccentButton}" Padding="6,2" MinWidth="0" MinHeight="0" FontSize="11" IsEnabled="{Binding CanDownload}" ToolTip.Tip="{Binding DownloadHint}" ToolTip.ShowOnDisabled="True" c:On.Click="OnDownloadVersion" />
+                                                    </DataTemplate>
+                                                </w:DataGridTemplateColumn.CellTemplate>
+                                            </w:DataGridTemplateColumn>
+                                        </w:DataGrid.Columns>
+                                    </w:DataGrid>
+                                </slate:SlateBorder>
+                            </TabItem>
+                        </TabControl>
+
+                        <w:TextBlock Grid.Row="2" x:Name="DownloadStatus" Theme="{StaticResource Caption}" Margin="0,14,0,0" VerticalAlignment="Center" TextWrapping="Wrap" />
+                    </w:Grid>
+                </w:Grid>
+            </slate:SlateBorder>
+        </w:Grid>
+
+        <w:Border Grid.Row="4" Background="{DynamicResource Surface1Brush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Padding="22,8">
+            <w:DockPanel>
+                <w:TextBlock x:Name="StatusLabel" Theme="{StaticResource Caption}" VerticalAlignment="Center" Foreground="{DynamicResource DangerBrush}" />
+                <w:TextBlock x:Name="CountLabel" DockPanel.Dock="Right" Theme="{StaticResource Caption}" VerticalAlignment="Center" />
+            </w:DockPanel>
+        </w:Border>
+    </w:Grid>
+</w:Page>

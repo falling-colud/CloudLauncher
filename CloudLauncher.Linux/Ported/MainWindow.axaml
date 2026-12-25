@@ -1,0 +1,326 @@
+<!-- Ported from CloudLauncher/MainWindow.xaml by tools/linux-port. Do not edit: change that file and run the tool. -->
+<ww:Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" xmlns:shell="using:System.Windows.Shell" xmlns:anim="using:CloudLauncher.Animations" xmlns:views="using:CloudLauncher.Views" xmlns:svc="using:CloudLauncher.Services" xmlns:slate="using:CloudLauncher.Controls" x:CompileBindings="False" x:Class="CloudLauncher.MainWindow" Title="CloudLauncher" Height="720" Width="1180" MinWidth="780" MinHeight="500" WindowStartupLocation="CenterScreen" Background="{DynamicResource Surface0Brush}" Foreground="{DynamicResource TextPrimaryBrush}" WindowStyle="None" AllowsTransparency="False">
+
+    <shell:WindowChrome.WindowChrome>
+        <shell:WindowChrome CaptionHeight="40" ResizeBorderThickness="6" UseAeroCaptionButtons="False" CornerRadius="0" GlassFrameThickness="0" />
+    </shell:WindowChrome.WindowChrome>
+
+    <ww:Window.Resources>
+        <ControlTheme x:Key="SidebarHeader" TargetType="TextBlock">
+<Setter Property="Foreground" Value="{DynamicResource TextTertiaryBrush}" />
+<Setter Property="FontSize" Value="10" />
+<Setter Property="FontWeight" Value="SemiBold" />
+<Setter Property="VerticalAlignment" Value="Center" />
+</ControlTheme>
+        
+        <ControlTheme x:Key="NavIcon" TargetType="TextBlock">
+<Setter Property="FontFamily" Value="{DynamicResource IconFont}" />
+<Setter Property="FontSize" Value="{DynamicResource NavIconSize}" />
+<Setter Property="HorizontalAlignment" Value="Center" />
+<Setter Property="VerticalAlignment" Value="Center" />
+<Setter Property="c:Dt.B0" Value="{Binding IsChecked, RelativeSource={RelativeSource AncestorType=ToggleButton}}" />
+<Setter Property="c:Dt.V0" Value="True" />
+<Setter Property="c:Dt.B1" Value="{Binding IsSlate, Source={x:Static svc:LookState.Current}}" />
+<Setter Property="c:Dt.V1" Value="True" />
+<Style Selector="^:d0:d1"><Setter Property="Foreground" Value="{DynamicResource AccentBrush}" /></Style>
+</ControlTheme>
+        
+        <ControlTheme x:Key="NavLabel" TargetType="TextBlock">
+<Setter Property="VerticalAlignment" Value="Center" />
+<Setter Property="TextTrimming" Value="CharacterEllipsis" />
+<Setter Property="Margin" Value="0,0,12,0" />
+</ControlTheme>
+        
+        <Geometry x:Key="DiscordGlyph">M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z</Geometry>
+    </ww:Window.Resources>
+
+    <w:Border x:Name="RootBorder" Background="{DynamicResource Surface0Brush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
+      <w:Grid>
+        
+        <w:Grid x:Name="BackdropLayer" IsHitTestVisible="False" ClipToBounds="True">
+            <Rectangle Fill="{DynamicResource BackdropImageBrush}" />
+            <Rectangle Fill="{DynamicResource BackdropScrimBrush}" />
+        </w:Grid>
+
+        <w:Grid x:Name="Part1">
+            <c:El.LayoutTransform>
+                <ScaleTransform />
+            </c:El.LayoutTransform>
+            <w:Grid.ColumnDefinitions>
+                <ColumnDefinition Width="60" />
+                <ColumnDefinition Width="*" />
+            </w:Grid.ColumnDefinitions>
+            <w:Grid.RowDefinitions>
+                <RowDefinition Height="40" />
+                
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </w:Grid.RowDefinitions>
+
+            
+            <w:Border Grid.Row="0" Grid.ColumnSpan="2" Background="{DynamicResource WindowTitleBarBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1">
+                <w:DockPanel LastChildFill="True">
+
+                    
+                    <w:StackPanel DockPanel.Dock="Right" Orientation="Horizontal" shell:WindowChrome.IsHitTestVisibleInChrome="True">
+                        <Button x:Name="MinimizeButton" Theme="{StaticResource CaptionButton}" Content="" ToolTip.Tip="Minimize" c:On.Click="OnMinimize" />
+                        <Button x:Name="MaximizeButton" Theme="{StaticResource CaptionButton}" Content="" ToolTip.Tip="Maximize" c:On.Click="OnMaximize" />
+                        <Button x:Name="CloseButton" Theme="{StaticResource CaptionCloseButton}" Content="" ToolTip.Tip="Close" c:On.Click="OnClose" />
+                    </w:StackPanel>
+
+                    
+                    <w:StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center" Margin="20,0,16,0">
+                        <slate:SlateBorder Width="8" Height="8" CornerRadius="4" Background="{DynamicResource AccentBrush}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                        <w:TextBlock Text="CloudLauncher" FontFamily="{DynamicResource BrandFont}" FontSize="{DynamicResource BrandFontSize}" FontWeight="{DynamicResource BrandFontWeight}" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                    </w:StackPanel>
+
+                    
+                    <slate:SlateBorder DockPanel.Dock="Right" Margin="0,4,12,4" Background="{DynamicResource Surface3Brush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="16" Padding="2" shell:WindowChrome.IsHitTestVisibleInChrome="True">
+                        <Button x:Name="McAccountChip" Theme="{StaticResource IconButton}" Padding="6,2" MinHeight="0" MinWidth="0" c:On.Click="OnMcAccountChip" Cursor="Hand" ToolTip.Tip="Switch Minecraft account">
+                            <w:StackPanel Orientation="Horizontal">
+                                <slate:SlateBorder Width="22" Height="22" CornerRadius="11" Background="{DynamicResource AccentSoftBrush}">
+                                    <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="11" Foreground="{DynamicResource AccentTextBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </slate:SlateBorder>
+                                <w:TextBlock x:Name="McAccountChipLabel" Text="No MC account" Margin="8,0,8,0" VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                            </w:StackPanel>
+                        </Button>
+                    </slate:SlateBorder>
+
+                    <w:Grid Background="Transparent" />
+                </w:DockPanel>
+            </w:Border>
+
+            
+            <views:OfflineBanner x:Name="OfflineBar" Grid.Row="1" Grid.ColumnSpan="2" />
+
+            
+            
+            <w:Border Grid.Row="2" Grid.Column="0" Background="{DynamicResource SidebarBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,1,0">
+                <w:DockPanel x:Name="Sidebar">
+
+                    
+                    <Button x:Name="SidebarToggle" DockPanel.Dock="Top" c:On.Click="OnSidebarToggle" ToolTip.Tip="Toggle sidebar" Background="Transparent" BorderThickness="0" Cursor="Hand" FocusAdorner="{x:Null}" Padding="0" MinHeight="48" HorizontalContentAlignment="Stretch"><Button.Styles><Style Selector="Button#SidebarToggle:pointerover /template/ w|Border#bg"><Setter Property="Background" Value="{DynamicResource SurfaceHoverBrush}" /></Style></Button.Styles>
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <w:Border x:Name="bg" Background="{TemplateBinding Background}">
+                                    <w:ContentPresenter HorizontalAlignment="Stretch" VerticalAlignment="Center" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" x:Name="PART_ContentPresenter" />
+                                </w:Border>
+                                
+                            </ControlTemplate>
+                        </Button.Template>
+                        <w:Grid>
+                            <w:Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="60" />
+                                <ColumnDefinition Width="*" />
+                            </w:Grid.ColumnDefinitions>
+                            <w:TextBlock Grid.Column="0" Text="" FontFamily="{DynamicResource IconFont}" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
+                            <w:TextBlock x:Name="SidebarHeaderLabel" Grid.Column="1" Theme="{StaticResource SidebarHeader}" Text="YOUR MINECRAFT" />
+                        </w:Grid>
+                    </Button>
+
+                    <w:Border DockPanel.Dock="Top" Height="1" Background="{DynamicResource BorderSubtleBrush}" Margin="0,2,0,4" />
+
+                    
+                    <w:StackPanel DockPanel.Dock="Bottom" Margin="0,0,0,12">
+                        <w:Border Height="1" Background="{DynamicResource BorderSubtleBrush}" Margin="0,4,0,4" />
+
+                        
+                        <ToggleButton x:Name="NavStorage" Theme="{StaticResource NavButton}" c:On.Click="OnNavStorage" ToolTip.Tip="Storage">
+                            <w:Grid>
+                                <w:Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="60" />
+                                    <ColumnDefinition Width="*" />
+                                </w:Grid.ColumnDefinitions>
+                                <w:TextBlock Grid.Column="0" Text="" Theme="{StaticResource NavIcon}" />
+                                <w:TextBlock x:Name="NavStorageLabel" Grid.Column="1" Theme="{StaticResource NavLabel}" Text="Storage" />
+                            </w:Grid>
+                        </ToggleButton>
+                        <ToggleButton x:Name="NavSharing" Theme="{StaticResource NavButton}" c:On.Click="OnNavSharing" ToolTip.Tip="Sharing">
+                            <w:Grid>
+                                <w:Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="60" />
+                                    <ColumnDefinition Width="*" />
+                                </w:Grid.ColumnDefinitions>
+                                <w:TextBlock Grid.Column="0" Text="" Theme="{StaticResource NavIcon}" />
+                                <w:TextBlock x:Name="NavSharingLabel" Grid.Column="1" Theme="{StaticResource NavLabel}" Text="Sharing" />
+                            </w:Grid>
+                        </ToggleButton>
+
+                        
+                        <ToggleButton x:Name="NavDiscord" Theme="{StaticResource NavButton}" c:On.Click="OnNavDiscord" ToolTip.Tip="Join the CloudLauncher Discord">
+                            <w:Grid>
+                                <w:Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="60" />
+                                    <ColumnDefinition Width="*" />
+                                </w:Grid.ColumnDefinitions>
+                                <Path Grid.Column="0" Data="{StaticResource DiscordGlyph}" Stretch="Uniform" Width="{DynamicResource NavIconSize}" Height="{DynamicResource NavIconSize}" HorizontalAlignment="Center" VerticalAlignment="Center" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}" />
+                                <w:TextBlock x:Name="NavDiscordLabel" Grid.Column="1" Theme="{StaticResource NavLabel}" Text="Discord" />
+                            </w:Grid>
+                        </ToggleButton>
+
+                        <ToggleButton x:Name="NavAccount" Theme="{StaticResource NavButton}" c:On.Click="OnNavAccount" ToolTip.Tip="Account">
+                            <w:Grid>
+                                <w:Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="60" />
+                                    <ColumnDefinition Width="*" />
+                                </w:Grid.ColumnDefinitions>
+                                <w:TextBlock Grid.Column="0" Text="" Theme="{StaticResource NavIcon}" />
+                                <w:TextBlock x:Name="NavAccountLabel" Grid.Column="1" Theme="{StaticResource NavLabel}" Text="Account" />
+                            </w:Grid>
+                        </ToggleButton>
+
+                        <ToggleButton x:Name="NavSettings" Theme="{StaticResource NavButton}" c:On.Click="OnNavSettings" ToolTip.Tip="Settings">
+                            <w:Grid>
+                                <w:Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="60" />
+                                    <ColumnDefinition Width="*" />
+                                </w:Grid.ColumnDefinitions>
+                                <w:TextBlock Grid.Column="0" Text="" Theme="{StaticResource NavIcon}" />
+                                <w:TextBlock x:Name="NavSettingsLabel" Grid.Column="1" Theme="{StaticResource NavLabel}" Text="Settings" />
+                            </w:Grid>
+                        </ToggleButton>
+
+                        <ToggleButton x:Name="NavDev" Theme="{StaticResource NavButton}" c:On.Click="OnNavDev" ToolTip.Tip="Dev tools" c:El.Visibility="Collapsed">
+                            <w:Grid>
+                                <w:Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="60" />
+                                    <ColumnDefinition Width="*" />
+                                </w:Grid.ColumnDefinitions>
+                                <w:TextBlock Grid.Column="0" Text="" Theme="{StaticResource NavIcon}" Foreground="{DynamicResource WarningBrush}" />
+                                <w:TextBlock x:Name="NavDevLabel" Grid.Column="1" Theme="{StaticResource NavLabel}" Text="Dev tools" Foreground="{DynamicResource WarningBrush}" />
+                            </w:Grid>
+                        </ToggleButton>
+                    </w:StackPanel>
+
+                    
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                        <w:StackPanel>
+                            <ToggleButton x:Name="NavPacks" Theme="{StaticResource NavButton}" c:On.Click="OnNavPacks" IsChecked="True" ToolTip.Tip="Instances">
+                                <w:Grid>
+                                    <w:Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="60" />
+                                        <ColumnDefinition Width="*" />
+                                    </w:Grid.ColumnDefinitions>
+                                    <w:TextBlock Grid.Column="0" Text="" Theme="{StaticResource NavIcon}" />
+                                    <w:TextBlock x:Name="NavPacksLabel" Grid.Column="1" Theme="{StaticResource NavLabel}" Text="Instances" />
+                                </w:Grid>
+                            </ToggleButton>
+
+                            <ToggleButton x:Name="NavMods" Theme="{StaticResource NavButton}" c:On.Click="OnNavMods" ToolTip.Tip="Mods">
+                                <w:Grid>
+                                    <w:Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="60" />
+                                        <ColumnDefinition Width="*" />
+                                    </w:Grid.ColumnDefinitions>
+                                    <w:TextBlock Grid.Column="0" Text="" Theme="{StaticResource NavIcon}" />
+                                    <w:TextBlock x:Name="NavModsLabel" Grid.Column="1" Theme="{StaticResource NavLabel}" Text="Mods" />
+                                </w:Grid>
+                            </ToggleButton>
+
+                            <ToggleButton x:Name="NavWorlds" Theme="{StaticResource NavButton}" c:On.Click="OnNavWorlds" ToolTip.Tip="Worlds">
+                                <w:Grid>
+                                    <w:Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="60" />
+                                        <ColumnDefinition Width="*" />
+                                    </w:Grid.ColumnDefinitions>
+                                    <w:TextBlock Grid.Column="0" Text="" Theme="{StaticResource NavIcon}" />
+                                    <w:TextBlock x:Name="NavWorldsLabel" Grid.Column="1" Theme="{StaticResource NavLabel}" Text="Worlds" />
+                                </w:Grid>
+                            </ToggleButton>
+
+                            <ToggleButton x:Name="NavResourcePacks" Theme="{StaticResource NavButton}" c:On.Click="OnNavResourcePacks" ToolTip.Tip="Resource packs">
+                                <w:Grid>
+                                    <w:Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="60" />
+                                        <ColumnDefinition Width="*" />
+                                    </w:Grid.ColumnDefinitions>
+                                    <w:TextBlock Grid.Column="0" Text="" Theme="{StaticResource NavIcon}" />
+                                    <w:TextBlock x:Name="NavResourcePacksLabel" Grid.Column="1" Theme="{StaticResource NavLabel}" Text="Resource packs" />
+                                </w:Grid>
+                            </ToggleButton>
+
+                            <ToggleButton x:Name="NavShaders" Theme="{StaticResource NavButton}" c:On.Click="OnNavShaders" ToolTip.Tip="Shader packs">
+                                <w:Grid>
+                                    <w:Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="60" />
+                                        <ColumnDefinition Width="*" />
+                                    </w:Grid.ColumnDefinitions>
+                                    <w:TextBlock Grid.Column="0" Text="" Theme="{StaticResource NavIcon}" />
+                                    <w:TextBlock x:Name="NavShadersLabel" Grid.Column="1" Theme="{StaticResource NavLabel}" Text="Shader packs" />
+                                </w:Grid>
+                            </ToggleButton>
+
+                            <ToggleButton x:Name="NavServers" Theme="{StaticResource NavButton}" c:On.Click="OnNavServers" ToolTip.Tip="Servers">
+                                <w:Grid>
+                                    <w:Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="60" />
+                                        <ColumnDefinition Width="*" />
+                                    </w:Grid.ColumnDefinitions>
+                                    <w:TextBlock Grid.Column="0" Text="" Theme="{StaticResource NavIcon}" />
+                                    <w:TextBlock x:Name="NavServersLabel" Grid.Column="1" Theme="{StaticResource NavLabel}" Text="Servers" />
+                                </w:Grid>
+                            </ToggleButton>
+
+                            <ToggleButton x:Name="NavConfigs" Theme="{StaticResource NavButton}" c:On.Click="OnNavConfigs" ToolTip.Tip="Config &amp; scripts">
+                                <w:Grid>
+                                    <w:Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="60" />
+                                        <ColumnDefinition Width="*" />
+                                    </w:Grid.ColumnDefinitions>
+                                    <w:TextBlock Grid.Column="0" Text="" Theme="{StaticResource NavIcon}" />
+                                    <w:TextBlock x:Name="NavConfigsLabel" Grid.Column="1" Theme="{StaticResource NavLabel}" Text="Config &amp; scripts" />
+                                </w:Grid>
+                            </ToggleButton>
+
+                        </w:StackPanel>
+                    </ScrollViewer>
+                </w:DockPanel>
+            </w:Border>
+
+            
+            <w:Grid Grid.Row="2" Grid.Column="1" x:Name="Part2">
+                <w:Grid.ColumnDefinitions>
+                    
+                    <ColumnDefinition Width="*" MinWidth="360" />
+                    
+                    <ColumnDefinition Width="0" />
+                    
+                    <ColumnDefinition Width="0" />
+                </w:Grid.ColumnDefinitions>
+
+                <w:Frame x:Name="MainFrame" Grid.Column="0" anim:Animate.PageTransition="True" Background="{DynamicResource PageBackgroundBrush}" />
+
+                
+                <GridSplitter x:Name="PanelSplitter" Grid.Column="1" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" ResizeBehavior="PreviousAndNext" Cursor="SizeWestEast" c:El.Visibility="Collapsed" Background="Transparent" Width="5"><GridSplitter.Styles><Style Selector="GridSplitter#PanelSplitter:pointerover /template/ w|Border#track"><Setter Property="Background" Value="{DynamicResource AccentBrush}" /><Setter Property="Width" Value="2" /></Style></GridSplitter.Styles>
+                    <GridSplitter.Template>
+                        <ControlTemplate TargetType="GridSplitter">
+                            <w:Border x:Name="track" Background="{DynamicResource BorderBrush}" Width="1" HorizontalAlignment="Center">
+                                
+                                <w:StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                    <Ellipse Width="3" Height="3" Margin="0,2" Fill="{DynamicResource TextTertiaryBrush}" />
+                                    <Ellipse Width="3" Height="3" Margin="0,2" Fill="{DynamicResource TextTertiaryBrush}" />
+                                    <Ellipse Width="3" Height="3" Margin="0,2" Fill="{DynamicResource TextTertiaryBrush}" />
+                                </w:StackPanel>
+                            </w:Border>
+                            
+                        </ControlTemplate>
+                    </GridSplitter.Template>
+                </GridSplitter>
+
+                <w:Grid x:Name="SidePanelHost" Grid.Column="2" c:El.Visibility="Collapsed">
+                    <w:Border Background="{DynamicResource PageBackgroundBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,0">
+                        <w:Frame x:Name="SideFrame" anim:Animate.PageTransition="True" Background="{DynamicResource PageBackgroundBrush}" />
+                    </w:Border>
+                    <w:StackPanel Orientation="Vertical" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,10,10,0" ZIndex="2">
+                        <Button Theme="{StaticResource IconButton}" Width="32" Height="32" MinWidth="32" MinHeight="32" Padding="8" Background="{DynamicResource Surface3Brush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Content="" FontFamily="{DynamicResource IconFont}" FontSize="10" c:On.Click="OnFullCloseSidePanel" ToolTip.Tip="Close panel" />
+                        <Button x:Name="SidePanelBackButton" Theme="{StaticResource IconButton}" Width="32" Height="32" MinWidth="32" MinHeight="32" Padding="8" Margin="0,6,0,0" Background="{DynamicResource Surface3Brush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Content="" FontFamily="{DynamicResource IconFont}" FontSize="10" c:On.Click="OnBackSidePanel" ToolTip.Tip="Back" c:El.Visibility="Collapsed" />
+                    </w:StackPanel>
+                </w:Grid>
+            </w:Grid>
+
+            
+            <w:Grid x:Name="DialogLayer" Grid.Row="0" Grid.RowSpan="3" Grid.Column="0" Grid.ColumnSpan="2" ZIndex="100" c:El.Visibility="Collapsed" />
+        </w:Grid>
+      </w:Grid>
+    </w:Border>
+</ww:Window>

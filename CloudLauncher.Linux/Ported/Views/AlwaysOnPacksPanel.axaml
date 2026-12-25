@@ -1,0 +1,44 @@
+<!-- Ported from CloudLauncher/Views/AlwaysOnPacksPanel.xaml by tools/linux-port. Do not edit: change that file and run the tool. -->
+<w:UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" xmlns:slate="using:CloudLauncher.Controls" x:CompileBindings="False" x:Class="CloudLauncher.Views.AlwaysOnPacksPanel" DragDrop.AllowDrop="True" c:On.DragOver="OnDragOver" c:On.Drop="OnDrop">
+    <slate:SlateBorder Theme="{StaticResource Card}" Padding="0">
+        <w:DockPanel>
+            <slate:SlateBorder DockPanel.Dock="Top" Background="{DynamicResource Surface3Brush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,0,1" Padding="14,10" CornerRadius="10,10,0,0">
+                <w:DockPanel>
+                    <Button DockPanel.Dock="Right" Theme="{StaticResource IconButton}" c:On.Click="OnOpenFolder" VerticalAlignment="Center" Content="" FontFamily="{DynamicResource IconFont}" FontSize="13" ToolTip.Tip="Open the always-on folder in the file manager" />
+                    <Button x:Name="AddButton" DockPanel.Dock="Right" Content="Add..." c:On.Click="OnAdd" Margin="0,0,8,0" Padding="10,4" VerticalAlignment="Center" ToolTip.Tip="Copy a pack (.zip) into the always-on folder. You can also drop a zip or a pack folder here." />
+                    <w:StackPanel VerticalAlignment="Center">
+                        <w:TextBlock x:Name="TitleText" Theme="{StaticResource H3}" Text="Always on" />
+                        <w:TextBlock x:Name="HintText" Theme="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                    </w:StackPanel>
+                </w:DockPanel>
+            </slate:SlateBorder>
+
+            <w:TextBlock x:Name="StatusText" DockPanel.Dock="Bottom" Theme="{StaticResource Caption}" Margin="14,6,14,8" TextWrapping="Wrap" c:El.Visibility="Collapsed" />
+            <w:TextBlock x:Name="EmptyText" DockPanel.Dock="Top" Theme="{StaticResource Muted}" Margin="14" TextWrapping="Wrap" c:El.Visibility="Collapsed" />
+
+            <ItemsControl x:Name="EntryList">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <w:Border Padding="12,8" Background="{c:Res Surface1Brush}" BorderBrush="{c:Res BorderSubtleBrush}" BorderThickness="0,0,0,1" ToolTip.Tip="{Binding Tooltip}">
+                            <w:DockPanel>
+                                <Button DockPanel.Dock="Right" Theme="{StaticResource IconButton}" Content="" FontFamily="{c:Res IconFont}" FontSize="14" Padding="6,3" MinWidth="0" MinHeight="0" VerticalAlignment="Center" c:On.Click="OnRowMenu" Tag="{Binding}" ToolTip.Tip="More" />
+                                <w:StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" c:El.Visibility="{Binding OrderVisibility}" Margin="0,0,6,0">
+                                    <w:TextBlock Text="{Binding OrderLabel}" Theme="{StaticResource Caption}" VerticalAlignment="Center" Margin="0,0,6,0" MinWidth="18" TextAlignment="Right" />
+                                    <Button Theme="{StaticResource IconButton}" Content="" FontFamily="{c:Res IconFont}" FontSize="11" Padding="5,2" MinWidth="0" MinHeight="0" c:On.Click="OnMoveUp" Tag="{Binding}" ToolTip.Tip="Move up - win over the packs below it" />
+                                    <Button Theme="{StaticResource IconButton}" Content="" FontFamily="{c:Res IconFont}" FontSize="11" Padding="5,2" MinWidth="0" MinHeight="0" c:On.Click="OnMoveDown" Tag="{Binding}" ToolTip.Tip="Move down" />
+                                </w:StackPanel>
+                                <slate:SlateBorder DockPanel.Dock="Left" Width="28" Height="28" Margin="0,0,10,0" Background="{c:Res Surface3Brush}" BorderBrush="{c:Res BorderBrush}" BorderThickness="1" CornerRadius="6" VerticalAlignment="Center">
+                                    <w:TextBlock Text="{Binding Initial}" FontWeight="SemiBold" FontSize="12" Foreground="{c:Res TextSecondaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </slate:SlateBorder>
+                                <w:StackPanel VerticalAlignment="Center">
+                                    <w:TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                    <w:TextBlock Text="{Binding Meta}" Theme="{StaticResource Caption}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis" />
+                                </w:StackPanel>
+                            </w:DockPanel>
+                        </w:Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </w:DockPanel>
+    </slate:SlateBorder>
+</w:UserControl>

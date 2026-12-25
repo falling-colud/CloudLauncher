@@ -1,36 +1,33 @@
 <#
 .SYNOPSIS
-    Renders the Linux launcher's pages to PNG files, without a window, against the showcase fake server.
+    Runs the Windows harness' scenarios on the Linux launcher's pages, without a window, and saves a picture and an element list of each step.
 
 .DESCRIPTION
-    Builds tools\smoke\showcase (the fake server, 127.0.0.1:5088, fictional account "mara") and this
-    harness, starts the server in "serve" mode (it seeds the CL_PROFILE=showcase profile), runs the
-    harness for the given scenarios, then stops the server and deletes the profile. Everything runs at
-    idle priority. Nothing touches the real profile, server or stores.
+    Ports the scenarios of tools\smoke\showcase (tools\linux-port --scenarios), builds this harness with them, and runs each one against
+    its own fake server (127.0.0.1, fictional account "mara") at idle priority. Nothing touches the real profile, server or stores.
+    With -Windows the same scenarios run on the Windows launcher too, off the screen, and compare.py says what differs.
 
 .EXAMPLE
-    tools\linux-shots\shots.ps1 -Out C:\temp\shots -Scenarios shell,signin,instances
+    tools\linux-shots\shots.ps1 -Out C:\temp\shots -Scenarios tour-pages,tour-dialogs -Windows
 
 .NOTES
-    Several runs can go side by side when each has its own -Out, -Port and -Profile.
+    The tour (TourScenario.cs) walks every page and dialog: tour-pages, tour-panels, tour-instance, tour-mods, tour-files, tour-modstore,
+    tour-stores, tour-details, tour-cards, tour-dialogs. CL_TOUR_LOOK=vanilla or classic runs it in that look.
+    Runs can go side by side when each has its own -Out and -Port.
 #>
 param(
     [Parameter(Mandatory)] [string] $Out,
-    [string] $Scenarios = "shell",
-    [switch] $SignedOut,
+    [string[]] $Scenarios = @("tour-pages"),
     [int] $Port = 5088,
-    [string] $Profile = "showcase"
+    [switch] $Windows
 )
 
 $ErrorActionPreference = "Stop"
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
-$repo = Resolve-Path (Join-Path $here "..\..")
+$repo = (Resolve-Path (Join-Path $here "..\..")).Path
 $work = Join-Path $Out "_work"
-$build = Join-Path $work "build"
-$serve = Join-Path $work "serve"
-New-Item -ItemType Directory -Force $Out, $serve | Out-Null
-# The stop file of the previous run would stop this run's server at once.
-Remove-Item (Join-Path $serve "stop") -Force -ErrorAction SilentlyContinue
+$ported = Join-Path $work "scenarios"
+New-Item -ItemType Directory -Force $work, $ported | Out-Null
 
 function Invoke-Low([string] $exe, [string[]] $argv) {
     $p = Start-Process $exe -ArgumentList $argv -NoNewWindow -PassThru
@@ -41,36 +38,30 @@ function Invoke-Low([string] $exe, [string[]] $argv) {
     return $p.ExitCode
 }
 
-if ((Invoke-Low "dotnet" @("build", "`"$repo\tools\smoke\showcase\showcase.csproj`"", "--artifacts-path", "`"$build`"", "-nologo", "-v", "q", "-m:2", "-p:UseSharedCompilation=false")) -ne 0) {
-    throw "The showcase (fake server) build failed."
-}
-if ((Invoke-Low "dotnet" @("build", "`"$here\linux-shots.csproj`"", "--artifacts-path", "`"$build`"", "-nologo", "-v", "q", "-m:2", "-p:UseSharedCompilation=false")) -ne 0) {
-    throw "The harness build failed."
+function Build([string] $project, [string] $folder, [string[]] $more = @()) {
+    $argv = @("build", "`"$repo\$project`"", "--artifacts-path", "`"$work\$folder`"", "-nologo", "-v", "q", "-m:2", "-p:UseSharedCompilation=false") + $more
+    if ((Invoke-Low "dotnet" $argv) -ne 0) { throw "$project did not build." }
 }
 
-$env:CL_SMOKE_SIGNED_OUT = if ($SignedOut) { "1" } else { $null }
+Build "tools\linux-port\linux-port.csproj" "port"
+if ((Invoke-Low "dotnet" @("`"$work\port\bin\linux-port\debug\linux-port.dll`"", "`"$repo`"", "--scenarios", "`"$ported`"")) -ne 0) { throw "The scenarios were not ported." }
+Build "tools\linux-shots\linux-shots.csproj" "linux" @("-p:Scenarios=`"$ported`"")
+if ($Windows) { Build "tools\smoke\showcase\showcase.csproj" "windows" }
+
+$env:CL_SHOTS_TREE = "1"
 $env:CL_SHOWCASE_PORT = "$Port"
-$env:CL_SHOWCASE_PROFILE = $Profile
-$env:CL_CURSEFORGE_BASE = "http://127.0.0.1:9"
-$server = Start-Process (Join-Path $build "bin\showcase\debug\ClShowcase.exe") -ArgumentList "`"$serve`"", "serve" -PassThru
-try { $server.PriorityClass = "Idle" } catch {}
-try {
-    $up = $false
-    for ($i = 0; $i -lt 60 -and -not $up; $i++) {
-        try { Invoke-WebRequest "http://127.0.0.1:$Port/auth/me" -UseBasicParsing -TimeoutSec 2 | Out-Null; $up = $true }
-        catch { Start-Sleep -Milliseconds 500 }
-    }
-    if (-not $up) { throw "The fake server did not come up; its log is in $serve." }
-
-    $env:CL_PROFILE = $Profile
-    $code = Invoke-Low (Join-Path $build "bin\linux-shots\debug\ClLinuxShots.exe") @("`"$Out`"", $Scenarios)
-    "harness exit $code"
-}
-finally {
-    New-Item -ItemType File -Force (Join-Path $serve "stop") | Out-Null
-    if (-not $server.WaitForExit(15000)) { $server.Kill() }
-    Remove-Item -Recurse -Force (Join-Path $env:APPDATA "CloudLauncher\$Profile") -ErrorAction SilentlyContinue
-    foreach ($key in Get-ChildItem "HKCU:\Software\Microsoft\Internet Explorer\Main\FeatureControl" -ErrorAction SilentlyContinue) {
-        Remove-ItemProperty -Path $key.PSPath -Name "ClShowcase.exe" -ErrorAction SilentlyContinue
-    }
+$env:CL_SHOWCASE_PROFILE = "shots$Port"
+foreach ($scenario in $Scenarios) {
+    $to = Join-Path $Out "linux\$scenario"
+    New-Item -ItemType Directory -Force $to | Out-Null
+    $code = Invoke-Low "dotnet" @("`"$work\linux\bin\linux-shots\debug\ClLinuxShots.dll`"", "`"$to`"", $scenario)
+    "$scenario on Linux: exit $code"
+    if (-not $Windows) { continue }
+    $to = Join-Path $Out "windows\$scenario"
+    New-Item -ItemType Directory -Force $to | Out-Null
+    $env:CL_SHOWCASE_96DPI = "1"
+    $code = Invoke-Low "$work\windows\bin\showcase\debug\ClShowcase.exe" @("`"$to`"", $scenario)
+    "$scenario on Windows: exit $code"
+    Remove-Item -Recurse -Force (Join-Path $env:APPDATA "CloudLauncher\shots$Port") -ErrorAction SilentlyContinue
+    python -I (Join-Path $here "compare.py") (Join-Path $Out "windows\$scenario") (Join-Path $Out "linux\$scenario")
 }

@@ -1,0 +1,183 @@
+<!-- Ported from CloudLauncher/Views/ExportPackDialog.xaml by tools/linux-port. Do not edit: change that file and run the tool. -->
+<w:UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" xmlns:slate="using:CloudLauncher.Controls" xmlns:anim="using:CloudLauncher.Animations" x:CompileBindings="False" x:Class="CloudLauncher.Views.ExportPackDialog">
+    <w:UserControl.Resources>
+        
+        <DataTemplate x:Key="ExportTreeRowTemplate">
+            <w:DockPanel Margin="{Binding Indent}" Background="Transparent">
+                
+                <Button DockPanel.Dock="Left" Width="20" Height="20" MinWidth="0" MinHeight="0" Padding="0" Theme="{StaticResource IconButton}" Focusable="False" Content="{Binding Caret}" FontFamily="{c:Res IconFont}" FontSize="9" c:El.Visibility="{Binding CaretVisibility}" ToolTip.Tip="{Binding CaretTip}" c:On.Click="OnToggleExpand" />
+                <slate:SelectionCheckBox DockPanel.Dock="Left" Theme="{StaticResource {x:Type CheckBox}}" IsChecked="{Binding CheckState, Mode=OneWay}" IsEnabled="{Binding CanTick}" Margin="2,0,8,0" VerticalAlignment="Center" c:On.Click="OnRowCheckClick" Focusable="False" AutomationProperties.Name="{Binding Name}" />
+                <w:TextBlock DockPanel.Dock="Right" Text="{Binding SizeLabel}" Theme="{StaticResource Caption}" VerticalAlignment="Center" Margin="10,0,4,0" />
+                <slate:SlateBorder DockPanel.Dock="Right" Theme="{StaticResource Pill}" Background="{c:Res WarningBrush}" Margin="8,0,0,0" VerticalAlignment="Center" c:El.Visibility="{Binding PrivateVisibility}">
+                    <w:TextBlock Text="private" Theme="{StaticResource PillText}" Foreground="{c:Res TextOnAccentBrush}" />
+                </slate:SlateBorder>
+                <w:TextBlock Text="{Binding Glyph}" FontFamily="{c:Res IconFont}" FontSize="12" Foreground="{c:Res TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,7,0" />
+                <w:TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+            </w:DockPanel>
+        </DataTemplate>
+    </w:UserControl.Resources>
+
+    <slate:SlateBorder Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1" CornerRadius="12" Padding="22">
+        <slate:SlateBorder.Effect>
+            <DropShadowDirectionEffect Color="#000000" Opacity="0.55" BlurRadius="28" ShadowDepth="6" />
+        </slate:SlateBorder.Effect>
+
+        <w:DockPanel>
+            <w:StackPanel DockPanel.Dock="Top" Margin="0,0,0,14">
+                <w:DockPanel>
+                    <w:TextBlock x:Name="StageLabel" DockPanel.Dock="Right" Theme="{StaticResource Caption}" VerticalAlignment="Center" />
+                    <w:TextBlock Theme="{StaticResource H2}" Text="Export as a modpack" />
+                </w:DockPanel>
+                <w:TextBlock x:Name="SubtitleLabel" Theme="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                
+                <w:TextBlock x:Name="GameRunningNote" Theme="{StaticResource Caption}" TextWrapping="Wrap" Foreground="{DynamicResource WarningBrush}" Margin="0,8,0,0" c:El.Visibility="Collapsed" Text="Minecraft is running this instance. Exporting only reads it, but close the game first for a clean copy of its configs." />
+            </w:StackPanel>
+
+            
+            <w:Grid DockPanel.Dock="Bottom" Margin="0,14,0,0">
+                <w:Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </w:Grid.ColumnDefinitions>
+                <w:TextBlock x:Name="StatusLabel" Grid.Column="0" Theme="{StaticResource Caption}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0" />
+                <w:StackPanel Grid.Column="1" Orientation="Horizontal">
+                    <Button x:Name="SecondaryButton" Content="Cancel" c:On.Click="OnSecondary" Margin="0,0,8,0" Padding="14,5" />
+                    <Button x:Name="PrimaryButton" Content="Export..." Theme="{StaticResource AccentButton}" c:On.Click="OnPrimary" Padding="14,5" ToolTip.ShowOnDisabled="True" />
+                </w:StackPanel>
+            </w:Grid>
+
+            <w:Grid>
+                
+                <ScrollViewer x:Name="OptionsStep" VerticalScrollBarVisibility="Auto" anim:Animate.SmoothScroll="True">
+                    <w:StackPanel Margin="0,0,6,0">
+                        <w:TextBlock Text="Format" Theme="{StaticResource Caption}" Margin="0,0,0,6" />
+                        
+                        <w:Grid Margin="0,0,0,16">
+                            <w:Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="10" />
+                                <ColumnDefinition Width="*" />
+                            </w:Grid.ColumnDefinitions>
+                            <slate:SlateBorder x:Name="CurseForgeTile" Grid.Column="0" Background="{DynamicResource Surface1Brush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="12,10" Cursor="Hand" c:On.MouseLeftButtonUp="OnCurseForgeTileClick">
+                                <w:StackPanel>
+                                    <RadioButton x:Name="CurseForgeRadio" GroupName="exportFormat" FontWeight="SemiBold" Content="CurseForge (.zip)" c:On.Checked="OnFormatChanged" />
+                                    <w:TextBlock Theme="{StaticResource Caption}" TextWrapping="Wrap" Margin="26,4,0,0" Text="Opens in the CurseForge app, Prism and CloudLauncher. Mods on CurseForge download from there; the rest are packed in." />
+                                </w:StackPanel>
+                            </slate:SlateBorder>
+                            <slate:SlateBorder x:Name="ModrinthTile" Grid.Column="2" Background="{DynamicResource Surface1Brush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="12,10" Cursor="Hand" c:On.MouseLeftButtonUp="OnModrinthTileClick">
+                                <w:StackPanel>
+                                    <RadioButton x:Name="ModrinthRadio" GroupName="exportFormat" FontWeight="SemiBold" Content="Modrinth (.mrpack)" c:On.Checked="OnFormatChanged" />
+                                    <w:TextBlock Theme="{StaticResource Caption}" TextWrapping="Wrap" Margin="26,4,0,0" Text="Opens in the Modrinth App, Prism and CloudLauncher. Mods on Modrinth download from there; the rest are packed in." />
+                                </w:StackPanel>
+                            </slate:SlateBorder>
+                        </w:Grid>
+
+                        <w:Grid>
+                            <w:Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="12" />
+                                <ColumnDefinition Width="170" />
+                            </w:Grid.ColumnDefinitions>
+                            <w:StackPanel Grid.Column="0">
+                                <w:TextBlock Text="Name" Theme="{StaticResource Caption}" Margin="0,0,0,4" />
+                                <TextBox x:Name="NameBox" MaxLength="100" c:On.TextChanged="OnFieldChanged" />
+                            </w:StackPanel>
+                            <w:StackPanel Grid.Column="2">
+                                <w:TextBlock Text="Version" Theme="{StaticResource Caption}" Margin="0,0,0,4" />
+                                <TextBox x:Name="VersionBox" MaxLength="40" c:On.TextChanged="OnFieldChanged" ToolTip.Tip="What players see as this pack's version, e.g. 1.0.0" />
+                            </w:StackPanel>
+                        </w:Grid>
+
+                        
+                        <w:StackPanel x:Name="AuthorPanel" Margin="0,10,0,0">
+                            <w:TextBlock Text="Author" Theme="{StaticResource Caption}" Margin="0,0,0,4" />
+                            <TextBox x:Name="AuthorBox" MaxLength="100" />
+                        </w:StackPanel>
+                        <w:StackPanel x:Name="SummaryPanel" Margin="0,10,0,0" c:El.Visibility="Collapsed">
+                            <w:TextBlock Text="Summary" Theme="{StaticResource Caption}" Margin="0,0,0,4" />
+                            <TextBox x:Name="SummaryBox" MaxLength="250" ToolTip.Tip="One line shown under the name when the pack is installed" />
+                        </w:StackPanel>
+
+                        <w:TextBlock Text="Mods" Theme="{StaticResource Caption}" Margin="0,16,0,6" />
+                        <slate:SlateBorder Background="{DynamicResource Surface1Brush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="8" Padding="12">
+                            <w:StackPanel>
+                                <w:TextBlock x:Name="ModSummaryLabel" TextWrapping="Wrap" />
+                                <ProgressBar x:Name="PlanBar" Height="3" IsIndeterminate="True" Margin="0,8,0,0" />
+                                <w:TextBlock x:Name="ModWarningLabel" Theme="{StaticResource Caption}" TextWrapping="Wrap" Foreground="{DynamicResource WarningBrush}" Margin="0,6,0,0" c:El.Visibility="Collapsed" />
+                                <w:TextBlock x:Name="LicenceNote" Theme="{StaticResource Caption}" TextWrapping="Wrap" Foreground="{DynamicResource TextTertiaryBrush}" Margin="0,6,0,0" c:El.Visibility="Collapsed" Text="Packed-in mods are other people's work. Check their licences before you share the pack publicly." />
+                                <CheckBox x:Name="DisabledBox" Margin="0,10,0,0" Content="Include disabled mods" c:On.Checked="OnModOptionChanged" c:On.Unchecked="OnModOptionChanged" ToolTip.ShowOnDisabled="True" />
+                                <CheckBox x:Name="LocalBox" Margin="0,6,0,0" Content="Include this PC's own mods (local/mods)" c:On.Checked="OnModOptionChanged" c:On.Unchecked="OnModOptionChanged" ToolTip.ShowOnDisabled="True" />
+                                <CheckBox x:Name="EarlyAccessBox" Margin="0,6,0,0" Content="Include early-access mods" c:On.Checked="OnModOptionChanged" c:On.Unchecked="OnModOptionChanged" ToolTip.ShowOnDisabled="True" />
+                            </w:StackPanel>
+                        </slate:SlateBorder>
+
+                        <w:DockPanel Margin="0,16,0,6">
+                            <w:StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button Content="Recommended" Theme="{StaticResource LinkButton}" FontSize="11" c:On.Click="OnRecommendedEntries" Margin="0,0,10,0" ToolTip.Tip="Tick the folders a modpack is made of, and nothing else" />
+                                <Button Content="None" Theme="{StaticResource LinkButton}" FontSize="11" c:On.Click="OnNoEntries" />
+                            </w:StackPanel>
+                            <w:TextBlock Text="Also include from the instance folder" Theme="{StaticResource Caption}" VerticalAlignment="Center" />
+                        </w:DockPanel>
+                        
+                        <slate:SlateBorder Background="{DynamicResource Surface1Brush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="8" Padding="4">
+                            <w:Grid>
+                                <ListBox x:Name="EntryTree" ItemTemplate="{StaticResource ExportTreeRowTemplate}" MinHeight="40" MaxHeight="340" c:On.PreviewKeyDown="OnTreeKeyDown">
+                                    <ListBox.ItemContainerTheme><ControlTheme TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+<Setter Property="Padding" Value="4,1" />
+<Setter Property="Margin" Value="0" />
+<Setter Property="ToolTip.Tip" Value="{Binding Hint}" />
+<Setter Property="c:On.MouseDoubleClick" Value="OnTreeRowDoubleClick" />
+</ControlTheme></ListBox.ItemContainerTheme>
+                                </ListBox>
+                                <w:TextBlock x:Name="EntryListEmpty" Theme="{StaticResource Caption}" Margin="8,6" c:El.Visibility="Collapsed" Text="There is nothing else in this instance's folder." />
+                            </w:Grid>
+                        </slate:SlateBorder>
+                        <w:TextBlock x:Name="EntryNote" Theme="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,6,0,0" />
+                        <w:TextBlock Theme="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,4,0,0" Foreground="{DynamicResource TextTertiaryBrush}" Text="Open a folder to choose what inside it goes in. Worlds, logs, caches, map data and your own settings are left unticked on purpose. Files marked private never leave this PC." />
+                    </w:StackPanel>
+                </ScrollViewer>
+
+                
+                <w:StackPanel x:Name="WorkStep" c:El.Visibility="Collapsed" VerticalAlignment="Top">
+                    <w:TextBlock x:Name="WorkStepLabel" Theme="{StaticResource H3}" TextTrimming="CharacterEllipsis" />
+                    <w:StackPanel x:Name="WorkProgressPanel">
+                        <ProgressBar x:Name="WorkBar" Height="6" Minimum="0" Maximum="1" Margin="0,10,0,8" />
+                        <w:DockPanel>
+                            <w:TextBlock x:Name="WorkPercent" DockPanel.Dock="Right" Theme="{StaticResource Caption}" FontWeight="SemiBold" Margin="10,0,0,0" />
+                            <w:TextBlock x:Name="WorkDetail" Theme="{StaticResource Caption}" TextTrimming="CharacterEllipsis" />
+                        </w:DockPanel>
+                    </w:StackPanel>
+                    <w:TextBlock x:Name="WorkTarget" Theme="{StaticResource Caption}" TextWrapping="Wrap" Foreground="{DynamicResource TextTertiaryBrush}" Margin="0,14,0,0" />
+
+                    <slate:SlateBorder x:Name="GapPanel" c:El.Visibility="Collapsed" Background="{DynamicResource Surface1Brush}" BorderBrush="{DynamicResource WarningBrush}" BorderThickness="1" CornerRadius="8" Padding="14" Margin="0,18,0,0">
+                        <w:StackPanel>
+                            <w:StackPanel Orientation="Horizontal">
+                                <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="14" Foreground="{DynamicResource WarningBrush}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                <w:TextBlock x:Name="GapTitle" Theme="{StaticResource H3}" VerticalAlignment="Center" />
+                            </w:StackPanel>
+                            <w:TextBlock x:Name="GapText" TextWrapping="Wrap" Margin="0,8,0,0" />
+                        </w:StackPanel>
+                    </slate:SlateBorder>
+                </w:StackPanel>
+
+                
+                <slate:SlateBorder x:Name="DoneStep" c:El.Visibility="Collapsed" VerticalAlignment="Top" Background="{DynamicResource Surface1Brush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="8" Padding="16">
+                    <w:StackPanel>
+                        <w:DockPanel>
+                            <w:TextBlock x:Name="DoneGlyph" DockPanel.Dock="Left" FontFamily="{DynamicResource IconFont}" FontSize="16" VerticalAlignment="Center" Margin="0,0,10,0" />
+                            <w:TextBlock x:Name="DoneTitle" Theme="{StaticResource H3}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                        </w:DockPanel>
+                        <w:TextBlock x:Name="DoneBody" TextWrapping="Wrap" Margin="0,10,0,0" />
+                        <w:TextBlock x:Name="DoneExtra" Theme="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,8,0,0" c:El.Visibility="Collapsed" />
+                        <Button x:Name="ShowInFolderButton" HorizontalAlignment="Left" Margin="0,14,0,0" Padding="12,5" c:On.Click="OnShowInFolder" c:El.Visibility="Collapsed">
+                            <w:StackPanel Orientation="Horizontal">
+                                <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="13" Margin="0,0,8,0" VerticalAlignment="Center" />
+                                <w:TextBlock Text="Show in folder" VerticalAlignment="Center" />
+                            </w:StackPanel>
+                        </Button>
+                    </w:StackPanel>
+                </slate:SlateBorder>
+            </w:Grid>
+        </w:DockPanel>
+    </slate:SlateBorder>
+</w:UserControl>

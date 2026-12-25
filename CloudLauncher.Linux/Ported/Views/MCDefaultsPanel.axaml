@@ -1,0 +1,132 @@
+<!-- Ported from CloudLauncher/Views/MCDefaultsPanel.xaml by tools/linux-port. Do not edit: change that file and run the tool. -->
+<w:Page xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" xmlns:slate="using:CloudLauncher.Controls" xmlns:local="using:CloudLauncher.Views" x:CompileBindings="False" x:Class="CloudLauncher.Views.MCDefaultsPanel" Title="Minecraft defaults" Background="{DynamicResource PageBackgroundBrush}">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <w:StackPanel Margin="22,18,22,28">
+
+            <w:TextBlock Theme="{StaticResource H2}" Text="Minecraft defaults" />
+            <w:TextBlock Theme="{StaticResource Muted}" Text="These settings are stamped into the options.txt of new instances you create, and save as you change them. You can also apply them to an existing instance at any time." TextWrapping="Wrap" Margin="0,6,0,18" />
+
+            
+            <slate:SlateBorder Theme="{StaticResource Card}" Margin="0,0,0,16" Padding="22,18">
+                <w:StackPanel>
+                    <w:TextBlock Theme="{StaticResource H3}" Text="Video" Margin="0,0,0,16" />
+
+                    <w:DockPanel Margin="0,0,0,14">
+                        <w:TextBlock DockPanel.Dock="Left" Text="Field of view" Width="160" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <w:TextBlock x:Name="FovValue" DockPanel.Dock="Right" Text="70" MinWidth="56" TextAlignment="Right" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="{DynamicResource AccentTextBrush}" />
+                        <Slider x:Name="FovSlider" Minimum="30" Maximum="110" IsSnapToTickEnabled="True" TickFrequency="1" Value="70" c:On.ValueChanged="OnSliderChanged" VerticalAlignment="Center" Margin="12,0,12,0" />
+                    </w:DockPanel>
+
+                    <w:DockPanel Margin="0,0,0,14">
+                        <w:TextBlock DockPanel.Dock="Left" Text="Render distance" Width="160" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <w:TextBlock x:Name="RenderDistanceValue" DockPanel.Dock="Right" Text="12 chunks" MinWidth="80" TextAlignment="Right" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="{DynamicResource AccentTextBrush}" />
+                        <Slider x:Name="RenderDistanceSlider" Minimum="2" Maximum="32" IsSnapToTickEnabled="True" TickFrequency="1" Value="12" c:On.ValueChanged="OnSliderChanged" VerticalAlignment="Center" Margin="12,0,12,0" />
+                    </w:DockPanel>
+
+                    <w:DockPanel Margin="0,0,0,14">
+                        <w:TextBlock DockPanel.Dock="Left" Text="Simulation distance" Width="160" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <w:TextBlock x:Name="SimDistanceValue" DockPanel.Dock="Right" Text="10 chunks" MinWidth="80" TextAlignment="Right" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="{DynamicResource AccentTextBrush}" />
+                        <Slider x:Name="SimDistanceSlider" Minimum="5" Maximum="32" IsSnapToTickEnabled="True" TickFrequency="1" Value="10" c:On.ValueChanged="OnSliderChanged" VerticalAlignment="Center" Margin="12,0,12,0" />
+                    </w:DockPanel>
+
+                    <w:DockPanel Margin="0,0,0,14">
+                        <w:TextBlock DockPanel.Dock="Left" Text="Brightness" Width="160" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <w:TextBlock x:Name="BrightnessValue" DockPanel.Dock="Right" Text="50%" MinWidth="56" TextAlignment="Right" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="{DynamicResource AccentTextBrush}" />
+                        <Slider x:Name="BrightnessSlider" Minimum="0" Maximum="100" IsSnapToTickEnabled="True" TickFrequency="1" Value="50" c:On.ValueChanged="OnSliderChanged" VerticalAlignment="Center" Margin="12,0,12,0" />
+                    </w:DockPanel>
+
+                    <w:DockPanel Margin="0,0,0,14">
+                        <w:TextBlock DockPanel.Dock="Left" Text="GUI scale" Width="160" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <ComboBox x:Name="GuiScaleBox" Width="180" HorizontalAlignment="Left" SelectedIndex="0" c:On.SelectionChanged="OnOptionSelectionChanged">
+                            <ComboBoxItem Content="Auto" />
+                            <ComboBoxItem Content="1×" />
+                            <ComboBoxItem Content="2×" />
+                            <ComboBoxItem Content="3×" />
+                            <ComboBoxItem Content="4×" />
+                        </ComboBox>
+                    </w:DockPanel>
+
+                    <CheckBox x:Name="FullscreenBox" Content="Fullscreen" Margin="0,4,0,8" c:On.Click="OnOptionChanged" />
+                    <CheckBox x:Name="VSyncBox" Content="Enable VSync" Margin="0,0,0,8" c:On.Click="OnOptionChanged" />
+                    <CheckBox x:Name="ViewBobbingBox" Content="View bobbing" Margin="0,0,0,8" c:On.Click="OnOptionChanged" />
+                    <CheckBox x:Name="AutoJumpBox" Content="Auto-jump" Margin="0,0,0,0" c:On.Click="OnOptionChanged" />
+                </w:StackPanel>
+            </slate:SlateBorder>
+
+            
+            <slate:SlateBorder Theme="{StaticResource Card}" Margin="0,0,0,16" Padding="22,18">
+                <w:StackPanel>
+                    <w:TextBlock Theme="{StaticResource H3}" Text="Audio" Margin="0,0,0,16" />
+
+                    <w:DockPanel Margin="0,0,0,14">
+                        <w:TextBlock DockPanel.Dock="Left" Text="Master volume" Width="160" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <w:TextBlock x:Name="MasterVolumeValue" DockPanel.Dock="Right" Text="100%" MinWidth="56" TextAlignment="Right" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="{DynamicResource AccentTextBrush}" />
+                        <Slider x:Name="MasterVolumeSlider" Minimum="0" Maximum="100" Value="100" c:On.ValueChanged="OnSliderChanged" VerticalAlignment="Center" Margin="12,0,12,0" />
+                    </w:DockPanel>
+
+                    <w:DockPanel Margin="0,0,0,14">
+                        <w:TextBlock DockPanel.Dock="Left" Text="Music" Width="160" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <w:TextBlock x:Name="MusicVolumeValue" DockPanel.Dock="Right" Text="100%" MinWidth="56" TextAlignment="Right" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="{DynamicResource AccentTextBrush}" />
+                        <Slider x:Name="MusicVolumeSlider" Minimum="0" Maximum="100" Value="100" c:On.ValueChanged="OnSliderChanged" VerticalAlignment="Center" Margin="12,0,12,0" />
+                    </w:DockPanel>
+
+                    <w:DockPanel>
+                        <w:TextBlock DockPanel.Dock="Left" Text="Sound effects" Width="160" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <w:TextBlock x:Name="SoundFxValue" DockPanel.Dock="Right" Text="100%" MinWidth="56" TextAlignment="Right" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="{DynamicResource AccentTextBrush}" />
+                        <Slider x:Name="SoundFxSlider" Minimum="0" Maximum="100" Value="100" c:On.ValueChanged="OnSliderChanged" VerticalAlignment="Center" Margin="12,0,12,0" />
+                    </w:DockPanel>
+                </w:StackPanel>
+            </slate:SlateBorder>
+
+            
+            <slate:SlateBorder Theme="{StaticResource Card}" Margin="0,0,0,16" Padding="22,18">
+                <w:StackPanel>
+                    <w:TextBlock Theme="{StaticResource H3}" Text="Controls" Margin="0,0,0,4" />
+                    <w:TextBlock Theme="{StaticResource Muted}" Text="Click a binding then press a key. The launcher saves Minecraft-format identifiers." TextWrapping="Wrap" Margin="0,0,0,16" />
+
+                    <w:Grid>
+                        <w:Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="20" />
+                            <ColumnDefinition Width="*" />
+                        </w:Grid.ColumnDefinitions>
+                        <w:Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </w:Grid.RowDefinitions>
+
+                        
+                        <local:KeybindRow x:Name="KeyForward" Label="Forward" Grid.Row="0" Grid.Column="0" Margin="0,0,0,10" BoundChanged="OnKeybindChanged" />
+                        <local:KeybindRow x:Name="KeyBack" Label="Back" Grid.Row="1" Grid.Column="0" Margin="0,0,0,10" BoundChanged="OnKeybindChanged" />
+                        <local:KeybindRow x:Name="KeyLeft" Label="Strafe left" Grid.Row="2" Grid.Column="0" Margin="0,0,0,10" BoundChanged="OnKeybindChanged" />
+                        <local:KeybindRow x:Name="KeyRight" Label="Strafe right" Grid.Row="3" Grid.Column="0" Margin="0,0,0,10" BoundChanged="OnKeybindChanged" />
+                        <local:KeybindRow x:Name="KeyJump" Label="Jump" Grid.Row="4" Grid.Column="0" Margin="0,0,0,10" BoundChanged="OnKeybindChanged" />
+                        <local:KeybindRow x:Name="KeySneak" Label="Sneak" Grid.Row="5" Grid.Column="0" Margin="0,0,0,10" BoundChanged="OnKeybindChanged" />
+                        <local:KeybindRow x:Name="KeyTogglePerspective" Label="Toggle perspective" Grid.Row="6" Grid.Column="0" BoundChanged="OnKeybindChanged" />
+
+                        
+                        <local:KeybindRow x:Name="KeySprint" Label="Sprint" Grid.Row="0" Grid.Column="2" Margin="0,0,0,10" BoundChanged="OnKeybindChanged" />
+                        <local:KeybindRow x:Name="KeyInventory" Label="Inventory" Grid.Row="1" Grid.Column="2" Margin="0,0,0,10" BoundChanged="OnKeybindChanged" />
+                        <local:KeybindRow x:Name="KeyChat" Label="Chat" Grid.Row="2" Grid.Column="2" Margin="0,0,0,10" BoundChanged="OnKeybindChanged" />
+                        <local:KeybindRow x:Name="KeyDrop" Label="Drop item" Grid.Row="3" Grid.Column="2" Margin="0,0,0,10" BoundChanged="OnKeybindChanged" />
+                        <local:KeybindRow x:Name="KeyAttack" Label="Attack" Grid.Row="4" Grid.Column="2" Margin="0,0,0,10" BoundChanged="OnKeybindChanged" />
+                        <local:KeybindRow x:Name="KeyUse" Label="Use / place" Grid.Row="5" Grid.Column="2" Margin="0,0,0,10" BoundChanged="OnKeybindChanged" />
+                    </w:Grid>
+                </w:StackPanel>
+            </slate:SlateBorder>
+
+            
+            <w:DockPanel Margin="0,4,0,0">
+                <Button c:On.Click="OnResetDefaults" Content="Reset to Minecraft defaults" Margin="0,0,8,0" ToolTip.Tip="Puts every option on this page back to vanilla Minecraft's own defaults" />
+                <Button DockPanel.Dock="Right" c:On.Click="OnApplyToPack" Content="Apply to an instance..." Theme="{StaticResource AccentButton}" ToolTip.Tip="Merges these defaults into an existing instance's options.txt" />
+            </w:DockPanel>
+
+            <w:TextBlock x:Name="StatusLabel" Theme="{StaticResource Caption}" Margin="0,12,0,0" Foreground="{DynamicResource TextSecondaryBrush}" />
+        </w:StackPanel>
+    </ScrollViewer>
+</w:Page>

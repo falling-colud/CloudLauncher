@@ -1954,11 +1954,18 @@ public sealed partial class ApiClient
 
     // ── launcher self-update ─────────────────────────────────────────────────
 
+#if WINDOWS
+    private const string LauncherFeed = "launcher/";
+#else
+    /// <summary>The Linux launcher has releases of its own.</summary>
+    private const string LauncherFeed = "launcher/linux/";
+#endif
+
     /// <summary>Every published launcher release, newest first (the changelog shown in Settings).
     /// Anonymous; an older server without the endpoint just has no changelog.</summary>
     public async Task<IReadOnlyList<LauncherReleaseInfo>> GetLauncherReleasesAsync(CancellationToken ct = default)
     {
-        var resp = await _http.GetAsync("launcher/releases", ct);
+        var resp = await _http.GetAsync(LauncherFeed + "releases", ct);
         if (resp.StatusCode is HttpStatusCode.NoContent or HttpStatusCode.NotFound)
         {
             resp.Dispose();
@@ -1973,7 +1980,7 @@ public sealed partial class ApiClient
     /// Anonymous, so it works before the user logs in.</summary>
     public async Task<LauncherReleaseInfo?> GetLatestLauncherAsync(CancellationToken ct = default)
     {
-        var resp = await _http.GetAsync("launcher/latest", ct);
+        var resp = await _http.GetAsync(LauncherFeed + "latest", ct);
         if (resp.StatusCode is HttpStatusCode.NoContent or HttpStatusCode.NotFound)
         {
             resp.Dispose();
@@ -1985,7 +1992,7 @@ public sealed partial class ApiClient
     /// <summary>Streams the latest launcher package. The caller owns the response and must dispose it.</summary>
     public async Task<HttpResponseMessage> DownloadLauncherAsync(CancellationToken ct = default)
     {
-        var resp = await _http.GetAsync("launcher/download", HttpCompletionOption.ResponseHeadersRead, ct);
+        var resp = await _http.GetAsync(LauncherFeed + "download", HttpCompletionOption.ResponseHeadersRead, ct);
         await EnsureSuccessKeepBody(resp, ct);
         return resp;
     }
@@ -1997,12 +2004,12 @@ public sealed partial class ApiClient
     /// is fetched instead; the caller checks whatever arrives against the manifest either way.</remarks>
     public async Task<HttpResponseMessage> DownloadLauncherAsync(string sha256, CancellationToken ct = default)
     {
-        var resp = await _http.GetAsync($"launcher/download?sha256={Uri.EscapeDataString(sha256)}",
+        var resp = await _http.GetAsync($"{LauncherFeed}download?sha256={Uri.EscapeDataString(sha256)}",
             HttpCompletionOption.ResponseHeadersRead, ct);
         if (resp.StatusCode == HttpStatusCode.NotFound)
         {
             resp.Dispose();
-            resp = await _http.GetAsync("launcher/download", HttpCompletionOption.ResponseHeadersRead, ct);
+            resp = await _http.GetAsync(LauncherFeed + "download", HttpCompletionOption.ResponseHeadersRead, ct);
         }
         await EnsureSuccessKeepBody(resp, ct);
         return resp;

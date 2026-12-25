@@ -4,10 +4,8 @@ using System.Globalization;
 using System.IO.Compression;
 using System.Net;
 using System.Net.Http;
-using System.Net.Http.Json;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
-using System.Text.Json;
 using System.Text.RegularExpressions;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
@@ -49,15 +47,11 @@ public static class LinuxUpdater
     /// <summary>The program's name inside the package.</summary>
     private const string ProgramName = "cloudlauncher";
 
-    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
     private static readonly HttpClient Http = CreateHttp();
 
     /// <summary>Held from the first download until this process exits once the files are swapped, so a
     /// second click cannot start another update on the same folder.</summary>
     private static readonly SemaphoreSlim Applying = new(1, 1);
-
-    /// <summary>The newer, verified release the startup check found, if any.</summary>
-    public static LauncherReleaseInfo? Available { get; private set; }
 
     private static HttpClient CreateHttp()
     {
@@ -75,126 +69,6 @@ public static class LinuxUpdater
 
     private static string ServerUrl => App.State.Settings.ServerUrl.Trim().TrimEnd('/');
 
-    // ── the feed ──────────────────────────────────────────────────────────────
-
-    /// <summary>The latest Linux release on the server, or null when none is published (204, or 404
-    /// from a server without the Linux routes).</summary>
-    /// <exception cref="HttpRequestException">The server could not be reached or refused.</exception>
-    /// <exception cref="TimeoutException">The server did not answer within 30 s.</exception>
-    public static async Task<LauncherReleaseInfo?> GetLatestAsync(CancellationToken ct = default)
-    {
-        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
-        timeout.CancelAfter(TimeSpan.FromSeconds(30));
-        try
-        {
-            using var resp = await Http.GetAsync(ServerUrl + "/launcher/linux/latest", timeout.Token);
-            if (resp.StatusCode is HttpStatusCode.NoContent or HttpStatusCode.NotFound) return null;
-            EnsureAnswered(resp);
-            return await resp.Content.ReadFromJsonAsync<LauncherReleaseInfo>(Json, timeout.Token);
-        }
-        catch (OperationCanceledException) when (!ct.IsCancellationRequested)
-        {
-            throw new TimeoutException("The server did not answer in time.");
-        }
-        catch (JsonException)
-        {
-            throw new HttpRequestException("The server's answer was not a release.");
-        }
-    }
-
-    /// <summary>The latest release when it is newer than this launcher, else null. Not checked for a
-    /// signature: <see cref="Verify"/> decides whether it may be installed.</summary>
-    public static async Task<LauncherReleaseInfo?> CheckAsync(CancellationToken ct = default)
-    {
-        var latest = await GetLatestAsync(ct);
-        return latest is not null && AppVersion.IsNewer(latest.Version) ? latest : null;
-    }
-
-    /// <summary>Whether <paramref name="release"/> may be installed: the server is reached over https
-    /// (or http on this machine) and the release is signed for a version newer than this one.</summary>
-    public static UpdateVerification Verify(LauncherReleaseInfo release) =>
-        AppSettings.IsSecureServerUrl(App.State.Settings.ServerUrl)
-            ? UpdateVerifier.Verify(release)
-            : new UpdateVerification(null, $"updates are only installed over https, and the server address is {ServerUrl}");
-
-    /// <summary>
-    /// The release notes for What's New, newest first: the Linux launcher's own releases, or the Windows
-    /// launcher's (the two share their version numbers) when the server has no Linux list yet.
-    /// <c>Linux</c> says which.
-    /// </summary>
-    public static async Task<(IReadOnlyList<LauncherReleaseInfo> Releases, bool Linux)> GetReleasesAsync(CancellationToken ct = default)
-    {
-        using (var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct))
-        {
-            timeout.CancelAfter(TimeSpan.FromSeconds(30));
-            try
-            {
-                using var resp = await Http.GetAsync(ServerUrl + "/launcher/linux/releases", timeout.Token);
-                if (resp.StatusCode is not (HttpStatusCode.NoContent or HttpStatusCode.NotFound))
-                {
-                    EnsureAnswered(resp);
-                    var list = await resp.Content.ReadFromJsonAsync<List<LauncherReleaseInfo>>(Json, timeout.Token);
-                    if (list is { Count: > 0 }) return (list, true);
-                }
-            }
-            catch (OperationCanceledException) when (!ct.IsCancellationRequested)
-            {
-                throw new TimeoutException("The server did not answer in time.");
-            }
-            catch (JsonException)
-            {
-                throw new HttpRequestException("The server's answer was not a list of releases.");
-            }
-        }
-        return (await App.State.Api.GetLauncherReleasesAsync(ct), false);
-    }
-
-    /// <summary>A failed check or download in words.</summary>
-    public static string Describe(Exception ex) => ex switch
-    {
-        ApiException api => ApiClient.ServerSentence(api) ?? api.Message,
-        HttpRequestException { InnerException: { } inner } when inner.Message.Length > 0 => "Could not reach the server: " + inner.Message.TrimEnd('.') + ".",
-        HttpRequestException http => http.Message,
-        _ => ex.Message
-    };
-
-    private static void EnsureAnswered(HttpResponseMessage resp)
-    {
-        if (!resp.IsSuccessStatusCode)
-            throw new HttpRequestException($"The server answered {(int)resp.StatusCode} {resp.ReasonPhrase}.", null, resp.StatusCode);
-    }
-
-    // ── the startup check ────────────────────────────────────────────────────
-
-    /// <summary>Looks for a newer release once, in the background, a little after start, and says so on
-    /// the status line. Never installs anything by itself.</summary>
-    public static void CheckInBackground()
-    {
-        if (!OperatingSystem.IsLinux()) return;
-        _ = Task.Run(async () =>
-        {
-            try
-            {
-                await Task.Delay(TimeSpan.FromSeconds(6));
-                if (await CheckAsync() is not { } release) return;
-                var check = Verify(release);
-                if (!check.IsValid)
-                {
-                    AppLog.Log("update", $"CloudLauncher {release.Version} is not offered: {check.Failure}.");
-                    return;
-                }
-                Available = release;
-                AppLog.Log("update", $"CloudLauncher {release.Version} is available.");
-                Dispatcher.UIThread.Post(() =>
-                    MainWindow.Current?.Toast($"CloudLauncher {release.Version} is out: Settings > Check for Updates"));
-            }
-            catch (Exception ex)
-            {
-                AppLog.Log("update", "Could not look for a new version: " + Describe(ex));
-            }
-        });
-    }
-
     // ── applying ─────────────────────────────────────────────────────────────
 
     /// <summary>
@@ -210,10 +84,44 @@ public static class LinuxUpdater
     public static async Task DownloadAndApplyAsync(LauncherReleaseInfo release, IProgress<double>? progress = null,
         CancellationToken ct = default, IProgress<string>? status = null)
     {
+        var exe = await InstallAsync(release, progress, ct, status);
+        status?.Report("Restarting...");
+        Restart(exe);
+    }
+
+    /// <summary>"cloudlauncher --update": puts the newest version in without opening a window. The exit code is 0 when it did.</summary>
+    public static int UpdateWithoutWindow()
+    {
+        try
+        {
+            using var feed = new CancellationTokenSource(TimeSpan.FromSeconds(20));
+            var latest = App.State.Update.GetLatestAsync(feed.Token).GetAwaiter().GetResult();
+            if (latest is null || !AppVersion.IsNewer(latest.Version))
+            {
+                Console.WriteLine($"CloudLauncher {AppVersion.CurrentString} is the newest version.");
+                return 1;
+            }
+            Console.WriteLine($"Installing CloudLauncher {latest.Version}...");
+            InstallAsync(latest, null, CancellationToken.None, null).GetAwaiter().GetResult();
+            Console.WriteLine("Done.");
+            return 0;
+        }
+        catch (Exception ex)
+        {
+            AppLog.LogError("update", ex);
+            Console.Error.WriteLine(ex.Message);
+            return 2;
+        }
+        finally { AppLog.Flush(); }
+    }
+
+    /// <summary>Everything but the restart. Returns the program that now holds the new version.</summary>
+    private static async Task<string> InstallAsync(LauncherReleaseInfo release, IProgress<double>? progress, CancellationToken ct, IProgress<string>? status)
+    {
         if (!OperatingSystem.IsLinux())
             throw new UpdateBlockedException("This updater installs the Linux launcher, and this computer is not running Linux.");
 
-        var check = Verify(release);
+        var check = App.State.Update.Verify(release);
         if (!check.IsValid || check.Manifest is not { } manifest)
             throw Refused(check.Failure ?? "the release could not be verified");
         if (OtherArchitecture(release.FileName) is { } other)
@@ -269,22 +177,24 @@ public static class LinuxUpdater
             // Installed, the lock stays taken until this process exits, which is next.
             if (!installed) Applying.Release();
         }
-
-        status?.Report("Restarting...");
-        Restart(exe);
+        return exe;
     }
 
-    /// <summary>Starts this launcher's program again once this process has exited, then shuts this one
-    /// down. For an update, and for settings that only apply at start (the server address).</summary>
-    /// <remarks>The new process waits for this one to be gone, because a second launcher on the same
-    /// profile only asks the first one to come forward (LinuxSingleInstance). It gives up waiting after a
-    /// minute and starts anyway.</remarks>
-    public static void Restart(string? exe = null)
+    /// <summary>Starts this launcher's program again once this process has exited, then shuts this one down.</summary>
+    private static void Restart(string exe)
     {
-        exe ??= Environment.ProcessPath;
-        if (!OperatingSystem.IsLinux() || string.IsNullOrEmpty(exe))
-            throw new InvalidOperationException("Restart the launcher yourself to finish.");
+        StartAgain(exe);
+        Dispatcher.UIThread.Post(() =>
+        {
+            if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop) desktop.Shutdown();
+            else Environment.Exit(0);
+        });
+    }
 
+    /// <summary>Starts <paramref name="exe"/> once this process is gone: a second launcher on the same profile only asks the first
+    /// one to come forward (LinuxSingleInstance). It gives up waiting after a minute and starts anyway.</summary>
+    internal static void StartAgain(string exe)
+    {
         const string waitThenStart =
             "i=0; " +
             "while [ \"$i\" -lt 300 ] && [ -d \"/proc/$1\" ]; do " +
@@ -303,12 +213,6 @@ public static class LinuxUpdater
         psi.ArgumentList.Add(Environment.ProcessId.ToString(CultureInfo.InvariantCulture));
         Process.Start(psi)?.Dispose();
         AppLog.Log("app", "Restarting.");
-
-        Dispatcher.UIThread.Post(() =>
-        {
-            if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop) desktop.Shutdown();
-            else Environment.Exit(0);
-        });
     }
 
     /// <summary>Streams the package the manifest names into <paramref name="path"/>, hashing it on the
@@ -326,7 +230,8 @@ public static class LinuxUpdater
         }
         using (resp)
         {
-            EnsureAnswered(resp);
+            if (!resp.IsSuccessStatusCode)
+                throw new HttpRequestException($"The server answered {(int)resp.StatusCode} {resp.ReasonPhrase}.", null, resp.StatusCode);
             if (resp.Content.Headers.ContentLength is { } declared && declared != manifest.Size)
                 throw Refused($"the server offered {declared} bytes, but the signed package is {manifest.Size}");
 

@@ -1,0 +1,106 @@
+<!-- Ported from CloudLauncher/Views/ModPlanView.xaml by tools/linux-port. Do not edit: change that file and run the tool. -->
+<w:UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" xmlns:slate="using:CloudLauncher.Controls" xmlns:local="using:CloudLauncher.Views" x:CompileBindings="False" x:Class="CloudLauncher.Views.ModPlanView" Background="Transparent" Focusable="True">
+    <w:DockPanel>
+        
+        <w:Grid x:Name="Toolbar" DockPanel.Dock="Top" Margin="0,0,0,10">
+            <w:StackPanel x:Name="ToolbarLeft" Orientation="Horizontal" HorizontalAlignment="Left">
+                
+                <w:TextBlock x:Name="BoardTitle" Theme="{StaticResource H3}" VerticalAlignment="Center" MaxWidth="210" TextTrimming="CharacterEllipsis" ToolTip.Tip="The board being edited - switch or rename it in the rail on the left" />
+                
+                <CheckBox x:Name="DiscordToggle" Content="Discord" VerticalAlignment="Center" Margin="12,0,0,0" c:El.Visibility="Collapsed" c:On.Click="OnDiscordToggled" ToolTip.ShowOnDisabled="True" />
+
+                <w:Border Width="1" Margin="10,4" Background="{DynamicResource BorderBrush}" />
+
+                
+                <w:StackPanel x:Name="CardTools" Orientation="Horizontal">
+                <Button Content="Mod" Theme="{StaticResource SubtleButton}" Padding="11,5" MinHeight="0" c:On.Click="OnAddModCard" ToolTip.Tip="Add a card for one specific mod" />
+                <Button Content="Placeholder" Theme="{StaticResource SubtleButton}" Padding="11,5" MinHeight="0" Margin="6,0,0,0" c:On.Click="OnAddPlaceholder" ToolTip.Tip="Add a card for a mod the pack doesn't have yet: one you still need to find or port" />
+                <Button Content="Group ▾" Theme="{StaticResource SubtleButton}" Padding="11,5" MinHeight="0" Margin="6,0,0,0" c:On.Click="OnAddGroupCard" ToolTip.Tip="Add a live card for every mod sharing a property (category, priority, side...)" />
+                <Button Content="Note" Theme="{StaticResource SubtleButton}" Padding="11,5" MinHeight="0" Margin="6,0,0,0" c:On.Click="OnAddNoteCard" ToolTip.Tip="Add a free-text planning card" />
+                <Button Content="Section" Theme="{StaticResource SubtleButton}" Padding="11,5" MinHeight="0" Margin="6,0,0,0" c:On.Click="OnAddSection" ToolTip.Tip="Add a titled region - dragging it carries the cards inside" />
+                <Button x:Name="ArrowToolButton" Content="Arrow" Theme="{StaticResource SubtleButton}" Padding="11,5" MinHeight="0" Margin="6,0,0,0" c:On.Click="OnToggleArrowTool" ToolTip.Tip="Draw arrows between cards: click a card, then the card it points to. Stays on until you click it again or press Esc." />
+                </w:StackPanel>
+                
+                <Button x:Name="DrawToolButton" Content="Draw" Theme="{StaticResource SubtleButton}" Padding="11,5" MinHeight="0" Margin="6,0,0,0" c:On.Click="OnToggleDraw" ToolTip.Tip="Draw on the board with a pen, the mouse or a finger (D). Flip the pen over to erase, any time. Stays on until you click it again or press Esc." />
+                <Button Content="Tools ▾" Theme="{StaticResource SubtleButton}" Padding="11,5" MinHeight="0" Margin="10,0,0,0" c:On.Click="OnTools" ToolTip.Tip="Show the boards in a Discord channel, fill the board automatically, tidy it, snap it to the grid, or clear it" />
+            </w:StackPanel>
+
+            
+            <w:StackPanel x:Name="ToolbarRight" Orientation="Horizontal" HorizontalAlignment="Right">
+                
+                <w:StackPanel x:Name="SyncBadge" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,14,0" c:El.Visibility="Collapsed" Background="Transparent">
+                    <Ellipse x:Name="SyncDot" Width="7" Height="7" VerticalAlignment="Center" Margin="0,0,6,0" Fill="{DynamicResource TextTertiaryBrush}" />
+                    <w:TextBlock x:Name="SyncText" Theme="{StaticResource Caption}" VerticalAlignment="Center" Foreground="{DynamicResource TextTertiaryBrush}" />
+                </w:StackPanel>
+                <w:TextBlock x:Name="PlanStatus" Theme="{StaticResource Caption}" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,10,0" MaxWidth="360" TextTrimming="CharacterEllipsis" />
+                
+                <Button x:Name="PlaceholderSummary" Theme="{StaticResource SubtleButton}" Padding="10,5" MinHeight="0" Margin="0,0,8,0" c:El.Visibility="Collapsed" c:On.Click="OnPlaceholderSummary" />
+                <Button x:Name="RailToggle" Theme="{StaticResource IconButton}" Content="" FontFamily="{DynamicResource IconFont}" FontSize="13" ToolTip.Tip="Show or hide the boards rail" c:On.Click="OnToggleRail" />
+                
+                <CheckBox x:Name="GridToggle" Content="Grid" IsChecked="True" VerticalAlignment="Center" Margin="10,0,8,0" c:On.Click="OnGridToggled" ToolTip.Tip="Snap cards to the grid. Untick to place them freely." />
+                <Button Theme="{StaticResource IconButton}" Content="" FontFamily="{DynamicResource IconFont}" FontSize="13" ToolTip.Tip="Zoom out" c:On.Click="OnZoomOut" />
+                <Button Theme="{StaticResource IconButton}" Content="" FontFamily="{DynamicResource IconFont}" FontSize="13" ToolTip.Tip="Zoom in" c:On.Click="OnZoomIn" />
+                <Button Theme="{StaticResource SubtleButton}" Content="Fit" Padding="12,6" Margin="6,0,0,0" ToolTip.Tip="Fit the whole board to the view" c:On.Click="OnFit" />
+            </w:StackPanel>
+        </w:Grid>
+
+        
+        <w:Grid x:Name="Part1">
+            <w:Grid.ColumnDefinitions>
+                <ColumnDefinition Width="230" />
+                <ColumnDefinition Width="*" />
+            </w:Grid.ColumnDefinitions>
+
+            
+            <slate:SlateBorder x:Name="RailHost" Grid.Column="0" Margin="0,0,10,0" Background="{DynamicResource Surface1Brush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8">
+                
+                <w:DockPanel Margin="8">
+                    <w:Grid DockPanel.Dock="Top" Margin="2,2,2,6">
+                        <w:TextBlock Text="BOARDS" Theme="{StaticResource Caption}" Foreground="{DynamicResource TextTertiaryBrush}" VerticalAlignment="Center" />
+                        <w:TextBlock x:Name="RailSummary" HorizontalAlignment="Right" VerticalAlignment="Center" Theme="{StaticResource Caption}" Foreground="{DynamicResource TextTertiaryBrush}" MaxWidth="120" TextTrimming="CharacterEllipsis" />
+                    </w:Grid>
+                    
+                    <ContentControl x:Name="RailNewChips" DockPanel.Dock="Bottom" Margin="0,7,0,0" />
+
+                    
+                    <ScrollViewer x:Name="RailScroll" Background="Transparent" Padding="0,0,2,0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" DragDrop.AllowDrop="True" c:On.DragOver="OnRailDragOver" c:On.Drop="OnRailDrop" c:On.DragLeave="OnRailDragLeave">
+                        <w:StackPanel x:Name="RailList" Background="Transparent" />
+                    </ScrollViewer>
+                </w:DockPanel>
+            </slate:SlateBorder>
+
+            <slate:SlateBorder x:Name="Viewport" Grid.Column="1" ClipToBounds="True" Focusable="True" FocusAdorner="{x:Null}" Background="{DynamicResource Surface1Brush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" c:On.MouseWheel="OnViewportWheel" c:On.PreviewMouseLeftButtonDown="OnViewportPreviewMouseDown" c:On.PreviewMouseLeftButtonUp="OnViewportPreviewMouseUp" c:On.MouseLeftButtonDown="OnViewportMouseDown" c:On.MouseMove="OnViewportMouseMove" c:On.MouseLeftButtonUp="OnViewportMouseUp" c:On.MouseRightButtonUp="OnViewportRightClick">
+                <w:Grid>
+                    
+                    <Decorator x:Name="GridBackdrop" IsHitTestVisible="False" />
+
+                    <w:Canvas x:Name="BoardCanvas" RenderTransformOrigin="0%,0%" HorizontalAlignment="Left" VerticalAlignment="Top">
+                        <w:Canvas.RenderTransform>
+                            <TransformGroup>
+                                <ScaleTransform ScaleX="1" ScaleY="1" />
+                                <TranslateTransform X="0" Y="0" />
+                            </TransformGroup>
+                        </w:Canvas.RenderTransform>
+                    </w:Canvas>
+
+                    
+                    <w:Canvas x:Name="InkHost" IsHitTestVisible="False" HorizontalAlignment="Left" VerticalAlignment="Top" />
+
+                    
+                    <local:PlanInkSurface x:Name="InkSurface" />
+
+                    
+                    <w:StackPanel x:Name="EmptyHint" IsHitTestVisible="False" HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="380">
+                        <w:TextBlock Text="Plan your modpack here" Theme="{StaticResource H3}" HorizontalAlignment="Center" Margin="0,0,0,6" />
+                        <w:TextBlock Theme="{StaticResource Caption}" Foreground="{DynamicResource TextTertiaryBrush}" TextAlignment="Center" TextWrapping="Wrap" Text="Add mods with the Mod button above, add a live group card for a category or priority, and connect them with arrows: turn on Arrow above and click one card then another, or drag the dot on a card's edge. Double-click anywhere for a note, right-click for everything else. Drop cards onto a section and they move with it; shift-drag to select a group. Turn on Draw to sketch on the board with a pen, the mouse or a finger." />
+                    </w:StackPanel>
+
+                    
+                    <slate:SlateBorder x:Name="InkPalette" c:El.Visibility="Collapsed" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="12,10,12,0" Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1" CornerRadius="8" Padding="5,3" slate:SlateBorder.Shadow="True">
+                        <w:WrapPanel x:Name="InkPaletteRow" Orientation="Horizontal" VerticalAlignment="Center" />
+                    </slate:SlateBorder>
+                </w:Grid>
+            </slate:SlateBorder>
+        </w:Grid>
+    </w:DockPanel>
+</w:UserControl>

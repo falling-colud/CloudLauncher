@@ -1,0 +1,19 @@
+<!-- Ported from CloudLauncher/Views/DialogOverlay.xaml by tools/linux-port. Do not edit: change that file and run the tool. -->
+<w:UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" xmlns:slate="using:CloudLauncher.Controls" x:CompileBindings="False" x:Class="CloudLauncher.Views.DialogOverlay">
+    <w:Grid>
+        <w:Border x:Name="Backdrop" Background="#A6000000" c:On.MouseLeftButtonDown="OnBackdrop" />
+        <slate:SlateBorder x:Name="Card" Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1" CornerRadius="12" Padding="24" MaxWidth="460" MinWidth="320" HorizontalAlignment="Center" VerticalAlignment="Center">
+            <slate:SlateBorder.Effect>
+                <DropShadowDirectionEffect Color="#000000" Opacity="0.55" BlurRadius="28" ShadowDepth="6" />
+            </slate:SlateBorder.Effect>
+            <w:StackPanel>
+                <w:TextBlock x:Name="TitleText" Theme="{StaticResource H2}" TextWrapping="Wrap" />
+                <w:TextBlock x:Name="MessageText" Theme="{StaticResource Body}" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,10,0,0" />
+                <w:StackPanel x:Name="ButtonRow" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,22,0,0">
+                    <Button x:Name="CancelButton" Theme="{StaticResource SubtleButton}" Margin="0,0,8,0" c:On.Click="OnCancel" />
+                    <Button x:Name="ConfirmButton" Theme="{StaticResource AccentButton}" c:On.Click="OnConfirm" />
+                </w:StackPanel>
+            </w:StackPanel>
+        </slate:SlateBorder>
+    </w:Grid>
+</w:UserControl>

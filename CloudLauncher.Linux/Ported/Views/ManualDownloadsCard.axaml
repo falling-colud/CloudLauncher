@@ -1,0 +1,90 @@
+<!-- Ported from CloudLauncher/Views/ManualDownloadsCard.xaml by tools/linux-port. Do not edit: change that file and run the tool. -->
+<w:UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" xmlns:slate="using:CloudLauncher.Controls" xmlns:views="using:CloudLauncher.Views" xmlns:anim="using:CloudLauncher.Animations" x:CompileBindings="False" x:Class="CloudLauncher.Views.ManualDownloadsCard" DragDrop.AllowDrop="True" c:On.DragOver="OnDragOver" c:On.Drop="OnDrop">
+    <slate:SlateBorder Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1" CornerRadius="12" Padding="22">
+        <slate:SlateBorder.Effect>
+            <DropShadowDirectionEffect Color="#000000" Opacity="0.55" BlurRadius="28" ShadowDepth="6" />
+        </slate:SlateBorder.Effect>
+
+        <w:DockPanel>
+            <w:StackPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+                <w:DockPanel>
+                    <w:TextBlock x:Name="CountLabel" DockPanel.Dock="Right" Theme="{StaticResource Caption}" VerticalAlignment="Center" Margin="12,0,0,0" />
+                    <w:TextBlock x:Name="TitleText" Theme="{StaticResource H2}" TextWrapping="Wrap" Text="Download by hand" />
+                </w:DockPanel>
+                <w:TextBlock x:Name="PackLabel" Theme="{StaticResource Caption}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis" />
+                <w:TextBlock x:Name="IntroText" Theme="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,10,0,0" Text="CurseForge only lets its own website and app download these: their authors switched off downloads in other launchers. Click Download on each one. The page starts the download by itself, and the launcher picks the file up from your Downloads folder and puts it in the instance." />
+            </w:StackPanel>
+
+            
+            <w:StackPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+                <slate:SlateBorder Background="{DynamicResource Surface1Brush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="8" Padding="12,8">
+                    <w:StackPanel>
+                        <w:DockPanel>
+                            <w:StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button Content="Open" Theme="{StaticResource LinkButton}" Margin="10,0,0,0" c:On.Click="OnOpenWatchFolder" ToolTip.Tip="Open this folder in the file manager" />
+                                <Button Content="Change..." Theme="{StaticResource LinkButton}" Margin="10,0,0,0" c:On.Click="OnChangeWatchFolder" ToolTip.Tip="Look in another folder, if your browser saves downloads somewhere else" />
+                            </w:StackPanel>
+                            <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="13" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                            <w:TextBlock x:Name="WatchLabel" Theme="{StaticResource Caption}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                        </w:DockPanel>
+                        <CheckBox x:Name="RemoveBox" Content="Remove each file from that folder once it is added" Margin="0,8,0,0" c:On.Checked="OnRemoveChanged" c:On.Unchecked="OnRemoveChanged" />
+                    </w:StackPanel>
+                </slate:SlateBorder>
+
+                <w:Grid Margin="0,12,0,0">
+                    <w:Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </w:Grid.ColumnDefinitions>
+                    <w:TextBlock x:Name="StatusLabel" Grid.Column="0" Theme="{StaticResource Caption}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0" />
+                    <w:StackPanel Grid.Column="1" Orientation="Horizontal">
+                        <Button x:Name="AddFilesButton" Content="Add files..." c:On.Click="OnAddFiles" Margin="0,0,8,0" Padding="14,5" ToolTip.Tip="Pick files you already downloaded. You can also drop them on this window." />
+                        <Button x:Name="OpenAllButton" Content="Download all" c:On.Click="OnOpenAll" Margin="0,0,8,0" Padding="14,5" ToolTip.Tip="Open every waiting file's download page in your browser" />
+                        <Button x:Name="CloseButton" Content="Close" c:On.Click="OnClose" Padding="14,5" />
+                        <Button x:Name="PlayButton" Content="Play anyway" Theme="{StaticResource AccentButton}" c:On.Click="OnPlay" Margin="8,0,0,0" Padding="14,5" c:El.Visibility="Collapsed" />
+                    </w:StackPanel>
+                </w:Grid>
+            </w:StackPanel>
+
+            <slate:SlateBorder Background="{DynamicResource Surface1Brush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="8" Padding="4">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" anim:Animate.SmoothScroll="True">
+                    <ItemsControl x:Name="FileList">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <w:Border Padding="8,8" Margin="0,0,0,1" CornerRadius="6" Background="Transparent">
+                                    <w:DockPanel>
+                                        <slate:SlateBorder DockPanel.Dock="Left" Width="36" Height="36" Margin="0,0,12,0" Background="{c:Res Surface0Brush}" BorderBrush="{c:Res BorderBrush}" BorderThickness="1" CornerRadius="6" ClipToBounds="True" VerticalAlignment="Top">
+                                            <w:Grid>
+                                                <w:TextBlock Text="{Binding Initial}" Theme="{StaticResource H3}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                <w:Image views:IconLoader.Url="{Binding IconUrl}" views:IconLoader.DecodeWidth="36" Stretch="Uniform" />
+                                            </w:Grid>
+                                        </slate:SlateBorder>
+
+                                        <w:StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="10,0,0,0">
+                                            <slate:SlateBorder Theme="{StaticResource Pill}" Background="{Binding PillBackground}" Margin="0,0,8,0">
+                                                <w:TextBlock Text="{Binding StatusText}" Theme="{StaticResource PillText}" Foreground="{Binding PillForeground}" />
+                                            </slate:SlateBorder>
+                                            <Button Theme="{StaticResource AccentButton}" Padding="12,4" Margin="0,0,4,0" c:El.Visibility="{Binding DownloadVisibility}" c:On.Click="OnDownloadRow" ToolTip.Tip="{Binding DownloadTip}">
+                                                <w:StackPanel Orientation="Horizontal">
+                                                    <w:TextBlock Text="" FontFamily="{c:Res IconFont}" FontSize="12" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                                    <w:TextBlock Text="Download" VerticalAlignment="Center" />
+                                                </w:StackPanel>
+                                            </Button>
+                                            <Button Theme="{StaticResource IconButton}" Width="28" Height="28" MinWidth="0" MinHeight="0" Padding="0" Content="" FontFamily="{c:Res IconFont}" FontSize="12" ToolTip.Tip="More" c:On.Click="OnRowMenu" Tag="{Binding}" AutomationProperties.Name="More options" />
+                                        </w:StackPanel>
+
+                                        <w:StackPanel VerticalAlignment="Center">
+                                            <w:TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                            <w:TextBlock Text="{Binding Meta}" Theme="{StaticResource Caption}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Meta}" />
+                                            <w:TextBlock Text="{Binding Note}" Theme="{StaticResource Caption}" Margin="0,2,0,0" TextWrapping="Wrap" Foreground="{c:Res WarningBrush}" c:El.Visibility="{Binding NoteVisibility}" />
+                                        </w:StackPanel>
+                                    </w:DockPanel>
+                                </w:Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </slate:SlateBorder>
+        </w:DockPanel>
+    </slate:SlateBorder>
+</w:UserControl>

@@ -282,8 +282,7 @@ public static class InkScenario
         // ── keys ──
         bool Press(Key k)
         {
-            var e = new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(_view)!, 0, k) { RoutedEvent = Keyboard.KeyDownEvent };
-            return (bool)Call("HandleInkKey", e)!;
+            return (bool)Call("HandleInkKey", Program.KeyArgs(_view, k))!;
         }
         Check("Esc first drops the selection", Press(Key.Escape) && selected.Count == 0 && surface.IsHitTestVisible);
         Check("E picks the eraser", Press(Key.E) && Field<object>("_inkTool").ToString() == "Eraser");

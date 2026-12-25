@@ -1,0 +1,176 @@
+<!-- Ported from CloudLauncher/Views/ModListView.xaml by tools/linux-port. Do not edit: change that file and run the tool. -->
+<w:UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" xmlns:slate="using:CloudLauncher.Controls" xmlns:local="using:CloudLauncher.Views" x:CompileBindings="False" x:Class="CloudLauncher.Views.ModListView" Background="Transparent">
+    <w:UserControl.Resources>
+        <local:BoolToVisibilityConverter x:Key="BoolVis" />
+    </w:UserControl.Resources>
+    <w:DockPanel c:On.PreviewKeyDown="OnPreviewKeyDown">
+        
+        <w:StackPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+            <w:Grid>
+                <w:Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </w:Grid.ColumnDefinitions>
+                <w:StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Top">
+                    <ComboBox x:Name="SourceFilterBox" Width="120" Margin="0,0,8,6" VerticalAlignment="Top" c:On.SelectionChanged="OnSourceFilterChanged" ToolTip.Tip="Show only mods from one store" SelectedIndex="0">
+                        <ComboBoxItem Content="All sources" />
+                        <ComboBoxItem Content="CurseForge" />
+                        <ComboBoxItem Content="Modrinth" />
+                        <ComboBoxItem Content="External" />
+                    </ComboBox>
+                    
+                    <local:CompactSearchBox x:Name="SearchBox" Margin="0,0,0,6" VerticalAlignment="Top" Placeholder="Filter mods" SearchToolTip="Filter by name, version, source, category or folder" />
+                </w:StackPanel>
+                <w:WrapPanel Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Top">
+                    
+                    <w:StackPanel Orientation="Horizontal" Margin="0,0,10,6" VerticalAlignment="Top">
+                        <w:TextBlock Text="Sort" Theme="{StaticResource Caption}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                        <ComboBox x:Name="SortBox" Width="112" c:On.SelectionChanged="OnSortChanged">
+                            <ComboBoxItem Content="Priority" Tag="Priority" />
+                            <ComboBoxItem Content="Name" Tag="Name" />
+                            <ComboBoxItem Content="Version" Tag="Version" />
+                            <ComboBoxItem Content="Source" Tag="Source" />
+                            <ComboBoxItem Content="Add date" Tag="AddDate" />
+                            <ComboBoxItem Content="Updates" Tag="UpdateDate" />
+                            <ComboBoxItem Content="Status" Tag="Status" />
+                            <ComboBoxItem Content="Side" Tag="Side" />
+                            <ComboBoxItem Content="Licence" Tag="Licence" />
+                        </ComboBox>
+                        <Button x:Name="SortDirButton" Theme="{StaticResource IconButton}" Content="" FontFamily="{DynamicResource IconFont}" FontSize="12" Margin="4,0,0,0" ToolTip.Tip="Reverse sort direction" c:On.Click="OnToggleSortDir" />
+                    </w:StackPanel>
+                    
+                    <w:StackPanel x:Name="LowModePanel" Orientation="Horizontal" Margin="0,0,10,6" VerticalAlignment="Center" c:El.Visibility="Collapsed">
+                        <CheckBox x:Name="LowModeBox" Content="Low mode" VerticalAlignment="Center" Margin="0,0,2,0" c:On.Click="OnLowModeToggled" ToolTip.Tip="Turn the pack's heaviest visual settings down before each launch, and switch a few purely decorative client-side mods off, so it runs on a modest machine. Your own values are backed up and put back when you turn it off. Click the ? for exactly what changes." />
+                        <Button Theme="{StaticResource IconButton}" Content="" FontFamily="{DynamicResource IconFont}" FontSize="12" ToolTip.Tip="What does low mode do?" c:On.Click="OnExplainLowMode" />
+                    </w:StackPanel>
+                    
+                    <Button Theme="{StaticResource HeaderActionButton}" Margin="0,0,8,6" c:On.Click="OnImportModpack" ToolTip.Tip="Import mods from a modpack file">
+                        <w:StackPanel Orientation="Horizontal">
+                            <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="13" Margin="0,0,6,0" VerticalAlignment="Center" />
+                            <w:TextBlock Text="Import..." VerticalAlignment="Center" />
+                        </w:StackPanel>
+                    </Button>
+                    <Button x:Name="OpenFolderButton" Theme="{StaticResource HeaderIconButton}" Content="" Margin="0,0,4,6" FontFamily="{DynamicResource IconFont}" ToolTip.Tip="Open this instance's mods folder" c:On.Click="OnOpenModsFolder" />
+                    <Button x:Name="RefreshButton" Theme="{StaticResource HeaderIconButton}" Content="" Margin="0,0,0,6" FontFamily="{DynamicResource IconFont}" ToolTip.Tip="Re-scan the mods folder and check every mod against its store again (F5)" c:On.Click="OnRefresh" />
+                </w:WrapPanel>
+            </w:Grid>
+            <w:TextBlock x:Name="StatusLabel" Theme="{StaticResource Caption}" Margin="2,0,0,0" Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+        </w:StackPanel>
+
+        
+        <slate:SlateBorder x:Name="SelectionBar" DockPanel.Dock="Top" c:El.Visibility="Collapsed" Margin="0,0,0,10" Padding="12,8" CornerRadius="6" Background="{DynamicResource AccentSoftBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1">
+            <w:WrapPanel>
+                <w:StackPanel Orientation="Horizontal" Margin="0,2,12,2">
+                    <w:TextBlock x:Name="SelectionLabel" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                    <Button Content="Select all" c:On.Click="OnSelectAll" Theme="{StaticResource LinkButton}" Margin="12,0,0,0" VerticalAlignment="Center" />
+                    <Button Content="Clear" c:On.Click="OnClearSelection" Theme="{StaticResource LinkButton}" Margin="10,0,0,0" VerticalAlignment="Center" />
+                </w:StackPanel>
+                <w:StackPanel Orientation="Horizontal" Margin="0,2,0,2">
+                    <Button x:Name="BulkEnableButton" Content="Enable" c:On.Click="OnBulkEnable" Padding="10,3" MinHeight="0" MinWidth="0" Margin="0,0,6,0" />
+                    <Button x:Name="BulkDisableButton" Content="Disable" c:On.Click="OnBulkDisable" Padding="10,3" MinHeight="0" MinWidth="0" Margin="0,0,6,0" />
+                    <Button x:Name="BulkUpdateButton" Content="Update" c:On.Click="OnBulkUpdate" Padding="10,3" MinHeight="0" MinWidth="0" Margin="0,0,6,0" />
+                    <Button x:Name="BulkOptionsButton" Content="Options ▾" c:On.Click="OnBulkOptions" Padding="10,3" MinHeight="0" MinWidth="0" Margin="0,0,6,0" />
+                    <Button Content="Delete" c:On.Click="OnBulkDelete" Padding="10,3" MinHeight="0" MinWidth="0" Foreground="{DynamicResource DangerBrush}" />
+                </w:StackPanel>
+            </w:WrapPanel>
+        </slate:SlateBorder>
+
+        <slate:SlateBorder Background="{DynamicResource Surface1Brush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6">
+          <w:Grid>
+            <w:DataGrid x:Name="ModGrid" AutoGenerateColumns="False" CanUserAddRows="False" CanUserSortColumns="True" HeadersVisibility="Column" RowHeaderWidth="0" SelectionMode="Multiple" SelectionUnit="FullRow" IsReadOnly="True" Background="Transparent" BorderThickness="0" c:On.SizeChanged="OnGridSizeChanged" c:On.Sorting="OnGridSorting" c:On.SelectionChanged="OnGridSelectionChanged" c:On.PreviewMouseRightButtonDown="OnModGridPreviewMouseRightButtonDown" c:On.MouseRightButtonUp="OnModGridRightClick" c:On.MouseDoubleClick="OnModDoubleClick">
+                <w:DataGrid.Columns>
+                    <w:DataGridTemplateColumn Header="" Width="46" CanUserSort="False">
+                        <w:DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <slate:SlateBorder Width="28" Height="28" Background="{c:Res Surface3Brush}" BorderBrush="{c:Res BorderBrush}" BorderThickness="1" CornerRadius="6" ClipToBounds="True">
+                                    <w:Grid>
+                                        <w:TextBlock Text="{Binding Initial}" FontWeight="SemiBold" FontSize="12" Foreground="{c:Res TextSecondaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        
+                                        <w:Image local:IconLoader.Url="{Binding IconUrl}" local:IconLoader.DecodeWidth="28" Stretch="Uniform" />
+                                    </w:Grid>
+                                </slate:SlateBorder>
+                            </DataTemplate>
+                        </w:DataGridTemplateColumn.CellTemplate>
+                    </w:DataGridTemplateColumn>
+                    
+                    <w:DataGridTemplateColumn x:Name="NameColumn" Header="Name" SortMemberPath="DisplayName" Width="*" MinWidth="120">
+                        <w:DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <w:TextBlock Text="{Binding DisplayName}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" c:On.MouseLeftButtonUp="OnModNameClick" ToolTip.Tip="{Binding PageUrl}">
+                                    <w:TextBlock.Theme><ControlTheme TargetType="TextBlock">
+<Setter Property="c:Dt.B0" Value="{Binding HasPage}" />
+<Setter Property="c:Dt.V0" Value="True" />
+<Style Selector="^:d0"><Setter Property="Cursor" Value="Hand" /></Style>
+<Setter Property="c:Dt.B1" Value="{Binding HasPage}" />
+<Setter Property="c:Dt.V1" Value="True" />
+<Style Selector="^:d1:pointerover"><Setter Property="Foreground" Value="{DynamicResource AccentHoverBrush}" /><Setter Property="TextDecorations" Value="Underline" /></Style>
+</ControlTheme></w:TextBlock.Theme>
+                                </w:TextBlock>
+                            </DataTemplate>
+                        </w:DataGridTemplateColumn.CellTemplate>
+                    </w:DataGridTemplateColumn>
+                    <w:DataGridTextColumn x:Name="VersionColumn" Header="Version" Binding="{Binding VersionLabel}" SortMemberPath="VersionSortKey" Width="140" />
+                    <w:DataGridTextColumn x:Name="SourceColumn" Header="Source" Binding="{Binding SourceLabel}" Width="96" />
+                    
+                    <w:DataGridTextColumn x:Name="SortValueColumn" Width="120" CanUserSort="False" c:El.Visibility="Collapsed">
+                        <w:DataGridTextColumn.ElementTheme><ControlTheme TargetType="TextBlock" BasedOn="{x:Static w:DataGridTextColumn.DefaultElementStyle}">
+<Setter Property="TextTrimming" Value="CharacterEllipsis" />
+</ControlTheme></w:DataGridTextColumn.ElementTheme>
+                    </w:DataGridTextColumn>
+                    <w:DataGridTemplateColumn x:Name="UpdateColumn" Header="Update" Width="88" SortMemberPath="HasUpdate">
+                        <w:DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Button Content="{c:Res ModUpdateButtonLabel}" c:On.Click="OnModAction" c:On.MouseRightButtonUp="OnModActionRightClick" IsEnabled="{Binding HasUpdate}" Padding="6,2" c:El.Visibility="{Binding HasUpdate, Converter={StaticResource BoolVis}}" MinHeight="0" MinWidth="0" FontSize="11" ToolTip.Tip="{Binding LatestVersion.VersionNumber}" />
+                            </DataTemplate>
+                        </w:DataGridTemplateColumn.CellTemplate>
+                    </w:DataGridTemplateColumn>
+                    <w:DataGridTemplateColumn Header="" Width="56" CanUserSort="False">
+                        <w:DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <ToggleButton IsChecked="{Binding Enabled, Mode=OneWay}" c:On.Click="OnModEnabledToggle" ToolTip.Tip="Enable or disable mod" VerticalAlignment="Center" HorizontalAlignment="Center" Width="36" Height="20" Padding="0" MinWidth="0" MinHeight="0">
+                                    <ToggleButton.Theme><ControlTheme TargetType="ToggleButton">
+<Setter Property="FocusAdorner" Value="{x:Null}" />
+<Setter Property="Cursor" Value="Hand" />
+<Setter Property="Template"><ControlTemplate TargetType="ToggleButton">
+                                                        <slate:SlateBorder x:Name="Track" Width="36" Height="20" CornerRadius="10" Background="{DynamicResource Surface3Brush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
+                                                            <Ellipse x:Name="Thumb" Width="14" Height="14" Fill="White" HorizontalAlignment="Left" Margin="3,0,0,0" />
+                                                        </slate:SlateBorder>
+                                                        
+                                                    </ControlTemplate></Setter>
+<Style Selector="^:checked /template/ slate|SlateBorder#Track"><Setter Property="Background" Value="{DynamicResource AccentBrush}" /><Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" /></Style>
+<Style Selector="^:checked /template/ Ellipse#Thumb"><Setter Property="HorizontalAlignment" Value="Right" /><Setter Property="Margin" Value="0,0,3,0" /></Style>
+<Style Selector="^:disabled"><Setter Property="Opacity" Value="0.45" /><Setter Property="Cursor" Value="Arrow" /></Style>
+</ControlTheme></ToggleButton.Theme>
+                                </ToggleButton>
+                            </DataTemplate>
+                        </w:DataGridTemplateColumn.CellTemplate>
+                    </w:DataGridTemplateColumn>
+                </w:DataGrid.Columns>
+                <w:DataGrid.RowTheme><ControlTheme TargetType="w:DataGridRow" BasedOn="{StaticResource {x:Type w:DataGridRow}}">
+<Setter Property="ToolTip.Tip"><Template><w:ToolTip MaxWidth="440">
+                                    <w:TextBlock Text="{Binding TooltipText}" TextWrapping="Wrap" />
+                                </w:ToolTip></Template></Setter>
+<Setter Property="c:Dt.B0" Value="{Binding HasUpdate}" />
+<Setter Property="c:Dt.V0" Value="True" />
+<Style Selector="^:d0"><Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" /></Style>
+<Setter Property="c:Dt.B1" Value="{Binding HasUpdate}" />
+<Setter Property="c:Dt.V1" Value="True" />
+<Style Selector="^:d1:pointerover"><Setter Property="Background" Value="{DynamicResource AccentPressedBrush}" /></Style>
+<Setter Property="c:Dt.B2" Value="{Binding Enabled}" />
+<Setter Property="c:Dt.V2" Value="False" />
+<Style Selector="^:d2"><Setter Property="Foreground" Value="{DynamicResource TextTertiaryBrush}" /><Setter Property="Opacity" Value="0.72" /></Style>
+<Setter Property="c:Dt.B3" Value="{Binding IsExternal}" />
+<Setter Property="c:Dt.V3" Value="True" />
+<Setter Property="c:Dt.B4" Value="{Binding Enabled}" />
+<Setter Property="c:Dt.V4" Value="True" />
+<Style Selector="^:d3:d4"><Setter Property="Foreground" Value="{DynamicResource TextTertiaryBrush}" /></Style>
+</ControlTheme></w:DataGrid.RowTheme>
+                
+            </w:DataGrid>
+
+            
+            <local:PageStateView x:Name="PageStateHost" />
+          </w:Grid>
+        </slate:SlateBorder>
+    </w:DockPanel>
+</w:UserControl>

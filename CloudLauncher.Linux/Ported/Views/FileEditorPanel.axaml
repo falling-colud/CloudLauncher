@@ -1,0 +1,230 @@
+<!-- Ported from CloudLauncher/Views/FileEditorPanel.xaml by tools/linux-port. Do not edit: change that file and run the tool. -->
+<w:UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" x:CompileBindings="False" x:Class="CloudLauncher.Views.FileEditorPanel">
+    <w:Grid>
+        <w:Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </w:Grid.RowDefinitions>
+
+        
+        <w:Border Grid.Row="0" Background="{DynamicResource Surface1Brush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1" Padding="12,8">
+            <w:DockPanel>
+                <w:StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button x:Name="SaveButton" Content="Save" Theme="{StaticResource AccentButton}" c:On.Click="OnSave" Margin="0,0,8,0" Padding="14,5" ToolTip.Tip="Save this file (Ctrl+S)" />
+                    <Button x:Name="SaveAllButton" Content="Save all" c:On.Click="OnSaveAll" Margin="0,0,8,0" Padding="12,5" ToolTip.Tip="Save every file with unsaved changes (Ctrl+Shift+S)" />
+                    <Button x:Name="RevertButton" Content="Revert" c:On.Click="OnRevert" Margin="0,0,8,0" Padding="12,5" Theme="{StaticResource SubtleButton}" ToolTip.Tip="Throw away the changes to this file and reload it from disk" />
+                    <Button Theme="{StaticResource IconButton}" Content="" FontFamily="{DynamicResource IconFont}" FontSize="13" c:On.Click="OnRevealInExplorer" ToolTip.Tip="Show this file in the file manager" />
+                </w:StackPanel>
+                <w:StackPanel Orientation="Horizontal">
+                    <w:TextBlock x:Name="PackLabel" VerticalAlignment="Center" FontWeight="SemiBold" Margin="0,0,14,0" TextTrimming="CharacterEllipsis" MaxWidth="240" />
+                    <Button x:Name="RecentButton" c:On.Click="OnRecent" Margin="0,0,14,0" Padding="10,5" ToolTip.Tip="Files you have edited in this instance before">
+                        <w:StackPanel Orientation="Horizontal">
+                            <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="12" VerticalAlignment="Center" Margin="0,0,7,0" />
+                            <w:TextBlock Text="Recent ▾" VerticalAlignment="Center" />
+                        </w:StackPanel>
+                    </Button>
+                    <CheckBox x:Name="ShowAllBox" Content="All files" VerticalAlignment="Center" Margin="0,0,14,0" c:On.Click="OnShowAllToggled" ToolTip.Tip="Also list files the editor does not recognise as text (jars, images and world data stay hidden)" />
+                    <CheckBox x:Name="WrapBox" Content="Wrap" VerticalAlignment="Center" Margin="0,0,14,0" c:On.Click="OnWrapToggled" ToolTip.Tip="Wrap long lines" />
+                </w:StackPanel>
+            </w:DockPanel>
+        </w:Border>
+
+        <w:Grid Grid.Row="1" x:Name="Part1">
+            <w:Grid.ColumnDefinitions>
+                <ColumnDefinition Width="300" MinWidth="200" />
+                <ColumnDefinition Width="5" />
+                <ColumnDefinition Width="*" MinWidth="320" />
+            </w:Grid.ColumnDefinitions>
+
+            
+            <w:DockPanel Grid.Column="0" Background="{DynamicResource Surface1Brush}">
+                <w:Border DockPanel.Dock="Top" Padding="8,7" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,0,1">
+                    <w:Grid>
+                        <TextBox x:Name="SearchBox" c:On.TextChanged="OnSearchChanged" c:On.KeyDown="OnSearchKeyDown" Padding="26,5,7,5" ToolTip.Tip="Filter by file name - searches the whole instance" />
+                        <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="11" Foreground="{DynamicResource TextTertiaryBrush}" VerticalAlignment="Center" Margin="9,0,0,0" IsHitTestVisible="False" />
+                        <w:TextBlock Text="Search files..." Margin="26,0,0,0" Foreground="{DynamicResource TextTertiaryBrush}" VerticalAlignment="Center" IsHitTestVisible="False">
+                            <w:TextBlock.Theme><ControlTheme TargetType="TextBlock">
+<Setter Property="c:El.Visibility" Value="Collapsed" />
+<Setter Property="c:Dt.B0" Value="{Binding Text, ElementName=SearchBox}" />
+<Setter Property="c:Dt.V0" Value="" />
+<Style Selector="^:d0"><Setter Property="c:El.Visibility" Value="Visible" /></Style>
+</ControlTheme></w:TextBlock.Theme>
+                        </w:TextBlock>
+                    </w:Grid>
+                </w:Border>
+                <w:TextBlock x:Name="TreeStatus" DockPanel.Dock="Bottom" Theme="{StaticResource Caption}" Margin="10,6,10,8" TextWrapping="Wrap" />
+                <TreeView x:Name="FileTree" Background="Transparent" BorderThickness="0" c:On.SelectedItemChanged="OnTreeSelectionChanged">
+                    <TreeView.ItemContainerTheme><ControlTheme TargetType="TreeViewItem" BasedOn="{StaticResource {x:Type TreeViewItem}}">
+<Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
+</ControlTheme></TreeView.ItemContainerTheme>
+                    <TreeView.ItemTemplate>
+                        <TreeDataTemplate ItemsSource="{Binding Children}">
+                            <w:StackPanel Orientation="Horizontal" Margin="0,2">
+                                <w:TextBlock Text="{Binding Glyph}" FontFamily="{c:Res IconFont}" FontSize="11" VerticalAlignment="Center" Margin="0,0,7,0" Foreground="{Binding GlyphBrush}" />
+                                <w:TextBlock Text="{Binding Name}" VerticalAlignment="Center" Foreground="{Binding NameBrush}" />
+                                <w:TextBlock Text="{Binding Suffix}" VerticalAlignment="Center" Margin="6,0,0,0" Theme="{StaticResource Caption}" />
+                            </w:StackPanel>
+                        </TreeDataTemplate>
+                    </TreeView.ItemTemplate>
+                </TreeView>
+            </w:DockPanel>
+
+            <GridSplitter Grid.Column="1" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Background="{DynamicResource BorderBrush}" Width="5" />
+
+            
+            <w:DockPanel Grid.Column="2">
+                
+                <w:Border DockPanel.Dock="Top" Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,0,1">
+                    <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                        <ListBox x:Name="OpenTabs" Background="Transparent" BorderThickness="0" c:On.SelectionChanged="OnTabChanged" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                            <ListBox.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <w:StackPanel Orientation="Horizontal" />
+                                </ItemsPanelTemplate>
+                            </ListBox.ItemsPanel>
+                            <ListBox.ItemContainerTheme><ControlTheme TargetType="ListBoxItem">
+<Setter Property="Padding" Value="0" />
+<Setter Property="Template"><ControlTemplate TargetType="ListBoxItem">
+                                                <w:Border x:Name="bg" Background="Transparent" BorderBrush="Transparent" BorderThickness="0,0,0,2" Padding="12,7">
+                                                    <w:ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" x:Name="PART_ContentPresenter" />
+                                                </w:Border>
+                                                
+                                            </ControlTemplate></Setter>
+<Style Selector="^:pointerover /template/ w|Border#bg"><Setter Property="Background" Value="{DynamicResource SurfaceHoverBrush}" /></Style>
+<Style Selector="^:selected /template/ w|Border#bg"><Setter Property="Background" Value="{DynamicResource Surface0Brush}" /><Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" /></Style>
+</ControlTheme></ListBox.ItemContainerTheme>
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <w:StackPanel Orientation="Horizontal">
+                                        <w:TextBlock Text="{Binding TabTitle}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="200" />
+                                        <Button Content="" FontFamily="{c:Res IconFont}" FontSize="8" Margin="8,0,0,0" Padding="3" MinWidth="0" MinHeight="0" Theme="{StaticResource IconButton}" c:On.Click="OnCloseTab" Tag="{Binding}" ToolTip.Tip="Close" />
+                                    </w:StackPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </ScrollViewer>
+                </w:Border>
+
+                
+                <w:Border x:Name="RunningBanner" DockPanel.Dock="Top" c:El.Visibility="Collapsed" Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource WarningBrush}" BorderThickness="0,0,0,1" Padding="12,9">
+                    <w:DockPanel>
+                        <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="14" Foreground="{DynamicResource WarningBrush}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                        <w:TextBlock Theme="{StaticResource Caption}" TextWrapping="Wrap" Text="This instance is running. Minecraft read its configs at startup and writes them back when it exits, so an edit made now is likely to be overwritten." />
+                    </w:DockPanel>
+                </w:Border>
+
+                
+                <w:Border x:Name="DiskBanner" DockPanel.Dock="Top" c:El.Visibility="Collapsed" Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource WarningBrush}" BorderThickness="0,0,0,1" Padding="12,8">
+                    <w:DockPanel>
+                        <w:StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button Content="Reload from disk" c:On.Click="OnReloadFromDisk" Padding="10,4" Margin="10,0,0,0" ToolTip.Tip="Throw away what is in the editor and read the file again" />
+                            <Button Content="Keep mine" c:On.Click="OnKeepMine" Padding="10,4" Margin="8,0,0,0" ToolTip.Tip="Leave the editor as it is. Saving will overwrite the version on disk." />
+                        </w:StackPanel>
+                        <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="14" Foreground="{DynamicResource WarningBrush}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                        <w:TextBlock x:Name="DiskBannerText" Theme="{StaticResource Caption}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                    </w:DockPanel>
+                </w:Border>
+
+                
+                <w:Border x:Name="FindBar" DockPanel.Dock="Top" c:El.Visibility="Collapsed" Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,0,1" Padding="10,6">
+                    <w:StackPanel>
+                        <w:DockPanel>
+                            <w:StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                <Button Theme="{StaticResource IconButton}" Content="" FontFamily="{DynamicResource IconFont}" FontSize="12" c:On.Click="OnFindPrevious" ToolTip.Tip="Previous match (Shift+F3)" />
+                                <Button Theme="{StaticResource IconButton}" Content="" FontFamily="{DynamicResource IconFont}" FontSize="12" Margin="4,0,0,0" c:On.Click="OnFindNext" ToolTip.Tip="Next match (F3)" />
+                                <Button Theme="{StaticResource IconButton}" Content="" FontFamily="{DynamicResource IconFont}" FontSize="10" Margin="10,0,0,0" c:On.Click="OnCloseFind" ToolTip.Tip="Close the find bar (Esc)" />
+                            </w:StackPanel>
+                            <w:TextBlock x:Name="FindStatus" DockPanel.Dock="Right" Theme="{StaticResource Caption}" VerticalAlignment="Center" MinWidth="110" TextAlignment="Right" Margin="10,0,10,0" />
+                            <CheckBox x:Name="MatchCaseBox" DockPanel.Dock="Right" Content="Match case" VerticalAlignment="Center" Margin="12,0,0,0" c:On.Click="OnMatchCaseToggled" ToolTip.Tip="Treat upper and lower case as different" />
+                            <CheckBox x:Name="ReplaceBox" DockPanel.Dock="Right" Content="Replace" VerticalAlignment="Center" Margin="12,0,0,0" c:On.Click="OnToggleReplace" ToolTip.Tip="Show the replace row" />
+                            <w:Grid>
+                                <TextBox x:Name="FindTextBox" Padding="26,3,7,3" VerticalContentAlignment="Center" c:On.TextChanged="OnFindTextChanged" c:On.KeyDown="OnFindBoxKeyDown" ToolTip.Tip="Search the text of the open file (Ctrl+F). F3 and Shift+F3 step through the matches." />
+                                <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="11" Foreground="{DynamicResource TextTertiaryBrush}" VerticalAlignment="Center" Margin="9,0,0,0" IsHitTestVisible="False" />
+                                <w:TextBlock Text="Find in this file..." Margin="26,0,0,0" Foreground="{DynamicResource TextTertiaryBrush}" VerticalAlignment="Center" IsHitTestVisible="False">
+                                    <w:TextBlock.Theme><ControlTheme TargetType="TextBlock">
+<Setter Property="c:El.Visibility" Value="Collapsed" />
+<Setter Property="c:Dt.B0" Value="{Binding Text, ElementName=FindTextBox}" />
+<Setter Property="c:Dt.V0" Value="" />
+<Style Selector="^:d0"><Setter Property="c:El.Visibility" Value="Visible" /></Style>
+</ControlTheme></w:TextBlock.Theme>
+                                </w:TextBlock>
+                            </w:Grid>
+                        </w:DockPanel>
+
+                        <w:DockPanel x:Name="ReplaceRow" Margin="0,6,0,0" c:El.Visibility="Collapsed">
+                            <w:StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                <Button Content="Replace" c:On.Click="OnReplace" Padding="10,4" ToolTip.Tip="Replace the selected match and move to the next one" />
+                                <Button Content="Replace all" c:On.Click="OnReplaceAll" Padding="10,4" Margin="8,0,0,0" ToolTip.Tip="Replace every match in this file" />
+                            </w:StackPanel>
+                            <w:Grid Margin="0,0,10,0">
+                                <TextBox x:Name="ReplaceTextBox" Padding="10,3,7,3" VerticalContentAlignment="Center" c:On.KeyDown="OnReplaceBoxKeyDown" ToolTip.Tip="What each match becomes" />
+                                <w:TextBlock Text="Replace with..." Margin="11,0,0,0" Foreground="{DynamicResource TextTertiaryBrush}" VerticalAlignment="Center" IsHitTestVisible="False">
+                                    <w:TextBlock.Theme><ControlTheme TargetType="TextBlock">
+<Setter Property="c:El.Visibility" Value="Collapsed" />
+<Setter Property="c:Dt.B0" Value="{Binding Text, ElementName=ReplaceTextBox}" />
+<Setter Property="c:Dt.V0" Value="" />
+<Style Selector="^:d0"><Setter Property="c:El.Visibility" Value="Visible" /></Style>
+</ControlTheme></w:TextBlock.Theme>
+                                </w:TextBlock>
+                            </w:Grid>
+                        </w:DockPanel>
+                    </w:StackPanel>
+                </w:Border>
+
+                
+                <w:Border x:Name="GoToBar" DockPanel.Dock="Top" c:El.Visibility="Collapsed" Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,0,1" Padding="10,6">
+                    <w:DockPanel>
+                        <w:StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                            <Button Content="Go" c:On.Click="OnGoToGo" Padding="12,4" />
+                            <Button Theme="{StaticResource IconButton}" Content="" FontFamily="{DynamicResource IconFont}" FontSize="10" Margin="10,0,0,0" c:On.Click="OnCloseGoTo" ToolTip.Tip="Close (Esc)" />
+                        </w:StackPanel>
+                        <w:TextBlock x:Name="GoToHint" DockPanel.Dock="Right" Theme="{StaticResource Caption}" VerticalAlignment="Center" Margin="10,0,10,0" />
+                        <TextBox x:Name="GoToTextBox" Width="120" HorizontalAlignment="Left" VerticalContentAlignment="Center" c:On.KeyDown="OnGoToKeyDown" ToolTip.Tip="Line number" />
+                    </w:DockPanel>
+                </w:Border>
+
+                <w:Border DockPanel.Dock="Bottom" Background="{DynamicResource Surface1Brush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Padding="12,6">
+                    <w:DockPanel>
+                        <w:TextBlock x:Name="CursorLabel" DockPanel.Dock="Right" Theme="{StaticResource Caption}" />
+                        <w:TextBlock x:Name="SyntaxLabel" DockPanel.Dock="Right" Theme="{StaticResource Caption}" Margin="0,0,14,0" />
+                        <w:TextBlock x:Name="DirtyDot" DockPanel.Dock="Left" Text="●" FontSize="10" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="{DynamicResource WarningBrush}" c:El.Visibility="Collapsed" ToolTip.Tip="This file has unsaved changes" />
+                        <w:TextBlock x:Name="EditorStatus" Theme="{StaticResource Caption}" TextTrimming="CharacterEllipsis" Margin="0,0,14,0" />
+                    </w:DockPanel>
+                </w:Border>
+
+                <w:Grid x:Name="EditorSurface" Background="{DynamicResource LogBackgroundBrush}">
+                    
+                    <TextBox x:Name="Editor" AcceptsReturn="True" AcceptsTab="True" ScrollViewer.VerticalScrollBarVisibility="Auto" ScrollViewer.HorizontalScrollBarVisibility="Auto" FontFamily="{DynamicResource MonoFont}" FontSize="12" Background="Transparent" Foreground="{DynamicResource TextPrimaryBrush}" CaretBrush="{DynamicResource AccentBrush}" SelectionBrush="{DynamicResource TextSelectionBrush}" BorderThickness="0" Padding="10,8" VerticalContentAlignment="Top" HorizontalContentAlignment="Left" c:On.TextChanged="OnEditorTextChanged" c:On.SelectionChanged="OnEditorSelectionChanged" ClearSelectionOnLostFocus="False" c:El.Visibility="Collapsed" />
+
+                    <w:StackPanel x:Name="EmptyHint" HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="420" Margin="24">
+                        <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="34" HorizontalAlignment="Center" Foreground="{DynamicResource TextTertiaryBrush}" />
+                        <w:TextBlock Theme="{StaticResource H3}" Text="Pick a file to edit" HorizontalAlignment="Center" Margin="0,12,0,6" />
+                        <w:TextBlock Theme="{StaticResource Muted}" TextWrapping="Wrap" TextAlignment="Center" Text="Configs, KubeJS scripts, server lists - anything text inside this instance. Changes are saved straight into the instance folder, so close the game first if it is running." />
+                    </w:StackPanel>
+
+                    
+                    <w:StackPanel x:Name="BinaryPanel" HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="420" Margin="24" c:El.Visibility="Collapsed">
+                        <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="34" HorizontalAlignment="Center" Foreground="{DynamicResource TextTertiaryBrush}" />
+                        <w:TextBlock x:Name="BinaryTitle" Theme="{StaticResource H3}" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" Margin="0,12,0,6" Text="This is not a text file" />
+                        <w:TextBlock x:Name="BinaryBody" Theme="{StaticResource Muted}" TextWrapping="Wrap" TextAlignment="Center" />
+                        <w:TextBlock x:Name="BinaryMeta" Theme="{StaticResource Caption}" TextAlignment="Center" Margin="0,8,0,0" />
+                        <w:StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,16,0,0">
+                            <Button c:On.Click="OnRevealInExplorer" Padding="12,6" Margin="0,0,8,0">
+                                <w:StackPanel Orientation="Horizontal">
+                                    <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="12" VerticalAlignment="Center" Margin="0,0,7,0" />
+                                    <w:TextBlock Text="Show in the file manager" VerticalAlignment="Center" />
+                                </w:StackPanel>
+                            </Button>
+                            <Button x:Name="OpenExternallyButton" c:On.Click="OnOpenExternally" Padding="12,6">
+                                <w:StackPanel Orientation="Horizontal">
+                                    <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="12" VerticalAlignment="Center" Margin="0,0,7,0" />
+                                    <w:TextBlock Text="Open with Desktop" VerticalAlignment="Center" />
+                                </w:StackPanel>
+                            </Button>
+                        </w:StackPanel>
+                    </w:StackPanel>
+                </w:Grid>
+            </w:DockPanel>
+        </w:Grid>
+    </w:Grid>
+</w:UserControl>

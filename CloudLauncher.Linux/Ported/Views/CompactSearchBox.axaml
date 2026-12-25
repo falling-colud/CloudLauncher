@@ -1,0 +1,31 @@
+<!-- Ported from CloudLauncher/Views/CompactSearchBox.xaml by tools/linux-port. Do not edit: change that file and run the tool. -->
+<w:UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" xmlns:slate="using:CloudLauncher.Controls" xmlns:views="using:CloudLauncher.Views" x:CompileBindings="False" x:Class="CloudLauncher.Views.CompactSearchBox" VerticalAlignment="Center">
+    
+    <slate:SlateBorder x:Name="Host" HorizontalAlignment="Right" Background="{DynamicResource Surface1Brush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" MinHeight="36" Width="36">
+        <w:Grid>
+            <w:Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </w:Grid.ColumnDefinitions>
+
+            <Button x:Name="ToggleButton" Grid.Column="0" Theme="{StaticResource IconButton}" c:On.Click="OnToggleClick" Content="" FontFamily="{DynamicResource IconFont}" FontSize="13" />
+
+            <w:Grid Grid.Column="1">
+                <w:TextBlock x:Name="PlaceholderText" c:El.Visibility="Collapsed" Foreground="{DynamicResource TextTertiaryBrush}" VerticalAlignment="Center" Margin="0,0,10,0" TextTrimming="CharacterEllipsis" IsHitTestVisible="False" />
+
+                
+                <TextBox x:Name="Box" Background="Transparent" BorderThickness="0" VerticalAlignment="Center" Margin="0,0,10,0" c:El.Visibility="Collapsed" c:On.TextChanged="OnBoxTextChanged" c:On.PreviewKeyDown="OnBoxPreviewKeyDown" c:On.LostKeyboardFocus="OnBoxLostKeyboardFocus">
+                    <TextBox.Template>
+                        <ControlTemplate TargetType="TextBox">
+                            <ScrollViewer VerticalAlignment="Center" x:Name="PART_ScrollViewer" Padding="{TemplateBinding Padding}" HorizontalScrollBarVisibility="{TemplateBinding (ScrollViewer.HorizontalScrollBarVisibility)}" VerticalScrollBarVisibility="{TemplateBinding (ScrollViewer.VerticalScrollBarVisibility)}"><c:TextLines x:Name="PART_TextPresenter" Margin="2,0" CaretIndex="{TemplateBinding CaretIndex}" SelectionStart="{TemplateBinding SelectionStart}" SelectionEnd="{TemplateBinding SelectionEnd}" TextAlignment="{TemplateBinding TextAlignment}" TextWrapping="{TemplateBinding TextWrapping}" LineHeight="{TemplateBinding LineHeight}" LetterSpacing="{TemplateBinding LetterSpacing}" PasswordChar="{TemplateBinding PasswordChar}" RevealPassword="{TemplateBinding RevealPassword}" SelectionBrush="{TemplateBinding SelectionBrush, Converter={x:Static c:Half.Text}}" SelectionForegroundBrush="{TemplateBinding SelectionForegroundBrush}" CaretBrush="{TemplateBinding CaretBrush}" Text="{TemplateBinding Text, Mode=TwoWay}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" /></ScrollViewer>
+                        </ControlTemplate>
+                    </TextBox.Template>
+                </TextBox>
+            </w:Grid>
+
+            
+            <views:SearchClearButton x:Name="ClearButton" Grid.Column="2" Margin="-6,0,6,0" Target="{Binding ElementName=Box}" Cleared="OnClearButtonCleared" />
+        </w:Grid>
+    </slate:SlateBorder>
+</w:UserControl>

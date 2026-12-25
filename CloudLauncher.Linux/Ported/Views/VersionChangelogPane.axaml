@@ -1,0 +1,15 @@
+<!-- Ported from CloudLauncher/Views/VersionChangelogPane.xaml by tools/linux-port. Do not edit: change that file and run the tool. -->
+<w:UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" xmlns:slate="using:CloudLauncher.Controls" xmlns:views="using:CloudLauncher.Views" x:CompileBindings="False" x:Class="CloudLauncher.Views.VersionChangelogPane">
+    <w:DockPanel>
+        
+        <w:TextBlock x:Name="HeaderLabel" DockPanel.Dock="Top" Theme="{StaticResource Caption}" Foreground="{DynamicResource TextSecondaryBrush}" Margin="2,0,0,6" TextTrimming="CharacterEllipsis" Text="Changelog" />
+
+        
+        <slate:SlateBorder CornerRadius="6" ClipToBounds="True" Padding="2" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Background="{DynamicResource Surface0Brush}">
+            <w:Grid>
+                <views:RichDescriptionView x:Name="ChangelogView" />
+                <views:PageStateView x:Name="StateHost" />
+            </w:Grid>
+        </slate:SlateBorder>
+    </w:DockPanel>
+</w:UserControl>

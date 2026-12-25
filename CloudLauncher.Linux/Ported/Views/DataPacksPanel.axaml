@@ -1,0 +1,94 @@
+<!-- Ported from CloudLauncher/Views/DataPacksPanel.xaml by tools/linux-port. Do not edit: change that file and run the tool. -->
+<w:UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" xmlns:slate="using:CloudLauncher.Controls" xmlns:local="using:CloudLauncher.Views" x:CompileBindings="False" x:Class="CloudLauncher.Views.DataPacksPanel">
+    <w:UserControl.Resources>
+        
+        <ControlTheme x:Key="PackToggleSwitch" TargetType="ToggleButton">
+<Setter Property="FocusAdorner" Value="{x:Null}" />
+<Setter Property="Cursor" Value="Hand" />
+<Setter Property="Width" Value="36" />
+<Setter Property="Height" Value="20" />
+<Setter Property="Padding" Value="0" />
+<Setter Property="MinWidth" Value="0" />
+<Setter Property="MinHeight" Value="0" />
+<Setter Property="Template"><ControlTemplate TargetType="ToggleButton">
+                        <slate:SlateBorder x:Name="Track" Width="36" Height="20" CornerRadius="10" Background="{DynamicResource Surface3Brush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
+                            <Ellipse x:Name="Thumb" Width="14" Height="14" Fill="White" HorizontalAlignment="Left" Margin="3,0,0,0" />
+                        </slate:SlateBorder>
+                        
+                    </ControlTemplate></Setter>
+<Style Selector="^:checked /template/ slate|SlateBorder#Track"><Setter Property="Background" Value="{DynamicResource AccentBrush}" /><Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" /></Style>
+<Style Selector="^:checked /template/ Ellipse#Thumb"><Setter Property="HorizontalAlignment" Value="Right" /><Setter Property="Margin" Value="0,0,3,0" /></Style>
+<Style Selector="^:disabled"><Setter Property="Opacity" Value="0.45" /><Setter Property="Cursor" Value="Arrow" /></Style>
+</ControlTheme>
+    </w:UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <w:StackPanel Margin="0,18,0,18">
+            
+            <slate:SlateBorder x:Name="WorldCard" Theme="{StaticResource Card}" Padding="0" DragDrop.AllowDrop="True" c:On.DragOver="OnDragOver" c:On.Drop="OnDrop">
+                <w:DockPanel>
+                    <slate:SlateBorder DockPanel.Dock="Top" Background="{DynamicResource Surface3Brush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,0,1" Padding="14,10" CornerRadius="10,10,0,0">
+                        <w:DockPanel>
+                            <Button DockPanel.Dock="Right" Theme="{StaticResource IconButton}" c:On.Click="OnRefresh" VerticalAlignment="Center" Content="" FontFamily="{DynamicResource IconFont}" FontSize="13" ToolTip.Tip="Read the list again" />
+                            <Button DockPanel.Dock="Right" Theme="{StaticResource IconButton}" c:On.Click="OnOpenFolder" VerticalAlignment="Center" Content="" FontFamily="{DynamicResource IconFont}" FontSize="13" ToolTip.Tip="Open this world's datapacks folder in the file manager" />
+                            <Button x:Name="AddButton" DockPanel.Dock="Right" Content="Add from file..." c:On.Click="OnAdd" Margin="0,0,8,0" Padding="10,4" VerticalAlignment="Center" ToolTip.Tip="Copy a data pack (.zip) into this world. You can also drop a zip or a pack folder on this box." />
+                            <Button x:Name="BrowseButton" DockPanel.Dock="Right" Theme="{StaticResource AccentButton}" c:On.Click="OnBrowse" Margin="0,0,8,0" Padding="10,4" VerticalAlignment="Center" ToolTip.Tip="Search CurseForge and Modrinth for data packs">
+                                <w:StackPanel Orientation="Horizontal">
+                                    <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="13" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                    <w:TextBlock Text="Browse" VerticalAlignment="Center" FontWeight="SemiBold" />
+                                </w:StackPanel>
+                            </Button>
+                            <w:StackPanel VerticalAlignment="Center">
+                                <w:TextBlock Text="Data packs in this world" Theme="{StaticResource H3}" />
+                                <w:TextBlock x:Name="HintText" Theme="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0" Text="Loaded when the world opens. A change here takes effect the next time it loads." />
+                            </w:StackPanel>
+                        </w:DockPanel>
+                    </slate:SlateBorder>
+
+                    <w:TextBlock x:Name="StatusText" DockPanel.Dock="Bottom" Theme="{StaticResource Caption}" Margin="14,6,14,8" TextWrapping="Wrap" c:El.Visibility="Collapsed" />
+                    <w:TextBlock x:Name="EmptyText" DockPanel.Dock="Top" Theme="{StaticResource Muted}" Margin="14" TextWrapping="Wrap" c:El.Visibility="Collapsed" Text="No data packs in this world. Browse the stores, add a .zip from a file, or drop one here." />
+
+                    <ItemsControl x:Name="PackList">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <w:Border Padding="12,8" Background="{c:Res Surface1Brush}" BorderBrush="{c:Res BorderSubtleBrush}" BorderThickness="0,0,0,1" ToolTip.Tip="{Binding Tooltip}">
+                                    <w:DockPanel>
+                                        <ToggleButton DockPanel.Dock="Right" Theme="{StaticResource PackToggleSwitch}" IsChecked="{Binding IsOn, Mode=OneWay}" IsEnabled="{Binding CanToggle}" c:On.Click="OnToggle" Tag="{Binding}" VerticalAlignment="Center" Margin="8,0,0,0" ToolTip.Tip="{Binding ToggleTip}" />
+                                        <Button DockPanel.Dock="Right" Theme="{StaticResource IconButton}" Content="" FontFamily="{c:Res IconFont}" FontSize="14" Padding="6,3" MinWidth="0" MinHeight="0" VerticalAlignment="Center" c:On.Click="OnRowMenu" Tag="{Binding}" ToolTip.Tip="More" />
+                                        <slate:SlateBorder DockPanel.Dock="Left" Width="28" Height="28" Margin="0,0,10,0" Background="{c:Res Surface3Brush}" BorderBrush="{c:Res BorderBrush}" BorderThickness="1" CornerRadius="6" ClipToBounds="True" VerticalAlignment="Center">
+                                            <w:Grid>
+                                                <w:TextBlock Text="{Binding Initial}" FontWeight="SemiBold" FontSize="12" Foreground="{c:Res TextSecondaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                <w:Image Source="{Binding Icon, Converter={x:Static wmi:AnyPicture.Instance}}" Stretch="UniformToFill" RenderOptions.BitmapInterpolationMode="HighQuality" />
+                                            </w:Grid>
+                                        </slate:SlateBorder>
+                                        <w:StackPanel VerticalAlignment="Center">
+                                            <w:StackPanel Orientation="Horizontal">
+                                                <w:TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                                <slate:SlateBorder Theme="{StaticResource Pill}" Margin="8,0,0,0" Background="{c:Res Surface4Brush}" c:El.Visibility="{Binding StateVisibility}">
+                                                    <w:TextBlock Text="{Binding StateLabel}" Theme="{StaticResource PillText}" Foreground="{c:Res TextSecondaryBrush}" />
+                                                </slate:SlateBorder>
+                                                <slate:SlateBorder Theme="{StaticResource Pill}" Margin="6,0,0,0" c:El.Visibility="{Binding WarningVisibility}" ToolTip.Tip="{Binding WarningTip}">
+                                                    <w:TextBlock Text="NO PACK.MCMETA" Theme="{StaticResource PillText}" Foreground="{c:Res WarningBrush}" />
+                                                </slate:SlateBorder>
+                                            </w:StackPanel>
+                                            <w:TextBlock Text="{Binding Meta}" Theme="{StaticResource Caption}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis" />
+                                        </w:StackPanel>
+                                    </w:DockPanel>
+                                </w:Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </w:DockPanel>
+            </slate:SlateBorder>
+
+            
+            <local:AlwaysOnPacksPanel x:Name="GlobalPanel" Margin="0,14,0,0" c:El.Visibility="Collapsed" />
+            <slate:SlateBorder x:Name="NoGlobalCard" Theme="{StaticResource Card}" Margin="0,14,0,0" Padding="14,12" c:El.Visibility="Collapsed">
+                <w:StackPanel>
+                    <w:TextBlock Text="Every world" Theme="{StaticResource H3}" />
+                    <w:TextBlock Theme="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,4,0,0" Text="Data packs are per world: a pack added here is only in this world, and worlds you make later start without it. To load a pack in every world, new ones too, add a mod such as Paxi, Global Packs or Open Loader to this instance - then its folder shows up here." />
+                </w:StackPanel>
+            </slate:SlateBorder>
+        </w:StackPanel>
+    </ScrollViewer>
+</w:UserControl>

@@ -1,0 +1,20 @@
+<!-- Ported from CloudLauncher/Views/OfflineBanner.xaml by tools/linux-port. Do not edit: change that file and run the tool. -->
+<w:UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" x:CompileBindings="False" x:Class="CloudLauncher.Views.OfflineBanner" c:El.Visibility="Collapsed">
+    
+    <w:Border Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1">
+        <w:Grid>
+            
+            <w:Border Width="3" HorizontalAlignment="Left" Background="{DynamicResource WarningBrush}" />
+
+            <w:DockPanel Margin="18,0,10,0" MinHeight="34">
+                <w:TextBlock DockPanel.Dock="Left" Text="" FontFamily="{DynamicResource IconFont}" FontSize="13" Foreground="{DynamicResource WarningBrush}" VerticalAlignment="Center" Margin="0,0,10,0" />
+
+                <Button x:Name="DismissButton" DockPanel.Dock="Right" Theme="{StaticResource HeaderIconButton}" FontFamily="{DynamicResource IconFont}" FontSize="10" MinWidth="26" MinHeight="26" Padding="6" Margin="4,0,0,0" Content="" c:On.Click="OnDismiss" ToolTip.Tip="Hide this until the connection drops again" />
+
+                <Button x:Name="RetryButton" DockPanel.Dock="Right" Theme="{StaticResource LinkButton}" Content="Retry" c:On.Click="OnRetry" VerticalAlignment="Center" Margin="12,0,0,0" ToolTip.Tip="Ask the server again for whatever this page is showing from cache" />
+
+                <w:TextBlock x:Name="MessageText" Theme="{StaticResource Body}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+            </w:DockPanel>
+        </w:Grid>
+    </w:Border>
+</w:UserControl>

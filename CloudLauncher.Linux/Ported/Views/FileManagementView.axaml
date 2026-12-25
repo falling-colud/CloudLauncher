@@ -1,0 +1,33 @@
+<!-- Ported from CloudLauncher/Views/FileManagementView.xaml by tools/linux-port. Do not edit: change that file and run the tool. -->
+<w:Page xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" x:CompileBindings="False" x:Class="CloudLauncher.Views.FileManagementView" Title="File Management" Background="{DynamicResource PageBackgroundBrush}">
+    <w:DockPanel Margin="20">
+        
+        <w:DockPanel DockPanel.Dock="Top" Theme="{StaticResource PageHeaderPanelSide}">
+            <w:StackPanel>
+                <w:TextBlock Text="File Management" Theme="{StaticResource H2}" />
+                <w:TextBlock x:Name="PackNameLabel" Theme="{StaticResource Muted}" />
+            </w:StackPanel>
+        </w:DockPanel>
+
+        <TabControl x:Name="Tabs" c:On.SelectionChanged="OnTabChanged">
+            <TabItem Header="Files">
+                <w:Grid x:Name="FilesHost" />
+            </TabItem>
+            <TabItem Header="Editor">
+                <w:Grid x:Name="EditorHost" />
+            </TabItem>
+            <TabItem Header="Share &amp; sync">
+                <w:Grid x:Name="ShareHost" />
+            </TabItem>
+            <TabItem Header="Hosting">
+                <w:Grid x:Name="HostingHost" />
+            </TabItem>
+            <TabItem Header="Cleanup">
+                <w:Grid x:Name="CleanupHost" />
+            </TabItem>
+            <TabItem Header="Compare">
+                <w:Grid x:Name="CompareHost" />
+            </TabItem>
+        </TabControl>
+    </w:DockPanel>
+</w:Page>

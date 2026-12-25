@@ -1,0 +1,28 @@
+<!-- Ported from CloudLauncher/Views/DuplicateInstanceDialog.xaml by tools/linux-port. Do not edit: change that file and run the tool. -->
+<ww:Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" x:CompileBindings="False" x:Class="CloudLauncher.Views.DuplicateInstanceDialog" Title="Duplicate instance" Width="460" SizeToContent="Height" ResizeMode="NoResize" WindowStartupLocation="CenterOwner" Background="{DynamicResource Surface1Brush}" Foreground="{DynamicResource TextPrimaryBrush}">
+    
+    <w:Grid Margin="24">
+        <w:Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </w:Grid.RowDefinitions>
+        <w:TextBlock Grid.Row="0" Theme="{StaticResource H2}" Text="Duplicate instance" Margin="0,0,0,4" />
+        <w:TextBlock Grid.Row="1" x:Name="SourceLabel" Theme="{StaticResource Muted}" Margin="0,0,0,14" TextTrimming="CharacterEllipsis" />
+        <Label Grid.Row="2" Content="Name of the copy" Margin="0,0,0,6" />
+        <TextBox Grid.Row="3" x:Name="NameBox" MinHeight="40" Padding="12,8" FontSize="14" Background="{DynamicResource Surface0Brush}" BorderBrush="{DynamicResource BorderStrongBrush}" c:On.TextChanged="OnNameChanged" />
+        <w:StackPanel Grid.Row="4" Margin="0,14,0,0">
+            <CheckBox x:Name="WorldsBox" Content="Copy its worlds" IsChecked="True" Margin="0,0,0,8" ToolTip.Tip="The saves folder. Leave it off for a fresh start with the same mods and settings." />
+            <CheckBox x:Name="ScreenshotsBox" Content="Copy its screenshots" IsChecked="False" />
+        </w:StackPanel>
+        <w:TextBlock Grid.Row="5" x:Name="NoteLabel" Theme="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,14,0,0" Foreground="{DynamicResource TextSecondaryBrush}" />
+        <w:DockPanel Grid.Row="6" Margin="0,20,0,0" LastChildFill="False">
+            <Button DockPanel.Dock="Right" x:Name="OkButton" Content="Duplicate" Theme="{StaticResource AccentButton}" MinWidth="110" IsDefault="True" c:On.Click="OnOk" />
+            <Button DockPanel.Dock="Right" Content="Cancel" MinWidth="96" Margin="0,0,8,0" IsCancel="True" c:On.Click="OnCancel" />
+        </w:DockPanel>
+    </w:Grid>
+</ww:Window>

@@ -236,12 +236,6 @@ public static class BackgroundScenario
             pixels[i * 4 + 2] = (byte)(i / w * 255 / h);
             pixels[i * 4 + 3] = 255;
         }
-        var bmp = BitmapSource.Create(w, h, 96, 96, PixelFormats.Bgra32, null, pixels, w * 4);
-        var meta = new BitmapMetadata("jpg");
-        meta.SetQuery("/app1/ifd/{ushort=274}", (ushort)6);
-        var encoder = new JpegBitmapEncoder();
-        encoder.Frames.Add(BitmapFrame.Create(bmp, null, meta, null));
-        using var fs = File.Create(path);
-        encoder.Save(fs);
+        Program.SaveJpeg(pixels, w, h, 6, path);
     }
 }

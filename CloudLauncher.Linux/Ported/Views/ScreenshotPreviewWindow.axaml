@@ -1,0 +1,50 @@
+<!-- Ported from CloudLauncher/Views/ScreenshotPreviewWindow.xaml by tools/linux-port. Do not edit: change that file and run the tool. -->
+<ww:Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" xmlns:slate="using:CloudLauncher.Controls" x:CompileBindings="False" x:Class="CloudLauncher.Views.ScreenshotPreviewWindow" Title="Screenshot" Width="980" Height="680" MinWidth="560" MinHeight="420" WindowStartupLocation="CenterOwner" WindowStyle="None" ResizeMode="NoResize" ShowInTaskbar="False" AllowsTransparency="True" Background="Transparent" Foreground="{DynamicResource TextPrimaryBrush}" c:On.Loaded="OnLoaded" c:On.PreviewKeyDown="OnPreviewKeyDown">
+    <w:Grid x:Name="Backdrop" Background="#B8000000" Opacity="0" c:On.MouseLeftButtonUp="OnBackdropMouseLeftButtonUp">
+        <slate:SlateBorder x:Name="PreviewCard" Width="900" MaxWidth="1120" MaxHeight="760" Margin="28" Padding="16" HorizontalAlignment="Center" VerticalAlignment="Center" Background="{DynamicResource Surface1Brush}" BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1" CornerRadius="12" Opacity="0" RenderTransformOrigin="50%,50%" c:On.MouseLeftButtonUp="OnPreviewCardMouseLeftButtonUp">
+            <slate:SlateBorder.RenderTransform>
+                <ScaleTransform ScaleX="0.96" ScaleY="0.96" />
+            </slate:SlateBorder.RenderTransform>
+            <slate:SlateBorder.Effect>
+                <DropShadowDirectionEffect BlurRadius="28" ShadowDepth="0" Opacity="0.55" Color="#FF000000" />
+            </slate:SlateBorder.Effect>
+
+            <w:Grid>
+                <w:Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </w:Grid.RowDefinitions>
+
+                <w:DockPanel Grid.Row="0" Margin="0,0,0,12" LastChildFill="True">
+                    <w:StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                        <Button x:Name="PreviousButton" Theme="{StaticResource IconButton}" Content="" FontFamily="{DynamicResource IconFont}" FontSize="13" ToolTip.Tip="Previous screenshot (Left arrow)" c:On.Click="OnPreviousClicked" c:El.Visibility="Collapsed" />
+                        <Button x:Name="NextButton" Theme="{StaticResource IconButton}" Content="" FontFamily="{DynamicResource IconFont}" FontSize="13" ToolTip.Tip="Next screenshot (Right arrow)" c:On.Click="OnNextClicked" Margin="4,0,12,0" c:El.Visibility="Collapsed" />
+                        <Button Content="Close" MinWidth="78" Padding="14,7" c:On.Click="OnCloseClicked" />
+                    </w:StackPanel>
+                    <w:StackPanel Margin="0,0,14,0">
+                        <w:TextBlock x:Name="TitleText" Theme="{StaticResource H2}" Text="Screenshot" TextTrimming="CharacterEllipsis" />
+                        <w:TextBlock x:Name="HintText" Text="Press Esc or click outside the image to close." Theme="{StaticResource Caption}" Margin="0,3,0,0" />
+                    </w:StackPanel>
+                </w:DockPanel>
+
+                <slate:SlateBorder Grid.Row="1" Background="{DynamicResource Surface0Brush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" ClipToBounds="True">
+                    <w:Grid>
+                        <w:Image x:Name="PreviewImage" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality" />
+                        <w:TextBlock x:Name="ImageStatusText" Theme="{StaticResource Muted}" Text="" TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="520" />
+                    </w:Grid>
+                </slate:SlateBorder>
+
+                
+                <w:DockPanel Grid.Row="2" Margin="0,12,0,0" LastChildFill="True">
+                    <w:StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="12,0,0,0">
+                        <Button x:Name="CopyImageButton" Content="Copy image" Padding="14,7" Margin="0,0,8,0" ToolTip.Tip="Put the picture on the clipboard, ready to paste" c:On.Click="OnCopyImageClicked" />
+                        <Button x:Name="SaveCopyButton" Content="Save a copy..." Padding="14,7" Margin="0,0,8,0" ToolTip.Tip="Write a copy of this image somewhere else" c:On.Click="OnSaveCopyClicked" />
+                        <Button x:Name="OpenExternallyButton" Content="Open in browser" Padding="14,7" c:On.Click="OnOpenExternallyClicked" />
+                    </w:StackPanel>
+                    <w:TextBlock x:Name="UrlText" Theme="{StaticResource Caption}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                </w:DockPanel>
+            </w:Grid>
+        </slate:SlateBorder>
+    </w:Grid>
+</ww:Window>

@@ -1,0 +1,134 @@
+<!-- Ported from CloudLauncher/Views/WorldsView.xaml by tools/linux-port. Do not edit: change that file and run the tool. -->
+<w:Page xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" xmlns:slate="using:CloudLauncher.Controls" xmlns:v="using:CloudLauncher.Views" x:CompileBindings="False" x:Class="CloudLauncher.Views.WorldsView" Title="Worlds" Background="{DynamicResource PageBackgroundBrush}">
+
+    
+    <w:Grid>
+        <w:Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </w:Grid.RowDefinitions>
+
+        
+        <w:DockPanel Grid.Row="0" Theme="{StaticResource PageHeaderPanel}">
+            <w:StackPanel VerticalAlignment="Center">
+                <w:TextBlock Theme="{StaticResource H1}" Text="Worlds" />
+                <w:TextBlock Theme="{StaticResource PageSubtitle}" Text="Every world on this PC, across all your instances. File them into folders, and click one to open its own page." />
+            </w:StackPanel>
+        </w:DockPanel>
+
+        
+        <w:Grid Grid.Row="1" Theme="{StaticResource PageFilterBar}">
+            <w:Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </w:Grid.ColumnDefinitions>
+
+            <w:WrapPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,-3,0,-3">
+                
+                <Button x:Name="ImportButton" Theme="{StaticResource AccentButton}" Margin="0,3,8,3" c:On.Click="OnImport" ToolTip.Tip="Bring a world in from a .zip or an unzipped save folder, into any instances you choose, and published if you want. You can also drop either onto this page.">
+                    <w:StackPanel Orientation="Horizontal">
+                        <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="13" Margin="0,0,6,0" VerticalAlignment="Center" />
+                        <w:TextBlock Text="Import" VerticalAlignment="Center" FontWeight="SemiBold" />
+                    </w:StackPanel>
+                </Button>
+                <Button x:Name="BrowseButton" Theme="{StaticResource HeaderActionButton}" c:On.Click="OnBrowse" ToolTip.Tip="Browse CurseForge and CloudLauncher for a world" Margin="0,3,8,3">
+                    <w:StackPanel Orientation="Horizontal">
+                        <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="13" Margin="0,0,6,0" VerticalAlignment="Center" />
+                        <w:TextBlock Text="Browse" VerticalAlignment="Center" />
+                    </w:StackPanel>
+                </Button>
+                <Button x:Name="DataPacksButton" Theme="{StaticResource HeaderActionButton}" c:On.Click="OnBrowseDataPacks" Margin="0,3,8,3" ToolTip.Tip="Find data packs on CurseForge and Modrinth, then pick the worlds that get them. A world's own page lists the packs it has.">
+                    <w:StackPanel Orientation="Horizontal">
+                        <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="13" Margin="0,0,6,0" VerticalAlignment="Center" />
+                        <w:TextBlock Text="Data packs" VerticalAlignment="Center" />
+                    </w:StackPanel>
+                </Button>
+            </w:WrapPanel>
+
+            <w:StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                <v:CompactSearchBox x:Name="SearchBox" Margin="0,0,8,0" Placeholder="Filter worlds" SearchToolTip="Filter by name, save folder or instance (Ctrl+F)" />
+                
+                <Button x:Name="OpenFolderButton" Theme="{StaticResource HeaderIconButton}" c:On.Click="OnOpenFolder" Content="" FontFamily="{DynamicResource IconFont}" ToolTip.Tip="Open an instance's saves folder" />
+                <Button x:Name="RefreshButton" Theme="{StaticResource HeaderIconButton}" c:On.Click="OnRefresh" Content="" FontFamily="{DynamicResource IconFont}" ToolTip.Tip="Re-read every instance's saves folder (F5). A remembered list can miss an edit that changed no file's size." />
+            </w:StackPanel>
+        </w:Grid>
+
+        <w:Border Grid.Row="2" Theme="{StaticResource PageDivider}" />
+
+        
+        <w:Grid Grid.Row="3" Margin="28,4,28,16">
+            <w:Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </w:Grid.ColumnDefinitions>
+
+            <w:StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,12,0">
+                <Button x:Name="SortButton" Theme="{StaticResource ToolbarIconButton}" c:On.Click="OnSortButtonClick" Content="" FontFamily="{DynamicResource IconFont}" ToolTip.Tip="Sort worlds">
+                    <Button.ContextMenu>
+                        <w:ContextMenu c:On.Opened="OnSortMenuOpened">
+                            <MenuItem x:Name="SortModifiedMenuItem" Header="Last played" Tag="Modified" ToggleType="CheckBox" c:On.Click="OnSortMenuItemClick" />
+                            <MenuItem x:Name="SortNameMenuItem" Header="Name" Tag="Name" ToggleType="CheckBox" c:On.Click="OnSortMenuItemClick" />
+                            <MenuItem x:Name="SortSizeMenuItem" Header="Size" Tag="Size" ToggleType="CheckBox" c:On.Click="OnSortMenuItemClick" />
+                            <MenuItem x:Name="SortPackMenuItem" Header="Instance" Tag="Pack" ToggleType="CheckBox" c:On.Click="OnSortMenuItemClick" />
+                        </w:ContextMenu>
+                    </Button.ContextMenu>
+                </Button>
+                
+                <ComboBox x:Name="PackScopeBox" Width="240" Margin="0,0,8,0" c:On.SelectionChanged="OnPackScopeChanged" ToolTip.Tip="Narrow the page to one instance - only the worlds it holds are listed, and each row is that instance's copy" />
+            </w:StackPanel>
+
+            <ScrollViewer Grid.Column="1" VerticalAlignment="Center" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                <ItemsControl x:Name="FolderStrip">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <w:StackPanel Orientation="Horizontal" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            
+                            <slate:SlateBorder Theme="{StaticResource FolderChipBorder}" ToolTip.Tip="{Binding ToolTipText}" c:On.MouseLeftButtonUp="OnFolderChipClick" c:On.MouseRightButtonUp="OnFolderChipRightClick">
+                                <slate:SlateBorder.ContextMenu>
+                                    <w:ContextMenu>
+                                        <MenuItem Header="Rename folder..." c:On.Click="OnFolderRename" />
+                                        <MenuItem Header="Delete folder..." c:On.Click="OnFolderDelete" />
+                                    </w:ContextMenu>
+                                </slate:SlateBorder.ContextMenu>
+                                <w:StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <w:TextBlock Text="{Binding Icon}" Theme="{StaticResource FolderChipGlyph}" />
+                                    <w:TextBlock Text="{Binding Label}" Theme="{StaticResource FolderChipLabel}" />
+                                    <w:TextBlock Text="{Binding CountLabel}" Theme="{StaticResource FolderChipCount}" />
+                                    
+                                </w:StackPanel>
+                            </slate:SlateBorder>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </w:Grid>
+
+        
+        
+        <w:Grid Grid.Row="4" Margin="28,0,28,16" Background="Transparent" DragDrop.AllowDrop="True" c:On.DragOver="OnListDragOver" c:On.Drop="OnListDrop">
+            <v:ContentListView x:Name="WorldList" />
+
+            
+            <v:PageStateView x:Name="PageStateHost" />
+        </w:Grid>
+
+        
+        <w:Border Grid.Row="5" Theme="{StaticResource PageStatusBar}">
+            <w:DockPanel>
+                <w:TextBlock x:Name="CountLabel" DockPanel.Dock="Right" Theme="{StaticResource Caption}" VerticalAlignment="Center" Margin="12,0,0,0" />
+                
+                <Button x:Name="BusyCancelButton" DockPanel.Dock="Right" Content="Cancel" Padding="10,2" MinHeight="0" MinWidth="0" Margin="12,0,0,0" c:El.Visibility="Collapsed" VerticalAlignment="Center" ToolTip.Tip="Stop the operation in progress" />
+                <ProgressBar x:Name="BusyBar" DockPanel.Dock="Right" Width="140" Height="4" IsIndeterminate="True" c:El.Visibility="Collapsed" VerticalAlignment="Center" Margin="12,0,0,0" />
+                <w:TextBlock x:Name="StatusLabel" Theme="{StaticResource Caption}" VerticalAlignment="Center" TextWrapping="Wrap" />
+            </w:DockPanel>
+        </w:Border>
+    </w:Grid>
+</w:Page>

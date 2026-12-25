@@ -1,0 +1,33 @@
+<!-- Ported from CloudLauncher/Views/RepairDialog.xaml by tools/linux-port. Do not edit: change that file and run the tool. -->
+<ww:Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" xmlns:slate="using:CloudLauncher.Controls" x:CompileBindings="False" x:Class="CloudLauncher.Views.RepairDialog" Title="Repair CloudLauncher" Height="380" Width="500" MinHeight="280" MinWidth="400" WindowStartupLocation="CenterOwner" ResizeMode="CanResizeWithGrip" Background="{DynamicResource Surface1Brush}" Foreground="{DynamicResource TextPrimaryBrush}">
+    <w:Grid Margin="24">
+        <w:Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </w:Grid.RowDefinitions>
+
+        <w:TextBlock Grid.Row="0" Theme="{StaticResource H2}" Text="Some of CloudLauncher's files are missing" TextWrapping="Wrap" Margin="0,0,0,6" />
+
+        <w:TextBlock Grid.Row="1" x:Name="MessageLabel" Theme="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,0,0,12" />
+
+        <slate:SlateBorder Grid.Row="2" x:Name="FilesCard" Theme="{StaticResource Card}" Padding="14,12" Margin="0,0,0,12">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <w:TextBlock x:Name="FilesLabel" TextWrapping="Wrap" Foreground="{DynamicResource TextSecondaryBrush}" />
+            </ScrollViewer>
+        </slate:SlateBorder>
+
+        <w:StackPanel Grid.Row="3" x:Name="ProgressArea" c:El.Visibility="Collapsed" Margin="0,0,0,8">
+            <ProgressBar x:Name="DownloadBar" Height="6" Minimum="0" Maximum="1" />
+            <w:TextBlock x:Name="ProgressLabel" Theme="{StaticResource Caption}" Margin="0,6,0,0" Foreground="{DynamicResource TextSecondaryBrush}" />
+        </w:StackPanel>
+
+        <w:DockPanel Grid.Row="4" Margin="0,8,0,0">
+            <Button DockPanel.Dock="Right" x:Name="WebsiteButton" Content="Open website" Theme="{StaticResource AccentButton}" c:El.Visibility="Collapsed" c:On.Click="OnOpenWebsite" />
+            <Button DockPanel.Dock="Right" x:Name="RepairButton" Content="Repair" Theme="{StaticResource AccentButton}" IsDefault="True" c:On.Click="OnRepair" />
+            <Button DockPanel.Dock="Right" x:Name="LaterButton" Content="Not now" IsCancel="True" c:On.Click="OnLater" Margin="0,0,8,0" />
+        </w:DockPanel>
+    </w:Grid>
+</ww:Window>

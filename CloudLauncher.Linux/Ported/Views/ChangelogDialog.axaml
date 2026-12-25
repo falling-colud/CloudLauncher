@@ -1,0 +1,49 @@
+<!-- Ported from CloudLauncher/Views/ChangelogDialog.xaml by tools/linux-port. Do not edit: change that file and run the tool. -->
+<w:UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" xmlns:slate="using:CloudLauncher.Controls" x:CompileBindings="False" x:Class="CloudLauncher.Views.ChangelogDialog">
+    <slate:SlateBorder Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1" CornerRadius="12" Padding="22">
+        <slate:SlateBorder.Effect>
+            <DropShadowDirectionEffect Color="#000000" Opacity="0.55" BlurRadius="28" ShadowDepth="6" />
+        </slate:SlateBorder.Effect>
+        <w:DockPanel>
+            <w:TextBlock DockPanel.Dock="Top" Theme="{StaticResource H2}" Text="What's new" />
+            <w:TextBlock x:Name="SubLabel" DockPanel.Dock="Top" Theme="{StaticResource Muted}" Margin="0,2,0,12" TextWrapping="Wrap" />
+
+            <w:Grid DockPanel.Dock="Bottom" Margin="0,14,0,0">
+                <w:TextBlock x:Name="FooterNote" Theme="{StaticResource Caption}" VerticalAlignment="Center" Foreground="{DynamicResource TextTertiaryBrush}" TextTrimming="CharacterEllipsis" Margin="0,0,120,0" />
+                <Button Content="Close" Theme="{StaticResource AccentButton}" HorizontalAlignment="Right" c:On.Click="OnClose" Padding="16,5" />
+            </w:Grid>
+
+            <slate:SlateBorder Background="{DynamicResource Surface1Brush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8">
+                <w:Grid>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="4">
+                        <ItemsControl x:Name="ReleaseList">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <slate:SlateBorder Margin="8,8,8,4" Padding="14,12" CornerRadius="8" Background="{c:Res Surface2Brush}" BorderBrush="{Binding BorderBrushForState}" BorderThickness="1">
+                                        <w:StackPanel>
+                                            <w:DockPanel Margin="0,0,0,8">
+                                                <w:TextBlock DockPanel.Dock="Right" Text="{Binding DateLabel}" Theme="{StaticResource Caption}" VerticalAlignment="Center" />
+                                                <w:StackPanel Orientation="Horizontal">
+                                                    <w:TextBlock Text="{Binding VersionLabel}" FontWeight="SemiBold" FontSize="14" VerticalAlignment="Center" Foreground="{c:Res TextPrimaryBrush}" />
+                                                    <slate:SlateBorder Theme="{StaticResource Pill}" Margin="10,0,0,0" Background="{c:Res AccentBrush}" c:El.Visibility="{Binding InstalledVisibility}">
+                                                        <w:TextBlock Text="INSTALLED" Theme="{StaticResource PillText}" Foreground="White" />
+                                                    </slate:SlateBorder>
+                                                    <slate:SlateBorder Theme="{StaticResource Pill}" Margin="10,0,0,0" c:El.Visibility="{Binding NewerVisibility}" ToolTip.Tip="Newer than the version you are running">
+                                                        <w:TextBlock Text="AVAILABLE" Theme="{StaticResource PillText}" />
+                                                    </slate:SlateBorder>
+                                                </w:StackPanel>
+                                            </w:DockPanel>
+                                            <w:TextBlock Text="{Binding Notes}" TextWrapping="Wrap" Foreground="{c:Res TextSecondaryBrush}" LineHeight="19" FontSize="12.5" />
+                                        </w:StackPanel>
+                                    </slate:SlateBorder>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+
+                    <w:TextBlock x:Name="StatusLabel" Theme="{StaticResource Muted}" HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap" MaxWidth="380" TextAlignment="Center" Text="Loading..." />
+                </w:Grid>
+            </slate:SlateBorder>
+        </w:DockPanel>
+    </slate:SlateBorder>
+</w:UserControl>

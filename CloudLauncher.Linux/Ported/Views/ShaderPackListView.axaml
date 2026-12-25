@@ -1,0 +1,91 @@
+<!-- Ported from CloudLauncher/Views/ShaderPackListView.xaml by tools/linux-port. Do not edit: change that file and run the tool. -->
+<w:UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" xmlns:slate="using:CloudLauncher.Controls" xmlns:local="using:CloudLauncher.Views" x:CompileBindings="False" x:Class="CloudLauncher.Views.ShaderPackListView" Background="Transparent">
+    <w:UserControl.Resources>
+        <local:BoolToVisibilityConverter x:Key="BoolVis" />
+
+        
+        <ControlTheme x:Key="ShaderToggleSwitch" TargetType="ToggleButton">
+<Setter Property="FocusAdorner" Value="{x:Null}" />
+<Setter Property="Cursor" Value="Hand" />
+<Setter Property="Width" Value="36" />
+<Setter Property="Height" Value="20" />
+<Setter Property="Padding" Value="0" />
+<Setter Property="MinWidth" Value="0" />
+<Setter Property="MinHeight" Value="0" />
+<Setter Property="Template"><ControlTemplate TargetType="ToggleButton">
+                        <slate:SlateBorder x:Name="Track" Width="36" Height="20" CornerRadius="10" Background="{DynamicResource Surface3Brush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
+                            <Ellipse x:Name="Thumb" Width="14" Height="14" Fill="White" HorizontalAlignment="Left" Margin="3,0,0,0" />
+                        </slate:SlateBorder>
+                        
+                    </ControlTemplate></Setter>
+<Style Selector="^:checked /template/ slate|SlateBorder#Track"><Setter Property="Background" Value="{DynamicResource AccentBrush}" /><Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" /></Style>
+<Style Selector="^:checked /template/ Ellipse#Thumb"><Setter Property="HorizontalAlignment" Value="Right" /><Setter Property="Margin" Value="0,0,3,0" /></Style>
+<Style Selector="^:disabled"><Setter Property="Opacity" Value="0.45" /><Setter Property="Cursor" Value="Arrow" /></Style>
+</ControlTheme>
+    </w:UserControl.Resources>
+
+    <w:DockPanel c:On.PreviewKeyDown="OnPreviewKeyDown">
+        
+        <w:Grid DockPanel.Dock="Top" Margin="0,0,0,12">
+            <w:Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </w:Grid.ColumnDefinitions>
+            <w:TextBlock x:Name="StatusLabel" Grid.Column="0" Theme="{StaticResource Caption}" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="2,0,12,6" />
+            <w:WrapPanel Grid.Column="1" HorizontalAlignment="Right">
+                <Button x:Name="BrowseButton" Theme="{StaticResource AccentButton}" Margin="0,0,8,6" c:On.Click="OnBrowse">
+                    <w:StackPanel Orientation="Horizontal">
+                        <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="13" Margin="0,0,6,0" VerticalAlignment="Center" />
+                        <w:TextBlock Text="Browse shader packs" VerticalAlignment="Center" FontWeight="SemiBold" />
+                    </w:StackPanel>
+                </Button>
+                <Button Content="Import..." Margin="0,0,8,6" c:On.Click="OnImport" ToolTip.Tip="Copy shader pack zips into this instance's shaderpacks folder" />
+                <Button Theme="{StaticResource HeaderIconButton}" Content="" Margin="0,0,4,6" FontFamily="{DynamicResource IconFont}" ToolTip.Tip="Open this instance's shaderpacks folder" c:On.Click="OnOpenFolder" />
+                <Button x:Name="RefreshButton" Theme="{StaticResource HeaderIconButton}" Content="" Margin="0,0,0,6" FontFamily="{DynamicResource IconFont}" ToolTip.Tip="Refresh (F5)" c:On.Click="OnRefresh" />
+            </w:WrapPanel>
+        </w:Grid>
+
+        
+        <slate:SlateBorder x:Name="NoLoaderBar" DockPanel.Dock="Top" c:El.Visibility="Collapsed" Margin="0,0,0,10" Padding="12,8" CornerRadius="6" Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
+            <w:StackPanel Orientation="Horizontal">
+                <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="13" Foreground="{DynamicResource WarningBrush}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                <w:TextBlock Text="No Iris, Oculus or OptiFine here: shader packs do nothing." TextWrapping="Wrap" VerticalAlignment="Center" Foreground="{DynamicResource TextPrimaryBrush}" />
+            </w:StackPanel>
+        </slate:SlateBorder>
+
+        <slate:SlateBorder Background="{DynamicResource Surface1Brush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" DragDrop.AllowDrop="True" c:On.DragOver="OnGridDragOver" c:On.Drop="OnGridDrop">
+            <w:Grid>
+                <w:DataGrid x:Name="ShaderGrid" AutoGenerateColumns="False" CanUserAddRows="False" CanUserSortColumns="False" HeadersVisibility="Column" RowHeaderWidth="0" SelectionMode="Single" IsReadOnly="True" Background="Transparent" BorderThickness="0" c:On.SizeChanged="OnGridSizeChanged" c:On.PreviewMouseRightButtonDown="OnGridPreviewMouseRightButtonDown" c:On.MouseRightButtonUp="OnGridRightClick">
+                    <w:DataGrid.Columns>
+                        <w:DataGridTemplateColumn Header="Name" Width="*" MinWidth="140">
+                            <w:DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <w:StackPanel VerticalAlignment="Center" Margin="4,4,0,4">
+                                        <w:StackPanel Orientation="Horizontal">
+                                            <w:TextBlock Text="{Binding DisplayName}" TextTrimming="CharacterEllipsis" Foreground="{c:Res TextPrimaryBrush}" />
+                                            <slate:SlateBorder Theme="{StaticResource Pill}" Margin="8,0,0,0" Background="{c:Res Surface4Brush}" ToolTip.Tip="An unpacked pack folder rather than a zip" c:El.Visibility="{Binding IsFolder, Converter={StaticResource BoolVis}}">
+                                                <w:TextBlock Text="FOLDER" Theme="{StaticResource PillText}" Foreground="{c:Res TextSecondaryBrush}" />
+                                            </slate:SlateBorder>
+                                        </w:StackPanel>
+                                        <w:TextBlock Text="{Binding FileName}" Theme="{StaticResource Caption}" TextTrimming="CharacterEllipsis" />
+                                    </w:StackPanel>
+                                </DataTemplate>
+                            </w:DataGridTemplateColumn.CellTemplate>
+                        </w:DataGridTemplateColumn>
+                        <w:DataGridTextColumn x:Name="SizeColumn" Header="Size" Binding="{Binding SizeLabel}" Width="80" />
+                        <w:DataGridTemplateColumn Header="" Width="56">
+                            <w:DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <ToggleButton Theme="{StaticResource ShaderToggleSwitch}" IsChecked="{Binding IsActive, Mode=OneWay}" c:On.Click="OnToggleActive" ToolTip.Tip="Use this shader pack" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                                </DataTemplate>
+                            </w:DataGridTemplateColumn.CellTemplate>
+                        </w:DataGridTemplateColumn>
+                    </w:DataGrid.Columns>
+                </w:DataGrid>
+
+                
+                <local:PageStateView x:Name="PageStateHost" />
+            </w:Grid>
+        </slate:SlateBorder>
+    </w:DockPanel>
+</w:UserControl>

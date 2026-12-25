@@ -1,0 +1,63 @@
+<!-- Ported from CloudLauncher/Views/ModPickerDialog.xaml by tools/linux-port. Do not edit: change that file and run the tool. -->
+<w:UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" xmlns:slate="using:CloudLauncher.Controls" x:CompileBindings="False" x:Class="CloudLauncher.Views.ModPickerDialog">
+    <slate:SlateBorder Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1" CornerRadius="12" Padding="22" Width="440" Height="540">
+        <slate:SlateBorder.Effect>
+            <DropShadowDirectionEffect Color="#000000" Opacity="0.55" BlurRadius="28" ShadowDepth="6" />
+        </slate:SlateBorder.Effect>
+        <w:DockPanel>
+            <w:TextBlock x:Name="TitleLabel" DockPanel.Dock="Top" Theme="{StaticResource H2}" Margin="0,0,0,12" />
+
+            <w:Grid DockPanel.Dock="Bottom" Margin="0,12,0,0">
+                <w:StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Content="Cancel" Theme="{StaticResource SubtleButton}" c:On.Click="OnCancel" Margin="0,0,8,0" />
+                    <Button Content="Add" Theme="{StaticResource AccentButton}" c:On.Click="OnAdd" />
+                </w:StackPanel>
+            </w:Grid>
+
+            <slate:SlateBorder DockPanel.Dock="Top" Background="{DynamicResource Surface1Brush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" MinHeight="34" Margin="0,0,0,10">
+                <w:Grid>
+                    <w:Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </w:Grid.ColumnDefinitions>
+                    <w:TextBlock Grid.Column="0" Text="" FontFamily="{DynamicResource IconFont}" FontSize="13" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="11,0,8,0" />
+                    <w:Grid Grid.Column="1">
+                        <w:TextBlock x:Name="SearchPlaceholder" Text="Search mods..." IsHitTestVisible="False" Foreground="{DynamicResource TextTertiaryBrush}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                        <TextBox x:Name="Search" Background="Transparent" BorderThickness="0" VerticalAlignment="Center" Margin="0,0,10,0" c:On.TextChanged="OnSearch" c:On.GotKeyboardFocus="OnSearchFocus" c:On.LostKeyboardFocus="OnSearchFocus">
+                            <TextBox.Template>
+                                <ControlTemplate TargetType="TextBox">
+                                    <ScrollViewer VerticalAlignment="Center" x:Name="PART_ScrollViewer" Padding="{TemplateBinding Padding}" HorizontalScrollBarVisibility="{TemplateBinding (ScrollViewer.HorizontalScrollBarVisibility)}" VerticalScrollBarVisibility="{TemplateBinding (ScrollViewer.VerticalScrollBarVisibility)}"><c:TextLines x:Name="PART_TextPresenter" Margin="2,0" CaretIndex="{TemplateBinding CaretIndex}" SelectionStart="{TemplateBinding SelectionStart}" SelectionEnd="{TemplateBinding SelectionEnd}" TextAlignment="{TemplateBinding TextAlignment}" TextWrapping="{TemplateBinding TextWrapping}" LineHeight="{TemplateBinding LineHeight}" LetterSpacing="{TemplateBinding LetterSpacing}" PasswordChar="{TemplateBinding PasswordChar}" RevealPassword="{TemplateBinding RevealPassword}" SelectionBrush="{TemplateBinding SelectionBrush, Converter={x:Static c:Half.Text}}" SelectionForegroundBrush="{TemplateBinding SelectionForegroundBrush}" CaretBrush="{TemplateBinding CaretBrush}" Text="{TemplateBinding Text, Mode=TwoWay}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" /></ScrollViewer>
+                                </ControlTemplate>
+                            </TextBox.Template>
+                        </TextBox>
+                    </w:Grid>
+                </w:Grid>
+            </slate:SlateBorder>
+
+            <slate:SlateBorder Background="{DynamicResource Surface1Brush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6">
+                <ListBox x:Name="List" Background="Transparent" BorderThickness="0" c:On.MouseDoubleClick="OnListDoubleClick">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <w:Grid Margin="2">
+                                <w:Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </w:Grid.ColumnDefinitions>
+                                <slate:SlateBorder Grid.Column="0" Width="28" Height="28" CornerRadius="6" ClipToBounds="True" Background="{c:Res Surface3Brush}" BorderBrush="{c:Res BorderBrush}" BorderThickness="1" Margin="0,0,10,0">
+                                    <w:Grid>
+                                        <w:TextBlock Text="{Binding Initial}" FontWeight="SemiBold" FontSize="12" Foreground="{c:Res TextSecondaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        <w:Image Source="{Binding IconUrl, Converter={x:Static wmi:AnyPicture.Instance}}" Stretch="UniformToFill" />
+                                    </w:Grid>
+                                </slate:SlateBorder>
+                                <w:StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <w:TextBlock Text="{Binding DisplayName}" Foreground="{c:Res TextPrimaryBrush}" TextTrimming="CharacterEllipsis" />
+                                    <w:TextBlock Text="{Binding MetaLine}" Theme="{StaticResource Caption}" Foreground="{c:Res TextSecondaryBrush}" />
+                                </w:StackPanel>
+                            </w:Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </slate:SlateBorder>
+        </w:DockPanel>
+    </slate:SlateBorder>
+</w:UserControl>

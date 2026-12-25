@@ -1,0 +1,160 @@
+<!-- Ported from CloudLauncher/Views/FileComparePanel.xaml by tools/linux-port. Do not edit: change that file and run the tool. -->
+<w:UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" xmlns:slate="using:CloudLauncher.Controls" xmlns:v="using:CloudLauncher.Views" xmlns:anim="using:CloudLauncher.Animations" x:CompileBindings="False" x:Class="CloudLauncher.Views.FileComparePanel">
+    <w:UserControl.Resources>
+        
+        <ControlTheme x:Key="StateChip" TargetType="w:Border">
+<Setter Property="CornerRadius" Value="14" />
+<Setter Property="Padding" Value="12,5" />
+<Setter Property="Margin" Value="0,0,8,0" />
+<Setter Property="Cursor" Value="Hand" />
+<Setter Property="BorderThickness" Value="1" />
+<Setter Property="Background" Value="{DynamicResource Surface1Brush}" />
+<Setter Property="BorderBrush" Value="{DynamicResource BorderSubtleBrush}" />
+<Setter Property="c:Dt.B0" Value="{Binding IsSelected}" />
+<Setter Property="c:Dt.V0" Value="True" />
+<Style Selector="^:d0"><Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" /><Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" /></Style>
+</ControlTheme>
+        <ControlTheme x:Key="StateChipText" TargetType="TextBlock">
+<Setter Property="FontSize" Value="12" />
+<Setter Property="VerticalAlignment" Value="Center" />
+<Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+<Setter Property="c:Dt.B0" Value="{Binding IsSelected}" />
+<Setter Property="c:Dt.V0" Value="True" />
+<Style Selector="^:d0"><Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" /><Setter Property="FontWeight" Value="SemiBold" /></Style>
+</ControlTheme>
+
+        
+        <ControlTheme x:Key="VerdictBadge" TargetType="w:Border" BasedOn="{StaticResource Pill}">
+<Setter Property="Margin" Value="8,0,0,0" />
+<Setter Property="c:Dt.B0" Value="{Binding StateName}" />
+<Setter Property="c:Dt.V0" Value="Differs" />
+<Style Selector="^:d0"><Setter Property="Background" Value="{DynamicResource WarningBrush}" /></Style>
+<Setter Property="c:Dt.B1" Value="{Binding StateName}" />
+<Setter Property="c:Dt.V1" Value="Same" />
+<Style Selector="^:d1"><Setter Property="Background" Value="{DynamicResource SuccessBrush}" /></Style>
+</ControlTheme>
+        <ControlTheme x:Key="VerdictBadgeText" TargetType="TextBlock" BasedOn="{StaticResource PillText}">
+<Setter Property="c:Dt.B0" Value="{Binding StateName}" />
+<Setter Property="c:Dt.V0" Value="Differs" />
+<Style Selector="^:d0"><Setter Property="Foreground" Value="White" /></Style>
+<Setter Property="c:Dt.B1" Value="{Binding StateName}" />
+<Setter Property="c:Dt.V1" Value="Same" />
+<Style Selector="^:d1"><Setter Property="Foreground" Value="White" /></Style>
+</ControlTheme>
+    </w:UserControl.Resources>
+
+    <w:Grid Margin="0,12,0,0">
+        <w:Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </w:Grid.RowDefinitions>
+
+        
+        <w:DockPanel Grid.Row="0" Margin="0,0,0,10">
+            <Button x:Name="RefreshButton" DockPanel.Dock="Right" Theme="{StaticResource ToolbarIconButton}" Margin="0" Content="" FontFamily="{DynamicResource IconFont}" c:On.Click="OnRefresh" ToolTip.Tip="Compare again (F5)" VerticalAlignment="Center" />
+            <w:StackPanel VerticalAlignment="Center">
+                <w:TextBlock Text="How this instance differs from another" Theme="{StaticResource H3}" />
+                <w:TextBlock x:Name="SubLabel" Theme="{StaticResource PageSubtitle}" />
+            </w:StackPanel>
+        </w:DockPanel>
+
+        
+        <w:Grid Grid.Row="1" Margin="0,0,0,10">
+            <w:Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="260" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="220" />
+                <ColumnDefinition Width="*" />
+            </w:Grid.ColumnDefinitions>
+            <w:TextBlock Grid.Column="0" Text="Compare with" Theme="{StaticResource Caption}" VerticalAlignment="Center" Margin="0,0,8,0" />
+            <ComboBox x:Name="OtherBox" Grid.Column="1" c:El.DisplayMember="Label" c:On.SelectionChanged="OnOtherChanged" ToolTip.Tip="The instance this one is measured against. Its files are the right-hand side of every diff." />
+            <w:TextBlock Grid.Column="2" Text="Looking at" Theme="{StaticResource Caption}" VerticalAlignment="Center" Margin="16,0,8,0" />
+            <ComboBox x:Name="ScopeBox" Grid.Column="3" c:El.DisplayMember="Label" c:On.SelectionChanged="OnScopeChanged" ToolTip.Tip="Which part of the instance to compare. Narrower is faster - the whole tree reads every file that is the same size on both sides." />
+            <v:CompactSearchBox x:Name="SearchBox" Grid.Column="4" HorizontalAlignment="Right" Placeholder="Filter by path..." SearchToolTip="Filter this list by path (Ctrl+F)" />
+        </w:Grid>
+
+        
+        <ItemsControl x:Name="StateStrip" Grid.Row="2" Margin="0,0,0,10">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate><w:StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <w:Border Theme="{StaticResource StateChip}" ToolTip.Tip="{Binding Hint}" c:On.MouseLeftButtonUp="OnStateChipClick" Tag="{Binding}">
+                        <w:StackPanel Orientation="Horizontal">
+                            <w:TextBlock Text="{Binding Label}" Theme="{StaticResource StateChipText}" />
+                            <w:TextBlock Text="{Binding CountLabel}" Theme="{StaticResource StateChipText}" Margin="6,0,0,0" Opacity="0.75" />
+                        </w:StackPanel>
+                    </w:Border>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        
+        <w:Grid Grid.Row="3">
+            <w:Grid.ColumnDefinitions>
+                <ColumnDefinition Width="430" />
+                <ColumnDefinition Width="14" />
+                <ColumnDefinition Width="*" />
+            </w:Grid.ColumnDefinitions>
+
+            <w:Grid Grid.Column="0">
+                <slate:SlateBorder Theme="{StaticResource Card}" Padding="0">
+                    <ListBox x:Name="FileList" Background="Transparent" BorderThickness="0" SelectionMode="Multiple" c:On.SelectionChanged="OnFileSelected" anim:Animate.SmoothScroll="True" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                        <ListBox.ItemContainerTheme><ControlTheme TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+<Setter Property="HorizontalContentAlignment" Value="Stretch" />
+</ControlTheme></ListBox.ItemContainerTheme>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <w:DockPanel Margin="2,3">
+                                    <w:Border DockPanel.Dock="Right" Theme="{StaticResource VerdictBadge}" VerticalAlignment="Center">
+                                        <w:TextBlock Text="{Binding StateLabel}" Theme="{StaticResource VerdictBadgeText}" />
+                                    </w:Border>
+                                    <w:StackPanel VerticalAlignment="Center">
+                                        <w:TextBlock Text="{Binding FileName}" TextTrimming="CharacterEllipsis" />
+                                        <w:TextBlock Text="{Binding FolderLabel}" Theme="{StaticResource Caption}" FontFamily="{c:Res MonoFont}" FontSize="10" TextTrimming="CharacterEllipsis" />
+                                        <w:TextBlock Text="{Binding SizeLabel}" Theme="{StaticResource Caption}" Foreground="{c:Res TextTertiaryBrush}" />
+                                    </w:StackPanel>
+                                </w:DockPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </slate:SlateBorder>
+                <v:PageStateView x:Name="PageStateHost" />
+            </w:Grid>
+
+            
+            <w:Grid Grid.Column="2">
+                <w:Grid x:Name="DiffHost" />
+
+                
+                <slate:SlateBorder x:Name="DetailPanel" Theme="{StaticResource Card}">
+                    <w:StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="440">
+                        <w:TextBlock x:Name="DetailGlyph" Text="" FontFamily="{DynamicResource IconFont}" FontSize="34" HorizontalAlignment="Center" Foreground="{DynamicResource TextTertiaryBrush}" />
+                        <w:TextBlock x:Name="DetailTitle" Theme="{StaticResource H3}" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" Margin="0,12,0,6" Text="Pick a file to see what changed" />
+                        <w:TextBlock x:Name="DetailBody" Theme="{StaticResource Muted}" TextAlignment="Center" TextWrapping="Wrap" Text="Text files open as a line-by-line diff. Anything else is compared by size and contents only." />
+                    </w:StackPanel>
+                </slate:SlateBorder>
+            </w:Grid>
+        </w:Grid>
+
+        
+        <w:Border Grid.Row="4" Theme="{StaticResource PageStatusBar}" Margin="0,12,0,0">
+            <w:DockPanel>
+                <w:StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button x:Name="CopyFromButton" Content="Copy from..." Padding="12,5" Margin="0,0,8,0" IsEnabled="False" c:On.Click="OnCopyFromOther" />
+                    <Button x:Name="CopyToButton" Content="Copy to..." Theme="{StaticResource AccentButton}" Padding="14,5" IsEnabled="False" c:On.Click="OnCopyToOther" />
+                </w:StackPanel>
+                <w:StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <w:TextBlock x:Name="StatusLabel" Theme="{StaticResource Caption}" VerticalAlignment="Center" />
+                    <ProgressBar x:Name="BusyBar" Width="140" Height="4" IsIndeterminate="True" Margin="12,0,0,0" c:El.Visibility="Collapsed" VerticalAlignment="Center" />
+                    <Button x:Name="BusyCancelButton" Content="Cancel" Padding="10,3" FontSize="11" Margin="10,0,0,0" c:El.Visibility="Collapsed" VerticalAlignment="Center" />
+                </w:StackPanel>
+            </w:DockPanel>
+        </w:Border>
+    </w:Grid>
+</w:UserControl>

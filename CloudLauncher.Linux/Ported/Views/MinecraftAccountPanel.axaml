@@ -1,0 +1,140 @@
+<!-- Ported from CloudLauncher/Views/MinecraftAccountPanel.xaml by tools/linux-port. Do not edit: change that file and run the tool. -->
+<w:Page xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" xmlns:slate="using:CloudLauncher.Controls" xmlns:anim="using:CloudLauncher.Animations" x:CompileBindings="False" x:Class="CloudLauncher.Views.MinecraftAccountPanel" Title="Minecraft accounts" Background="{DynamicResource PageBackgroundBrush}">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <w:StackPanel Margin="22,18,22,28">
+
+            <w:TextBlock Theme="{StaticResource H2}" Text="Minecraft accounts" />
+            <w:TextBlock Theme="{StaticResource Muted}" Margin="0,4,0,18" Text="Add as many Microsoft or offline accounts as you like, then switch between them from this page or the title-bar chip." />
+
+            
+            <slate:SlateBorder Theme="{StaticResource Card}" Margin="0,0,0,16" Padding="0">
+                <w:DockPanel>
+                    <slate:SlateBorder DockPanel.Dock="Top" Background="{DynamicResource Surface3Brush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,0,1" Padding="16,12" CornerRadius="10,10,0,0">
+                        <w:DockPanel>
+                            <w:TextBlock Text="Saved accounts" FontWeight="SemiBold" />
+                            <w:TextBlock x:Name="AccountsCount" DockPanel.Dock="Right" Theme="{StaticResource Caption}" />
+                        </w:DockPanel>
+                    </slate:SlateBorder>
+                    <ItemsControl x:Name="AccountsList" Padding="6" anim:Animate.EntranceStagger="True">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <slate:SlateBorder CornerRadius="8" Padding="14,10" Margin="0,3" BorderThickness="1" ToolTip.Tip="{Binding RowTooltip}" anim:Animate.HoverLift="True">
+                                    
+                                    <slate:SlateBorder.Theme><ControlTheme TargetType="w:Border">
+<Setter Property="Background" Value="{DynamicResource Surface2Brush}" />
+<Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+<Setter Property="c:Dt.B0" Value="{Binding IsCurrent}" />
+<Setter Property="c:Dt.V0" Value="True" />
+<Style Selector="^:d0"><Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" /><Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" /></Style>
+</ControlTheme></slate:SlateBorder.Theme>
+                                    <slate:SlateBorder.ContextMenu>
+                                        <w:ContextMenu>
+                                            <MenuItem Header="Use this account" c:On.Click="OnCtxUse" c:El.Visibility="{Binding UseButtonVisibility}">
+                                                <MenuItem.Icon>
+                                                    <w:TextBlock Text="" FontFamily="{c:Res IconFont}" FontSize="12" />
+                                                </MenuItem.Icon>
+                                            </MenuItem>
+                                            <MenuItem Header="Copy username" c:On.Click="OnCtxCopyUsername">
+                                                <MenuItem.Icon>
+                                                    <w:TextBlock Text="" FontFamily="{c:Res IconFont}" FontSize="12" />
+                                                </MenuItem.Icon>
+                                            </MenuItem>
+                                            <MenuItem Header="Copy UUID" c:On.Click="OnCtxCopyUuid" IsEnabled="{Binding HasUuid}" ToolTip.Tip="The Minecraft profile ID this account launches with" />
+                                            <Separator />
+                                            
+                                            <MenuItem Header="Rename..." c:On.Click="OnCtxRename" IsEnabled="{Binding CanRename}" ToolTip.Tip="{Binding RenameToolTip}">
+                                                <MenuItem.Icon>
+                                                    <w:TextBlock Text="" FontFamily="{c:Res IconFont}" FontSize="12" />
+                                                </MenuItem.Icon>
+                                            </MenuItem>
+                                            <MenuItem Header="Remove..." c:On.Click="OnCtxRemove">
+                                                <MenuItem.Icon>
+                                                    <w:TextBlock Text="" FontFamily="{c:Res IconFont}" FontSize="12" />
+                                                </MenuItem.Icon>
+                                            </MenuItem>
+                                        </w:ContextMenu>
+                                    </slate:SlateBorder.ContextMenu>
+                                    <w:Grid>
+                                        <w:Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </w:Grid.ColumnDefinitions>
+
+                                        
+                                        <slate:SlateBorder Grid.Column="0" Width="36" Height="36" CornerRadius="8" Margin="0,0,12,0" VerticalAlignment="Center">
+                                            <slate:SlateBorder.Theme><ControlTheme TargetType="w:Border">
+<Setter Property="Background" Value="{DynamicResource Surface4Brush}" />
+<Setter Property="c:Dt.B0" Value="{Binding IsMicrosoft}" />
+<Setter Property="c:Dt.V0" Value="True" />
+<Style Selector="^:d0"><Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" /></Style>
+</ControlTheme></slate:SlateBorder.Theme>
+                                            <w:TextBlock Text="{Binding IconGlyph}" FontFamily="{c:Res IconFont}" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                <w:TextBlock.Theme><ControlTheme TargetType="TextBlock">
+<Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+<Setter Property="c:Dt.B0" Value="{Binding IsMicrosoft}" />
+<Setter Property="c:Dt.V0" Value="True" />
+<Style Selector="^:d0"><Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" /></Style>
+</ControlTheme></w:TextBlock.Theme>
+                                            </w:TextBlock>
+                                        </slate:SlateBorder>
+
+                                        <w:StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,16,0">
+                                            <w:TextBlock Text="{Binding Username}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                            <w:TextBlock Text="{Binding KindLabel}" Theme="{StaticResource Caption}" TextTrimming="CharacterEllipsis" />
+                                        </w:StackPanel>
+
+                                        
+                                        <w:StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Right">
+                                            <Button Content="Use" c:On.Click="OnUseAccount" Tag="{Binding Id}" Theme="{StaticResource AccentButton}" c:El.Visibility="{Binding UseButtonVisibility}" ToolTip.Tip="Launch Minecraft as this account from now on" Margin="0,0,8,0" />
+                                            <w:TextBlock Text="In use" FontWeight="SemiBold" Foreground="{c:Res AccentTextBrush}" VerticalAlignment="Center" Margin="0,0,12,0" c:El.Visibility="{Binding ActiveLabelVisibility}" />
+                                            <Button Theme="{StaticResource IconButton}" Content="" FontFamily="{c:Res IconFont}" FontSize="13" ToolTip.Tip="Remove account" c:On.Click="OnRemoveAccount" Tag="{Binding Id}" Foreground="{c:Res DangerBrush}" />
+                                        </w:StackPanel>
+                                    </w:Grid>
+                                </slate:SlateBorder>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <w:TextBlock x:Name="EmptyLabel" Theme="{StaticResource Caption}" HorizontalAlignment="Center" Margin="0,12,0,16" Text="No accounts yet - add one below." c:El.Visibility="Collapsed" />
+                </w:DockPanel>
+            </slate:SlateBorder>
+
+            
+            <slate:SlateBorder Theme="{StaticResource Card}" Margin="0,0,0,12">
+                <w:StackPanel>
+                    <w:DockPanel>
+                        <slate:SlateBorder DockPanel.Dock="Left" Width="36" Height="36" CornerRadius="8" Background="{DynamicResource AccentSoftBrush}" Margin="0,0,12,0">
+                            <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource AccentTextBrush}" />
+                        </slate:SlateBorder>
+                        <Button x:Name="MicrosoftButton" DockPanel.Dock="Right" Content="Add Microsoft account" Theme="{StaticResource AccentButton}" c:On.Click="OnAddMicrosoft" VerticalAlignment="Center" />
+                        <w:StackPanel VerticalAlignment="Center">
+                            <w:TextBlock Text="Microsoft" FontWeight="SemiBold" />
+                            <w:TextBlock Theme="{StaticResource Caption}" Text="Opens a sign-in window. Required for online servers." />
+                        </w:StackPanel>
+                    </w:DockPanel>
+                </w:StackPanel>
+            </slate:SlateBorder>
+
+            
+            <slate:SlateBorder Theme="{StaticResource Card}">
+                <w:StackPanel>
+                    <w:DockPanel>
+                        <slate:SlateBorder DockPanel.Dock="Left" Width="36" Height="36" CornerRadius="8" Background="{DynamicResource Surface4Brush}" Margin="0,0,12,0">
+                            <w:TextBlock Text="" FontFamily="{DynamicResource IconFont}" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        </slate:SlateBorder>
+                        <w:StackPanel VerticalAlignment="Center">
+                            <w:TextBlock Text="Offline" FontWeight="SemiBold" />
+                            <w:TextBlock Theme="{StaticResource Caption}" Text="Any username, for offline-mode servers." TextWrapping="Wrap" />
+                        </w:StackPanel>
+                    </w:DockPanel>
+                    <w:DockPanel Margin="0,12,0,0">
+                        <Button DockPanel.Dock="Right" Content="Add offline" c:On.Click="OnAddOffline" ToolTip.Tip="Adds the username on the left as an offline account" />
+                        <TextBox x:Name="OfflineNameBox" Margin="0,0,8,0" c:On.KeyDown="OnOfflineNameKeyDown" ToolTip.Tip="3 to 16 characters, the same rules Minecraft uses" />
+                    </w:DockPanel>
+                </w:StackPanel>
+            </slate:SlateBorder>
+
+            <w:TextBlock x:Name="StatusLabel" Theme="{StaticResource Caption}" Margin="0,16,0,0" TextWrapping="Wrap" />
+        </w:StackPanel>
+    </ScrollViewer>
+</w:Page>

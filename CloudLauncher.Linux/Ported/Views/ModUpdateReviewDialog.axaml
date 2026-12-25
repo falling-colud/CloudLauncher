@@ -1,0 +1,90 @@
+<!-- Ported from CloudLauncher/Views/ModUpdateReviewDialog.xaml by tools/linux-port. Do not edit: change that file and run the tool. -->
+<w:UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" xmlns:slate="using:CloudLauncher.Controls" xmlns:views="using:CloudLauncher.Views" x:CompileBindings="False" x:Class="CloudLauncher.Views.ModUpdateReviewDialog">
+    <slate:SlateBorder Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1" CornerRadius="12" Padding="22">
+        <slate:SlateBorder.Effect>
+            <DropShadowDirectionEffect Color="#000000" Opacity="0.55" BlurRadius="28" ShadowDepth="6" />
+        </slate:SlateBorder.Effect>
+        <w:DockPanel>
+            <w:TextBlock x:Name="TitleLabel" DockPanel.Dock="Top" Theme="{StaticResource H2}" TextTrimming="CharacterEllipsis" Text="Update mods" />
+            <w:TextBlock x:Name="SubLabel" DockPanel.Dock="Top" Theme="{StaticResource Muted}" Margin="0,2,0,12" Text="Tick the mods to update. Select one to read what changed." />
+
+            <w:Grid DockPanel.Dock="Bottom" Margin="0,14,0,0">
+                <w:TextBlock x:Name="FooterNote" Theme="{StaticResource Caption}" VerticalAlignment="Center" Foreground="{DynamicResource TextTertiaryBrush}" TextTrimming="CharacterEllipsis" Margin="0,0,260,0" />
+                <w:StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Content="Cancel" Theme="{StaticResource SubtleButton}" c:On.Click="OnCancel" Margin="0,0,8,0" />
+                    <Button x:Name="UpdateButton" Content="Update selected" Theme="{StaticResource AccentButton}" c:On.Click="OnUpdate" />
+                </w:StackPanel>
+            </w:Grid>
+
+            <w:Grid>
+                <w:Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="400" />
+                    <ColumnDefinition Width="16" />
+                    <ColumnDefinition Width="*" />
+                </w:Grid.ColumnDefinitions>
+
+                
+                <w:DockPanel Grid.Column="0">
+                    <w:Grid DockPanel.Dock="Top" Margin="2,0,2,8">
+                        <w:TextBlock x:Name="CountLabel" Theme="{StaticResource Caption}" VerticalAlignment="Center" />
+                        <w:StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                            <Button Content="Select all" Theme="{StaticResource LinkButton}" FontSize="11" c:On.Click="OnSelectAll" Margin="0,0,10,0" />
+                            <Button Content="None" Theme="{StaticResource LinkButton}" FontSize="11" c:On.Click="OnSelectNone" />
+                        </w:StackPanel>
+                    </w:Grid>
+                    <slate:SlateBorder Background="{DynamicResource Surface1Brush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6">
+                        <ListBox x:Name="List" Background="Transparent" BorderThickness="0" c:On.SelectionChanged="OnSelectionChanged" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <w:Grid Margin="2,4">
+                                        <w:Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </w:Grid.ColumnDefinitions>
+                                        <CheckBox Grid.Column="0" IsChecked="{Binding IsSelected, Mode=TwoWay}" VerticalAlignment="Center" Margin="2,0,10,0" c:On.Click="OnCheckChanged" />
+                                        <slate:SlateBorder Grid.Column="1" Width="30" Height="30" CornerRadius="6" ClipToBounds="True" Background="{c:Res Surface3Brush}" BorderBrush="{c:Res BorderBrush}" BorderThickness="1" Margin="0,0,10,0" VerticalAlignment="Center">
+                                            <w:Grid>
+                                                <w:TextBlock Text="{Binding Initial}" FontWeight="SemiBold" FontSize="12" Foreground="{c:Res TextSecondaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                <w:Image Source="{Binding IconUrl, Converter={x:Static wmi:AnyPicture.Instance}}" Stretch="UniformToFill" />
+                                            </w:Grid>
+                                        </slate:SlateBorder>
+                                        <w:StackPanel Grid.Column="2" VerticalAlignment="Center">
+                                            <w:StackPanel Orientation="Horizontal">
+                                                <w:TextBlock Text="{Binding Name}" FontWeight="SemiBold" Foreground="{c:Res TextPrimaryBrush}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" MaxWidth="210" />
+                                                <slate:SlateBorder Theme="{StaticResource Pill}" Background="{Binding ChannelBrush}" Margin="8,0,0,0">
+                                                    <w:TextBlock Text="{Binding Channel}" Theme="{StaticResource PillText}" Foreground="White" />
+                                                </slate:SlateBorder>
+                                                <slate:SlateBorder Theme="{StaticResource Pill}" Margin="6,0,0,0" c:El.Visibility="{Binding LockedVisibility}" ToolTip.Tip="Locked in Modpack Management - left unticked, tick it to update anyway">
+                                                    <w:TextBlock Text="LOCKED" Theme="{StaticResource PillText}" />
+                                                </slate:SlateBorder>
+                                                <slate:SlateBorder Theme="{StaticResource Pill}" Margin="6,0,0,0" Background="{c:Res DangerBrush}" c:El.Visibility="{Binding IncompatibleVisibility}" ToolTip.Tip="Marked update-incompatible - updating it may break your setup">
+                                                    <w:TextBlock Text="RISKY" Theme="{StaticResource PillText}" Foreground="White" />
+                                                </slate:SlateBorder>
+                                            </w:StackPanel>
+                                            <w:TextBlock Text="{Binding VersionsLabel}" Theme="{StaticResource Caption}" Foreground="{c:Res TextSecondaryBrush}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis" />
+                                        </w:StackPanel>
+                                    </w:Grid>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </slate:SlateBorder>
+                </w:DockPanel>
+
+                
+                <w:DockPanel Grid.Column="2">
+                    <w:StackPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                        <w:TextBlock x:Name="ChangelogTitle" Theme="{StaticResource H3}" TextTrimming="CharacterEllipsis" Text="Changelog" />
+                        <w:TextBlock x:Name="ChangelogMeta" Theme="{StaticResource Caption}" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,2,0,0" TextWrapping="Wrap" />
+                    </w:StackPanel>
+                    <slate:SlateBorder CornerRadius="8" ClipToBounds="True" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Background="{DynamicResource Surface0Brush}">
+                        <w:Grid>
+                            <views:RichDescriptionView x:Name="ChangelogView" />
+                            <w:TextBlock x:Name="ChangelogStatus" Theme="{StaticResource Muted}" HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap" MaxWidth="360" TextAlignment="Center" Text="Select an update to read its changelog." />
+                        </w:Grid>
+                    </slate:SlateBorder>
+                </w:DockPanel>
+            </w:Grid>
+        </w:DockPanel>
+    </slate:SlateBorder>
+</w:UserControl>

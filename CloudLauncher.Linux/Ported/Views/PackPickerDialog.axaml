@@ -1,0 +1,47 @@
+<!-- Ported from CloudLauncher/Views/PackPickerDialog.xaml by tools/linux-port. Do not edit: change that file and run the tool. -->
+<ww:Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:CloudLauncher.Wpf" xmlns:ww="using:System.Windows" xmlns:w="using:System.Windows.Controls" xmlns:wp="using:System.Windows.Controls.Primitives" xmlns:wmi="using:System.Windows.Media.Imaging" xmlns:wd="using:System.Windows.Documents" xmlns:slate="using:CloudLauncher.Controls" x:CompileBindings="False" x:Class="CloudLauncher.Views.PackPickerDialog" Title="Choose an instance" Height="470" Width="460" WindowStartupLocation="CenterOwner" ResizeMode="NoResize" Background="{DynamicResource Surface1Brush}" Foreground="{DynamicResource TextPrimaryBrush}">
+    <w:DockPanel Margin="22">
+        <w:TextBlock x:Name="TitleLabel" DockPanel.Dock="Top" Theme="{StaticResource H2}" Text="Apply defaults to..." Margin="0,0,0,8" />
+        <w:TextBlock x:Name="DescriptionLabel" DockPanel.Dock="Top" Theme="{StaticResource Muted}" Text="Pick an instance - the options.txt inside its game folder will be merged with the launcher defaults." TextWrapping="Wrap" Margin="0,0,0,14" />
+
+        <w:DockPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+            <Button x:Name="ApplyButton" DockPanel.Dock="Right" Content="Apply" Theme="{StaticResource AccentButton}" c:On.Click="OnApply" IsDefault="True" />
+            <Button DockPanel.Dock="Right" Content="Cancel" c:On.Click="OnCancel" IsCancel="True" />
+        </w:DockPanel>
+
+        
+        <slate:SlateBorder DockPanel.Dock="Top" Background="{DynamicResource Surface0Brush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" MinHeight="34" Margin="0,0,0,10">
+            <w:Grid>
+                <w:Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </w:Grid.ColumnDefinitions>
+                <w:TextBlock Grid.Column="0" Text="" FontFamily="{DynamicResource IconFont}" FontSize="13" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="11,0,8,0" />
+                <w:Grid Grid.Column="1">
+                    <w:TextBlock x:Name="SearchPlaceholder" Text="Search instances..." IsHitTestVisible="False" Foreground="{DynamicResource TextTertiaryBrush}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                    <TextBox x:Name="SearchBox" Background="Transparent" BorderThickness="0" VerticalAlignment="Center" Margin="0,0,10,0" c:On.TextChanged="OnSearch" c:On.PreviewKeyDown="OnSearchKeyDown" c:On.GotKeyboardFocus="OnSearchFocus" c:On.LostKeyboardFocus="OnSearchFocus">
+                        <TextBox.Template>
+                            <ControlTemplate TargetType="TextBox">
+                                <ScrollViewer VerticalAlignment="Center" x:Name="PART_ScrollViewer" Padding="{TemplateBinding Padding}" HorizontalScrollBarVisibility="{TemplateBinding (ScrollViewer.HorizontalScrollBarVisibility)}" VerticalScrollBarVisibility="{TemplateBinding (ScrollViewer.VerticalScrollBarVisibility)}"><c:TextLines x:Name="PART_TextPresenter" Margin="2,0" CaretIndex="{TemplateBinding CaretIndex}" SelectionStart="{TemplateBinding SelectionStart}" SelectionEnd="{TemplateBinding SelectionEnd}" TextAlignment="{TemplateBinding TextAlignment}" TextWrapping="{TemplateBinding TextWrapping}" LineHeight="{TemplateBinding LineHeight}" LetterSpacing="{TemplateBinding LetterSpacing}" PasswordChar="{TemplateBinding PasswordChar}" RevealPassword="{TemplateBinding RevealPassword}" SelectionBrush="{TemplateBinding SelectionBrush, Converter={x:Static c:Half.Text}}" SelectionForegroundBrush="{TemplateBinding SelectionForegroundBrush}" CaretBrush="{TemplateBinding CaretBrush}" Text="{TemplateBinding Text, Mode=TwoWay}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" /></ScrollViewer>
+                            </ControlTemplate>
+                        </TextBox.Template>
+                    </TextBox>
+                </w:Grid>
+            </w:Grid>
+        </slate:SlateBorder>
+
+        <w:Grid>
+            <ListBox x:Name="PackList" c:On.MouseDoubleClick="OnListDoubleClick">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <w:DockPanel Margin="6">
+                            <w:TextBlock DockPanel.Dock="Right" Text="{Binding VersionLabel}" Theme="{StaticResource Caption}" VerticalAlignment="Center" />
+                            <w:TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                        </w:DockPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+            <w:TextBlock x:Name="EmptyLabel" Theme="{StaticResource Muted}" c:El.Visibility="Collapsed" Text="No instances match that search." HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" Margin="24" />
+        </w:Grid>
+    </w:DockPanel>
+</ww:Window>
